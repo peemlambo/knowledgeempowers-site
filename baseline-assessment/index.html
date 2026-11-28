@@ -291,7 +291,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
         '<li><span><b>Where to start</b><span>The 3 workbooks to begin with</span></span></li>' +
         '<li><span><b>A 4-week plan</b><span>One topic a week</span></span></li>' +
         '<li><span><b>Try tonight</b><span>A free lesson on the first topic</span></span></li>' +
-        '<li><span><b>A certificate</b><span>Ready to print</span></span></li></ol>' +
+        '</ol>' +
       '<div class="sample" aria-hidden="true"><div class="s-eb">Sample report</div><div class="s-t">Thando is ready in 16 of 24 topics.</div><div class="s-s">The best place to start is Fractions.</div>' +
         '<div class="area"><div class="an"><span>Numbers and algebra</span><span class="small">9 of 15</span></div><div class="bar"><i class="s" style="flex:9"></i><i class="p" style="flex:4"></i><i class="g" style="flex:2"></i></div></div>' +
         '<div class="area"><div class="an"><span>Shape and space</span><span class="small">3 of 4</span></div><div class="bar"><i class="s" style="flex:3"></i><i class="p" style="flex:1"></i></div></div>' +
@@ -687,7 +687,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     // the main button
     h += '<div class="cta noprint">' + (CFG.whatsapp ? '<button class="btn big" id="order">Get ' + nm + '’s plan on WhatsApp</button>' : '') +
       '<div class="links"><a href="#" id="share">Share this report</a><a href="#" id="print">Print or save as PDF</a></div></div>';
-    h += certHtml(ready, rec) + againHtml();
+    h += againHtml();
 
     // every topic, grouped and folded away
     h += '<h2>Every topic</h2>';
