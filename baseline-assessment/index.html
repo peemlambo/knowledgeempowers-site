@@ -139,7 +139,7 @@ body.rep .ev{background:#FBF4F4}
 .tn .goal{color:var(--maroon);font-weight:500;margin:.1rem 0 .8rem}
 .tn .vis svg{max-width:100%;height:auto}
 .tn .exq{background:#FBF4F4;border-radius:12px;padding:.8rem 1rem;margin:1rem 0 .4rem}
-.first{background:#F6F1EA;border-radius:12px;padding:.85rem 1rem;margin:.9rem 0 .3rem;line-height:1.55}.first>b{display:block;color:var(--maroon);margin-bottom:.3rem}.first p{margin:.35rem 0}.first ul{margin:.3rem 0;padding-left:1.2rem}
+.first{background:#F6F1EA;border-radius:12px;padding:.85rem 1rem;margin:.9rem 0 .3rem;line-height:1.55}.first summary{cursor:pointer;color:var(--maroon);font-weight:700}.first[open] summary{margin-bottom:.3rem}.first p{margin:.35rem 0}.first ul{margin:.3rem 0;padding-left:1.2rem}
 .steps>b{display:block;margin-bottom:.2rem}.steps ol.st{margin:.2rem 0 0;padding-left:1.3rem}.steps ol.st li{margin:.3rem 0}
 .tn ol.st{margin:.4rem 0 0;padding-left:1.3rem}.tn ol.st li{margin:.3rem 0}
 .tn .watch{border-left:3px solid #D9A23B;background:var(--midbg);padding:.6rem .9rem;border-radius:0 10px 10px 0;font-size:.92rem;margin-top:.8rem}
@@ -281,25 +281,25 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     document.body.classList.remove('rep');
     app.innerHTML = top() +
       '<div class="kick">Free maths check · Grades 4 to 12</div><h1>Where does your child stand in maths?</h1>' +
-      '<p class="sub">Your child answers a short question on each topic of their grade. You get a clear report straight away: what is already in place, where the gaps are, and exactly what to do first.</p>' +
-      '<ul class="promise"><li><b>Free</b>No sign-up, no payment</li><li><b>15 to 40 minutes</b>Phone, tablet or computer</li><li><b>Report straight away</b>With a plan for the next 4 weeks</li></ul>' +
+      '<p class="sub">One or two short questions per topic. A clear report straight away.</p>' +
+      '<ul class="promise"><li><b>Free</b>No sign-up, no payment</li><li><b>15 to 40 minutes</b>Phone, tablet or computer</li><li><b>Report straight away</b>With a 4-week plan</li></ul>' +
       '<div class="startcard"><label class="l" for="nm">Learner’s first name</label><input class="inp" id="nm" autocomplete="given-name" maxlength="40">' +
       '<label class="l">Grade</label><div class="grades">' + [4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (g) { return '<button class="choice" data-g="' + g + '">Grade ' + g + '</button>'; }).join('') + '</div>' +
       '<div class="row"><button class="btn" id="go" disabled>Start the check</button></div></div>' +
       '<h2>What you get</h2><div class="gets"><ol class="getlist">' +
-        '<li><span><b>A picture of every area of maths</b><span>What is ready, almost there, or still to learn.</span></span></li>' +
-        '<li><span><b>The 3 workbooks to start with, and why</b><span>With the questions your child was asked, so you can see the reason.</span></span></li>' +
-        '<li><span><b>A 4-week plan</b><span>One topic a week, in short sessions.</span></span></li>' +
-        '<li><span><b>Try tonight</b><span>A free lesson and practice on the first topic, with hints and full steps.</span></span></li>' +
-        '<li><span><b>A certificate for your child</b><span>Everything they can already do, ready to print.</span></span></li></ol>' +
+        '<li><span><b>Every topic</b><span>Ready, almost there or still to learn</span></span></li>' +
+        '<li><span><b>Where to start</b><span>The 3 workbooks to begin with</span></span></li>' +
+        '<li><span><b>A 4-week plan</b><span>One topic a week</span></span></li>' +
+        '<li><span><b>Try tonight</b><span>A free lesson on the first topic</span></span></li>' +
+        '<li><span><b>A certificate</b><span>Ready to print</span></span></li></ol>' +
       '<div class="sample" aria-hidden="true"><div class="s-eb">Sample report</div><div class="s-t">Thando is ready in 16 of 24 topics.</div><div class="s-s">The best place to start is Fractions.</div>' +
         '<div class="area"><div class="an"><span>Numbers and algebra</span><span class="small">9 of 15</span></div><div class="bar"><i class="s" style="flex:9"></i><i class="p" style="flex:4"></i><i class="g" style="flex:2"></i></div></div>' +
         '<div class="area"><div class="an"><span>Shape and space</span><span class="small">3 of 4</span></div><div class="bar"><i class="s" style="flex:3"></i><i class="p" style="flex:1"></i></div></div>' +
         '<div class="area"><div class="an"><span>Measurement</span><span class="small">2 of 3</span></div><div class="bar"><i class="s" style="flex:2"></i><i class="g" style="flex:1"></i></div></div>' +
         '<div class="area" style="margin:0"><div class="an"><span>Data and probability</span><span class="small">2 of 2</span></div><div class="bar"><i class="s" style="flex:2"></i></div></div></div></div>' +
-      '<h2>Before you start</h2><ul class="tips"><li>Let your child work on their own, with paper and a pencil. No calculator.</li>' +
-      '<li>If they have not learnt something yet, they tap <b>I haven’t learnt this yet</b>. Guessing makes the report less useful.</li>' +
-      '<li>There is no timer. Most children finish in 15 to 40 minutes.</li></ul>';
+      '<h2>Before you start</h2><ul class="tips"><li>Paper and pencil. No calculator.</li>' +
+      '<li>Not learnt it yet? Tap <b>I haven’t learnt this yet</b>. Don’t guess.</li>' +
+      '<li>No timer.</li></ul>';
     var nm = document.getElementById('nm'), go = document.getElementById('go');
     function ready() { go.disabled = !(nm.value.trim() && S.grade); }
     nm.oninput = ready;
@@ -316,8 +316,8 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   function hello() {
     leaveBar(); window.scrollTo(0, 0);
     app.innerHTML = top() + '<div class="hello"><div class="kick">Hi ' + esc(S.name) + '</div><h1>This is not a test.</h1>' +
-      '<p class="sub">It is a quick look at what you already know, so you can start in the right place. There are about ' + S.list.length + ' short questions, one for each topic of Grade ' + S.grade + '.</p>' +
-      '<ul class="tips"><li>Use paper and a pencil. No calculator.</li><li>If you have not learnt something yet, tap <b>I haven’t learnt this yet</b>. That is fine, and it helps more than guessing.</li><li>Take your time. There is no timer, and nobody is watching the clock.</li></ul>' +
+      '<p class="sub">' + S.list.length + ' topics. It shows where to start.</p>' +
+      '<ul class="tips"><li>Paper and pencil. No calculator.</li><li>Not learnt it yet? Tap <b>I haven’t learnt this yet</b>.</li><li>No timer. Take your time.</li></ul>' +
       '<div class="row"><button class="btn" id="go2">I’m ready</button><a href="#" class="small" id="back">Back</a></div></div>';
     document.getElementById('back').onclick = function (e) { e.preventDefault(); start(); };
     document.getElementById('go2').onclick = function () {
@@ -360,7 +360,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       '<div class="qt">' + q.text + '</div>' + (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') + input +
       '<div class="row"><button class="btn" id="next"' + (q.form === 'mc' ? ' disabled' : '') + '>Next</button></div>' +
       '<a href="#" class="idk" id="idk">I haven’t learnt this yet</a>' +
-      '<p class="small" style="margin-top:1.4rem">Type fractions like 3/4 and mixed numbers like 2 1/2. Use a comma or a point for decimals.</p></div></div>';
+      '<p class="small" style="margin-top:1.4rem">Fractions: 3/4 or 2 1/2. Decimals: 0,5 or 0.5.</p></div></div>';
     window.scrollTo(0, 0);
     var choice = null;
     if (q.form === 'mc') Array.prototype.forEach.call(app.querySelectorAll('[data-k]'), function (b) {
@@ -481,11 +481,11 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     var nm = esc(S.name), log = S.log[no] || [], skipped = log.length && log[0].v === null,
       easyRight = log.some(function (e) { return e.q.level === 'easy' && e.ok; }),
       secondMiss = log.some(function (e) { return (e.q.q || 1) === 2 && !e.ok; });
-    var lead = S.res[no] === 'g' ? (skipped ? nm + ' has not learnt this yet. ' : nm + ' could not do this one yet. ')
-      : easyRight ? nm + ' got the easier question right, so this needs practice, not starting over. '
-      : secondMiss ? nm + ' got the first question right but not the second, so a little practice will make this secure. '
-      : nm + ' is nearly there. ';
-    return lead + (USE[no] || '');
+    var lead = S.res[no] === 'g' ? (skipped ? 'Not learnt yet.' : 'Not yet.')
+      : easyRight ? 'Got the easier question right. Needs practice, not starting over.'
+      : secondMiss ? 'First question right, second not yet.'
+      : 'Nearly there.';
+    return lead;
   }
   // what the workbook gives
   var BOOK = { 14: '10 short sections and 148 questions.' };
@@ -544,11 +544,11 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   function planHtml(rec, band) {
     var w = rec.slice(0, 4);
     if (!w.length) return '';
-    var h = '<h2>' + esc(S.name) + '’s next ' + w.length + ' week' + (w.length > 1 ? 's' : '') + '</h2><p class="small" style="margin-top:-.3rem">One topic a week. Three short sessions of about 20 minutes work better than one long one.</p><div class="plan">';
+    var h = '<h2>' + esc(S.name) + '’s next ' + w.length + ' week' + (w.length > 1 ? 's' : '') + '</h2><p class="small" style="margin-top:-.3rem">One topic a week. Three 20-minute sessions.</p><div class="plan">';
     w.forEach(function (no, k) {
       var c = CONCEPT[no + '-' + band];
       h += '<div class="wk"><div class="w">Week ' + (k + 1) + '</div><b>' + esc(topic(no).title) + '</b><p>' +
-        (c ? 'Do the Diagnose page first, then start at Concept ' + c[1] + ': ' + esc(c[2]) + '.' : 'Do the Diagnose page first, then work through the first concepts.') + '</p></div>';
+        (c ? 'Diagnose page, then Concept ' + c[1] + ': ' + esc(c[2]) : 'Diagnose page, then the first concepts') + '</p></div>';
     });
     return h + '</div>';
   }
@@ -571,7 +571,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   }
   function againHtml() {
     return '<div class="box noprint"><h3 style="margin:0 0 .3rem;font-size:1.15rem">Check again on ' + longDate(addDays(42)) + '</h3>' +
-      '<p class="small" style="margin:0 0 .8rem">Work through the plan, one topic at a time, then take the check again on this device. The report will show what has grown.</p>' +
+      '<p class="small" style="margin:0 0 .8rem">Use this device to see what has grown.</p>' +
       '<div class="again"><a href="#" class="btn ghost" id="ics" style="text-decoration:none;display:inline-flex;align-items:center">Add a reminder to my calendar</a></div></div>';
   }
   function calendar() {
@@ -591,10 +591,10 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       var steps = function (x) { return Array.isArray(x) ? x : String(x || '').split(/<br\s*\/?>/i).filter(function (t) { return t.trim(); }); };
       var nmS = esc(S.name);
       var h = '<h2>Try tonight: 15 minutes on ' + esc(topic(no).title) + '</h2>' +
-        '<p class="small" style="margin-top:-.3rem">One idea from the ' + esc(d.bookTitle) + ' workbook, a worked example, then three questions. After one wrong try there is a hint, and after two the full steps, just like the workbooks.</p>' +
+        '<p class="small" style="margin-top:-.3rem">From the ' + esc(d.bookTitle) + ' workbook.</p>' +
         '<div class="tn"><div class="lab small" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon)">Concept ' + d.concept + ' · ' + esc(d.grades) + '</div>' +
         '<h3 style="margin:.2rem 0 .1rem;font-size:1.25rem">' + d.title + '</h3>' + (d.goal ? '<p class="goal">' + d.goal + '</p>' : '') +
-        (d.first ? '<div class="first"><b>What you need to know first</b>' + d.first + '</div>' : '') + '<p class="small" style="margin:1rem 0 .2rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon)">The idea</p><div>' + d.teach + '</div>' + (d.tvis || '') +
+        (d.first ? '<details class="first"><summary>What you need to know first</summary>' + d.first + '</details>' : '') + '<p class="small" style="margin:1rem 0 .2rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon)">The idea</p><div>' + d.teach + '</div>' + (d.tvis || '') +
         '<div class="exq"><b>Worked example.</b> ' + d.ex.q + '<ol class="st">' + steps(d.ex.steps).map(function (t) { return '<li>' + t.replace(/^\d+\.\s*/, '') + '</li>'; }).join('') + '</ol></div>' +
         (d.watch ? '<div class="watch"><b>Watch out:</b> ' + d.watch + '</div>' : '');
       d.qs.forEach(function (q, k) {
@@ -606,7 +606,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
         }
         h += '<div class="fb"></div><div class="hint" hidden><b>Hint:</b> ' + (q.hint || 'Look back at the worked example.') + '</div><div class="steps" hidden><b>Full steps</b><ol class="st">' + steps(q.steps).map(function (t) { return '<li>' + t.replace(/^\d+\.\s*/, '') + '</li>'; }).join('') + '</ol></div></div>';
       });
-      h += '<p class="small" style="margin-top:1.1rem">Liked this? The ' + esc(d.bookTitle) + ' workbook has the whole topic like this, from the first idea to the hardest questions.</p></div>';
+      h += '</div>';
       box.innerHTML = h;
       var tries = {};
       Array.prototype.forEach.call(box.querySelectorAll('[data-show]'), function (b) { b.onclick = function () { var w = b.closest('.tq'); w.querySelector('.steps').hidden = false; b.hidden = true; }; });
@@ -641,13 +641,13 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     }
     var nm = esc(S.name), first = rec.length ? topic(rec[0]).title : '';
     var band = bandOf(S.grade), prev = remember(ready.length);
-    var h = '<div class="rhead"><img src="' + LOGO + '" alt="KnowledgeEmpowers"><div><b>Maths check report</b><span>One topic, in depth. Works alongside any curriculum.</span></div></div>' +
+    var h = '<div class="rhead"><img src="' + LOGO + '" alt="KnowledgeEmpowers"><div><b>Maths check report</b></div></div>' +
       '<div class="kick">' + nm + ' · Grade ' + S.grade + ' · ' + today() + '</div>' +
       '<h1 class="head">' + (ready.length === S.list.length
         ? nm + ' is ready in every topic we checked.'
         : !ready.length ? nm + ' is at the start of the Grade ' + S.grade + ' topics.' + (first ? ' <span>The best place to start is ' + esc(first) + '.</span>' : '')
         : nm + ' is ready in ' + ready.length + ' of ' + S.list.length + ' topics.' + (first ? ' <span>The best place to start is ' + esc(first) + '.</span>' : '')) + '</h1>' +
-      '<p class="small">' + S.asked + ' questions answered, covering the Grade ' + S.grade + ' year.</p>' +
+      '<p class="small">' + S.asked + ' questions · Grade ' + S.grade + '</p>' +
       (prev ? '<p class="since">Since the last check on ' + prev.date + ': ready in ' + prev.ready + ' → ' + ready.length + ' of ' + S.list.length + ' topics.' + (ready.length > prev.ready ? ' Well done, ' + nm + '.' : '') + '</p>' + grown(prev) : '');
 
     // the picture: one bar per area of maths
@@ -671,22 +671,19 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     // start with these 3, with proof
     if (rec.length) {
       h += '<h2>Start with ' + (rec.length === 1 ? 'this workbook' : 'these ' + Math.min(3, rec.length) + ' workbooks') + '</h2>' +
-        '<p class="small" style="margin-top:-.3rem">In this order. Here is what ' + nm + ' was asked, so you can see why.</p>';
+        '<p class="small" style="margin-top:-.3rem">In this order.</p>';
       rec.slice(0, 3).forEach(function (no, k) {
         h += '<div class="pick"><div class="ph"><span class="step">' + (k + 1) + '</span><div><b>' + esc(topic(no).title) + '</b>' +
           '<div>' + pill(S.res[no]) + '</div></div></div>' +
-          '<p class="why">' + why(no) + '</p>' + evidence(no) + bookLine(no) + '</div>';
+          '<p class="why">' + why(no) + '</p>' + evidence(no) + '</div>';
       });
-      h += everyBook();
       h += planHtml(rec, band);
       h += '<div id="tonight"></div>';
-      if (rec.length > 3) h += '<p class="small">' + (rec.length - 3) + ' more ' + (rec.length - 3 === 1 ? 'topic' : 'topics') + ' to work on after these. You can see them in “Every topic” below.</p>';
     } else {
       h += '<div class="note">Every topic we checked is ready. A good next step is the harder Mastery questions in the workbooks for Grade ' + S.grade + '.</div>';
     }
     if (S.idk * 2 > S.asked) h += '<div class="note">' + nm + ' had not learnt many of these topics yet. That is normal early in the year. The report shows where to begin.</div>';
 
-    h += teamNote(ready, rec);
     // the main button
     h += '<div class="cta noprint">' + (CFG.whatsapp ? '<button class="btn big" id="order">Get ' + nm + '’s plan on WhatsApp</button>' : '') +
       '<div class="links"><a href="#" id="share">Share this report</a><a href="#" id="print">Print or save as PDF</a></div></div>';
@@ -702,12 +699,12 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
           return '<details class="res"><summary><span>' + esc(topic(no).title) + '</span>' + pill(l[1]) + '</summary>' + evidence(no) + '</details>'; }).join('') +
         '</details>';
     });
-    h += '<div class="note">This check is a guide to where to start, not an exam result. Constructions are not included, because they need drawing tools.</div>';
+    h += '<div class="note">A guide to where to start, not an exam mark. Constructions are not included.</div>';
 
-    h += '<div class="box noprint"><h3 style="margin:0 0 .3rem;font-size:1.15rem">Would you like advice on this report?</h3>' +
-      '<p class="small" style="margin:0">Leave a parent’s WhatsApp number and KnowledgeEmpowers will send advice. This is optional.</p>' +
+    h += '<div class="box noprint"><h3 style="margin:0 0 .3rem;font-size:1.15rem">Want advice on this report?</h3>' +
+      '<p class="small" style="margin:0">Leave a WhatsApp number. Optional.</p>' +
       '<label class="l" for="wa">Parent’s WhatsApp number</label><input class="inp" id="wa" inputmode="tel" autocomplete="tel" placeholder="e.g. 082 123 4567">' +
-      '<label class="consent"><input type="checkbox" id="ok"> I agree that KnowledgeEmpowers may save this number with the report and contact me on WhatsApp about it. I can ask for it to be deleted at any time.</label>' +
+      '<label class="consent"><input type="checkbox" id="ok"> KnowledgeEmpowers may keep this number with the report and contact me on WhatsApp. I can ask for it to be deleted.</label>' +
       '<button class="btn" id="send">Send</button><div class="msg" id="msg"></div></div>' +
       '<p class="small noprint" style="margin-top:2rem"><a href="#" id="again">Start a new check</a></p>' +
       '<div class="rfoot"><img src="' + LOGO + '" alt=""><div><b>One topic, in depth. Works alongside any curriculum.</b><br>www.knowledgeempowers.online</div></div>';
