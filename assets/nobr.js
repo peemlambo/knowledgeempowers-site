@@ -9,8 +9,17 @@
     [new RegExp('(\\d) (?=(' + UNITS + ')\\b)', 'g'), '$1' + NB],           // 15 minutes, 300 g
     [/(\S) (?=[×÷=+−<>≤≥→:] )/g, '$1' + NB],                                 // keep maths together
     [/([×÷=+−<>≤≥→:]) (?=\S)/g, '$1' + NB],
-    [/([A-Za-z0-9])([-–])(?=[A-Za-z0-9])/g, '$1$2' + WJ]                     // 4-week, Grades 4–9
+    [/([A-Za-z0-9])([-–])(?=[A-Za-z0-9])/g, '$1$2' + WJ],                    // 4-week, Grades 4–9
+    [/(\d) (?=to \d)/g, '$1' + NB], [/\bto (?=\d)/g, 'to' + NB],            // 4 to 12
+    [/(\d) (?=[A-Za-z(])/g, '$1' + NB],                                      // 6 equal parts
+    [/^ (?=[×÷=+−<>≤≥→])/, NB],                                              // " + 3" after <i>x</i>
+    [/([×÷=+−<>≤≥→(]) $/, '$1' + NB]                                          // "2 × " before <i>x</i>
   ];
+  function glue(el) {   // no break between a number and a fraction or power next to it
+    var p = el.previousSibling, n = el.nextSibling;
+    if (p && p.nodeType === 3 && /\S$/.test(p.nodeValue) && p.nodeValue.slice(-1) !== WJ) p.nodeValue += WJ;
+    if (n && n.nodeType === 3 && /^[^\s]/.test(n.nodeValue) && n.nodeValue.charAt(0) !== WJ) n.nodeValue = WJ + n.nodeValue;
+  }
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, NOSCRIPT: 1 };
   function fix(node) {
     if (node.nodeType === 3) {
@@ -21,6 +30,7 @@
       return;
     }
     if (node.nodeType !== 1 || SKIP[node.nodeName] || node.isContentEditable || node.namespaceURI === 'http://www.w3.org/2000/svg') return;
+    if (node.classList && (node.classList.contains('fr') || node.classList.contains('frac') || node.nodeName === 'SUP' || node.nodeName === 'SUB' || node.nodeName === 'I' || node.nodeName === 'VAR' || node.nodeName === 'MATH')) glue(node);
     for (var c = node.firstChild; c; c = c.nextSibling) fix(c);
   }
   try { var st = document.createElement('style'); st.textContent = 'p,li,h1,h2,h3,td{text-wrap:pretty}'; document.head.appendChild(st); } catch (e) {}
