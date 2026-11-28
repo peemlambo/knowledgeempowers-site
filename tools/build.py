@@ -456,7 +456,7 @@ HOME = '''<div class="wrap hero">
 <section><div class="wrap">
   <div class="sec-head"><div class="eb">Free for everyone</div><h2>Start today, no sign-up</h2></div>
   <div class="cards3">
-    <a class="pcard" href="/baseline-assessment/"><div class="win"><img src="/assets/preview/check-phone.jpg" alt="" style="aspect-ratio:1/1.05;object-fit:cover;object-position:top"></div><h3>Free maths check</h3><p class="mut">Find the gaps in 10 to 30 minutes, with a report straight away.</p><span class="go">Start the check →</span></a>
+    <a class="pcard" href="/baseline-assessment/"><div class="win"><img src="/assets/preview/check-phone.jpg" alt="" style="aspect-ratio:1/1.05;object-fit:cover;object-position:top"></div><h3>Free maths check</h3><p class="mut">Find the gaps in 15 to 40 minutes, with a report straight away.</p><span class="go">Start the check →</span></a>
     <a class="pcard" href="/free-classroom-practice/"><div class="win"><img src="/assets/preview/topics.jpg" alt="" style="aspect-ratio:1/1.05;object-fit:cover;object-position:left top"></div><h3>Free classroom and practice</h3><p class="mut">Show a lesson on the classroom screen, or practise at home.</p><span class="go">Start practising →</span></a>
     <a class="pcard" href="/digital-empowerment/"><div class="win"><img src="/assets/preview/book-adding.jpg" alt="" style="aspect-ratio:1/1.05;object-fit:cover;object-position:top"></div><h3>Free maths tools</h3><p class="mut">Interactive tools that help your child see the maths.</p><span class="go">Open the tools →</span></a>
   </div>
@@ -620,7 +620,7 @@ HOME = """<section class="brand-hero two" style="padding:0"><div class="wrap">
       <select id="pk" name="grade">%(grades)s</select>
       <button type="submit">Start the free maths check</button>
     </form>
-    <p class="start-note">10 to 30 minutes, with a report straight away.</p>
+    <p class="start-note">15 to 40 minutes, with a report straight away.</p>
     <a class="start-today" href="/free-classroom-practice/"><span class="badge">Today’s question</span><b>A new free maths question every day</b><span class="go">Try today’s question →</span></a>
   </aside>
 </div></section>
@@ -686,7 +686,7 @@ HOME = """<section class="brand-hero two" style="padding:0"><div class="wrap">
     o3=offer('/exam-packs/', 'exam-menu.jpg', 'left top', 'Exam packs', 'Revision, mock papers with full memos, a formula sheet and a progress tracker.', 'From R100', 'See the exam packs'),
     vb=btns(('/shop/', 'Get the online workbooks')),
     try2=TRY2,
-    f1=offer('/baseline-assessment/', 'maths-check.svg', 'center', 'Free maths check', 'Find the gaps in 10 to 30 minutes, with a report straight away.', 'Free · Grades 4–12', 'Start the check'),
+    f1=offer('/baseline-assessment/', 'maths-check.svg', 'center', 'Free maths check', 'Find the gaps in 15 to 40 minutes, with a report straight away.', 'Free · Grades 4–12', 'Start the check'),
     f2=offer('/free-classroom-practice/', 'classroom.svg', 'center', 'Free classroom and practice', 'Show a lesson on the classroom screen, or practise at home.', 'Free · no sign-up', 'Start practising'),
     f3=offer('/shop/', 'diary-covers.jpg', 'center', 'My Maths Diary', 'A full-year diary: weekly summaries, a mistake bank and a marks tracker.', 'From R79', 'See the diaries'),
     s=''.join(sample(*x) for x in SAMPLES), google=GOOGLE, faq=faq(), says=quotes(),
