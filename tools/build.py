@@ -363,7 +363,7 @@ page('/about/privacy-policy/', 'Privacy Policy', 'How KnowledgeEmpowers collects
 <h2>4. Affiliate disclosure</h2><p>Some links on this site are affiliate links. If you purchase through them, we may earn a small commission, at no extra cost to you. We only promote tools and platforms we believe in.</p>
 <h2>5. Data protection</h2><p>We take reasonable steps to protect your data:</p>%s
 <h2>6. Your rights</h2><p>You can:</p>%s
-<h2>7. Cookies</h2><p>We use cookies to enhance your experience. You can disable cookies in your browser settings.</p>
+<h2>7. Cookies, analytics and advertising</h2><p>We use cookies to understand how the site is used and to measure our advertising. Google Analytics, Google Ads and the Meta Pixel (Facebook and Instagram) record which pages you visit and actions such as tapping Buy or WhatsApp, or finishing the free maths check. This helps us show our ads to parents who may find them useful. These tools do not receive your name, contact details or your child's work. You can disable cookies in your browser settings, and manage ad preferences in your Google and Facebook accounts.</p>
 <h2>8. Changes to this policy</h2><p>We may update this policy. Changes will be posted on this page with a revised date.</p>
 <h2>9. Contact us</h2><p>If you have questions, email us at <a href="mailto:knowledgeempowers08@gmail.com">knowledgeempowers08@gmail.com</a>.</p>
 </div>''' % (ul(['Name and email address (when you contact us or make a purchase)', 'Payment details (processed securely via third-party platforms)', 'Usage data (via cookies and analytics tools)']),
