@@ -161,6 +161,39 @@ html{padding-top:72px!important}
   </header>
 
 
+  <section class="sec" id="offer" aria-labelledby="h-offer" data-until="2027-02-01T00:00:00+02:00">
+    <div class="sec-head"><div class="eyebrow">Until 31 January</div><h2 id="h-offer">Back-to-school offers</h2><p>Start the new school year ready, and save.</p></div>
+    <div class="grid two">
+      <article class="card best">
+        <div class="body">
+          <div class="eyebrow">Back-to-school offer</div>
+          <h3>A year online + the printed diary</h3>
+          <p>Every maths topic online until 31 December 2027, plus the printed My Maths Diary for your child&#8217;s grade.</p>
+          <div class="seg" role="group" aria-label="Choose a series">
+            <button id="b49" aria-pressed="true" data-p="299" data-w="348" data-n="Grades 4–9">Grades 4–9</button>
+            <button id="b1012" aria-pressed="false" data-p="349" data-w="398" data-n="Grades 10–12">Grades 10–12</button>
+          </div>
+          <div class="price"><b id="bprice">R299</b><span id="bnote">instead of R348 · diary plus delivery</span></div>
+          <div class="actions"><a class="buy" id="bbuy" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></div>
+        </div>
+      </article>
+      <article class="card" id="stset" hidden>
+        <div class="body">
+          <div class="eyebrow">Stationery set</div>
+          <h3>Diary + a printed topic book</h3>
+          <p>The printed My Maths Diary and one full printed topic workbook, in colour and bound. Choose the topic after you order.</p>
+          <div class="seg" role="group" aria-label="Choose a diary">
+            <button id="t47" aria-pressed="true" data-g="Grades 4–7">Grades 4–7</button>
+            <button id="t89" aria-pressed="false" data-g="Grades 8–9">Grades 8–9</button>
+            <button id="t1012" aria-pressed="false" data-g="Grades 10–12">Grades 10–12</button>
+          </div>
+          <div class="price"><b>R349</b><span>instead of R398 · plus delivery</span></div>
+          <div class="actions"><a class="buy" id="tbuy" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="sec" aria-labelledby="h-online">
     <div class="sec-head"><div class="eyebrow">Online</div><h2 id="h-online">Every topic, for a full year</h2></div>
     <div class="feat">
@@ -322,6 +355,16 @@ html{padding-top:72px!important}
     document.getElementById('cprice').textContent=p.c;document.getElementById('csave').textContent='members '+p.cm+' · instead of '+p.sv;document.getElementById('cdesc').textContent='All '+p.cb+' printed books, posted in four batches so they arrive as your child needs them.';
     document.getElementById('ybuy').href=link(k==='49'?'shelfStart':'shelfStart1012','Starter shelf, '+p.n+' ('+p.y+', members '+p.ym+')');document.getElementById('cbuy').href=link(k==='49'?'shelfAll49':'shelfAll1012','Complete shelf, '+p.n+', all '+p.cb+' books ('+p.c+', members '+p.cm+')')}
   document.getElementById('p49').addEventListener('click',function(){setP('49')});document.getElementById('p1012').addEventListener('click',function(){setP('1012')});setP('49');
+  // back-to-school offers (hide after 31 January)
+  (function(){var o=document.getElementById('offer');if(Date.now()>=Date.parse(o.dataset.until)){o.remove();return}
+    var bIds=['b49','b1012'];
+    function setB(b){seg(bIds,b);document.getElementById('bprice').textContent='R'+b.dataset.p;document.getElementById('bnote').textContent='instead of R'+b.dataset.w+' · diary plus delivery';
+      document.getElementById('bbuy').href=wa('the Back-to-school offer, a year online + the printed My Maths Diary, '+b.dataset.n+' (R'+b.dataset.p+'). My child\'s grade is: ')}
+    bIds.forEach(function(id){document.getElementById(id).addEventListener('click',function(){setB(this)})});setB(document.getElementById('b49'));
+    var tIds=['t47','t89','t1012'];
+    function setT(b){seg(tIds,b);document.getElementById('tbuy').href=wa('the Stationery set, My Maths Diary '+b.dataset.g+' + a printed topic workbook (R349). Topic: ')}
+    tIds.forEach(function(id){document.getElementById(id).addEventListener('click',function(){setT(this)})});setT(document.getElementById('t47'));
+  })();
   // quiet progress
   var P={L:{pdf:149,print:249,n:'Learner Edition'},F:{pdf:199,print:329,n:'Family Edition'},B:{pdf:299,print:499,n:'both books'}},k='L',f='pdf';
   function setQ(){seg(['qL','qF','qB'],document.getElementById('q'+k));seg(['qpdf','qprint'],document.getElementById(f==='pdf'?'qpdf':'qprint'));
