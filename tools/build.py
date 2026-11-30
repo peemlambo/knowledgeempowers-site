@@ -644,7 +644,6 @@ HOME = """<section class="brand-hero two" style="padding:0"><div class="wrap">
   <div class="v-cmp">
     <div class="v-row"><span>KnowledgeEmpowers online workbooks</span><b>R149 a year</b></div>
     <div class="v-row mut"><span>One tutoring lesson</span><b>R250 an hour</b></div>
-    <div class="v-row mut"><span>Monthly learning apps</span><b>R149 a month</b></div>
     %(vb)s
   </div>
 </div></section>
