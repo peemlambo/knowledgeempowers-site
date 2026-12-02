@@ -60,6 +60,7 @@ sup{font-size:.68em;vertical-align:.7em;line-height:0}
 .wl.cur{background:var(--panel);margin:0 -.9rem;padding:.25rem .9rem;border-radius:0 0 14px 14px}
 .wl.cur:first-child{border-radius:14px}
 .slot{display:inline-block;min-width:1.1em;min-height:1.05em;border:1.5px dashed transparent;border-radius:4px}
+.cur [data-s]{cursor:pointer;min-width:1.6em;min-height:1.25em;padding:0 .15em}
 .slot.on{border-color:var(--maroon)}
 .slot.empty{border-color:var(--line-strong)}
 .slot.on.empty{border-color:var(--maroon)}
@@ -274,7 +275,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     var h = '';
     toks.forEach(function (t, k) {
       var on = act && k === toks.length - 1;
-      function sl(v, nm) { var a = on && slot === nm; return '<span class="slot' + (a ? ' on' : '') + (v === '' ? ' empty' : '') + '">' + esc(v) + (a ? '<i class="caret"></i>' : '') + '</span>'; }
+      function sl(v, nm) { var a = on && slot === nm; return '<span class="slot' + (a ? ' on' : '') + (v === '' ? ' empty' : '') + '"' + (on ? ' data-s="' + nm + '"' : '') + '>' + esc(v) + (a ? '<i class="caret"></i>' : '') + '</span>'; }
       if (t.t === 'num') h += esc(t.v);
       else if (t.t === 'fr') h += '<span class="fr"><span class="n">' + sl(t.n, 'n') + '</span><span class="d">' + sl(t.d, 'd') + '</span></span>';
       else if (t.t === 'op') h += (k === 0 || toks[k - 1].t === 'op' || toks[k - 1].t === '(') && t.v === '−' ? '−' : ' ' + t.v + ' ';
@@ -425,7 +426,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       '<h1>Hi ' + esc(S.name) + '</h1>' +
       '<p class="sub">Show your working, one line at a time.</p>' +
       '<ul class="rules">' +
-        '<li><span class="k">1</span><span>Tap <span class="ki"><span class="fr"><span class="n"><i class="bx"></i></span><span class="d"><i class="bx"></i></span></span></span> for a fraction. Tap <b>→</b> to go to the bottom.</span></li>' +
+        '<li><span class="k">1</span><span>Tap <span class="ki"><span class="fr"><span class="n"><i class="bx"></i></span><span class="d"><i class="bx"></i></span></span></span> for a fraction. Tap <b>↓</b> or the bottom box to go down.</span></li>' +
         '<li><span class="k">2</span><span>Tap <b>New line</b> after each step.</span></li>' +
         '<li><span class="k">3</span><span>Each line should still equal the question.</span></li>' +
         '<li><span class="k">4</span><span>No marks while you work. Rough work on paper is fine.</span></li>' +
@@ -475,6 +476,11 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       (S.cur.length ? show(S.cur, true, S.slot) : '<i class="caret"></i> <span class="ph">' + (S.lines.length ? 'Next step' : 'Start your working here') + '</span>') + '</span></div>';
     w.innerHTML = h;
     var c = w.querySelector('.cur'); if (c) c.scrollLeft = c.scrollWidth;
+    Array.prototype.forEach.call(w.querySelectorAll('.cur [data-s]'), function (s) {   // tap a box to write in it
+      s.onclick = function () { S.slot = s.getAttribute('data-s'); S.brk = false; paint(); };
+    });
+    var nx = document.querySelector('#pad [data-k="next"]');
+    if (nx) { var dn = S.slot === 'n'; nx.innerHTML = '<span>' + (dn ? '↓' : '→') + '</span>'; nx.setAttribute('aria-label', dn ? 'Go to the bottom number' : 'Out of the box'); }
     document.getElementById('tip').textContent = msg || '';
   }
   function lastTok() { return S.cur[S.cur.length - 1]; }
@@ -544,7 +550,15 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     S.brk = false;
     paint();
   }
-  function check(toks) { try { parse(toks); return ''; } catch (e) { return MSG[e] || MSG.sign; } }
+  function check(toks) {
+    try { parse(toks); return ''; } catch (e) {
+      if (e === 'empty') for (var i = toks.length - 1; i >= 0; i--) {
+        if (toks[i].t === 'fr' && toks[i].n === '') return 'Fill in the top number of the fraction.';
+        if (toks[i].t === 'fr' && toks[i].d === '') return 'Fill in the bottom number. Tap ↓ or tap the bottom box.';
+      }
+      return MSG[e] || MSG.sign;
+    }
+  }
   function newLine() {
     var m = check(S.cur);
     if (m) return paint(m);
@@ -561,7 +575,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   document.addEventListener('keydown', function (e) {
     if (!document.getElementById('pad') || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-    var k = e.key, map = { '*': '×', 'x': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'Tab': 'next', '^': 'pow' };
+    var k = e.key, map = { '*': '×', 'x': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
     if (map[k]) k = map[k];
     if (/^[\d,+−×÷()\/ ]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow') { e.preventDefault(); key(k); }
   });
