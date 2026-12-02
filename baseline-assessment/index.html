@@ -676,6 +676,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
     window.scrollTo(0, 0);
 
+    if (!/knowledgeempowers\.online$/.test(location.hostname)) return;   // test copies: no tracking, nothing saved
     try { gtag('event', 'maths_check_complete', { grade: String(S.grade), minutes: mins, topic: 'fractions' }); } catch (e) {}
     try {
       if (window.google && google.script && google.script.run) google.script.run.saveBaseline({
