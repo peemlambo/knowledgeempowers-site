@@ -69,6 +69,8 @@ sup{font-size:.68em;vertical-align:.7em;line-height:0}
 .ph{color:#B8AEAE;font-size:1rem}
 .tip{min-height:1.4em;margin:.5rem 0 0;font-size:.9rem;color:var(--bad)}
 .hint{font-size:.88rem;color:var(--soft);margin:.4rem 0 0}
+.kbd{display:none;margin:0}
+@media (hover:hover) and (pointer:fine){.kbd{display:block}}
 /* keypad */
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:1rem;max-width:520px}
 .pad button{min-height:52px;border:1px solid var(--line-strong);background:#fff;border-radius:12px;font-size:1.2rem;padding:0;display:grid;place-items:center;white-space:nowrap}
@@ -451,6 +453,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     if (t.kind === 'mc') return askMc(t);
     app.innerHTML = head() + '<div class="qt">' + t.q + '</div>' +
       '<div class="work" id="work"></div><p class="tip" id="tip" aria-live="polite"></p>' +
+      '<p class="hint kbd">On a computer, just type: 2/3 + 1/4. Enter for a new line, a space for mixed numbers.</p>' +
       '<div class="pad" id="pad">' + PAD + '</div>' +
       '<div class="acts"><button class="btn" id="done">Done</button></div>' +
       '<button class="idk" id="idk">I haven’t learnt this yet</button>';
