@@ -75,7 +75,7 @@ SEO = {
  'shop/index.html': ('/shop/', 'Shop: maths workbooks, exam packs and diaries · KnowledgeEmpowers',
    'Online maths workbooks from R149 a year, printed from R169, exam packs, My Maths Diary and the Quiet Progress books. Order on WhatsApp, delivered in South Africa.', False),
  'baseline-assessment/index.html': ('/baseline-assessment/', 'Free maths check, Grades 4 to 12 · KnowledgeEmpowers',
-   "Find your child's maths gaps in 15 to 40 minutes. A free check for Grades 4 to 12 with a report straight away and the topics to work on first.", False),
+   "Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12.", False),
  'free-classroom-practice/index.html': ('/free-classroom-practice/', 'Free maths classroom and practice, Grades 4 to 12 · KnowledgeEmpowers',
    'Free maths lessons for the classroom screen and practice at home, Grades 4 to 12. A new question every day, with a hint first and then the full worked steps.', False),
  'digital-empowerment/visual-times-table-explorer/index.html': ('/digital-empowerment/visual-times-table-explorer/', 'Times Table Explorer: free times tables practice · KnowledgeEmpowers',
