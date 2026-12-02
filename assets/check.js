@@ -1,0 +1,624 @@
+/* KnowledgeEmpowers · free topic checks (diagnostic engine)
+   The learner writes their working line by line on an on-screen keypad. Each line is worked out exactly
+   by code (fractions as fractions, letters by trying several values of x): no AI, nothing sent away while
+   they work, no marks shown. The first line that stops being equal to the question is compared with known
+   wrong steps and the matching misunderstanding is named for the parent. Multiple-choice options each
+   point to one misunderstanding. Each topic page calls KECheck({...}) with its own tasks. */
+(function () {
+  var WA = '27615818059';
+  var LIVE = /knowledgeempowers\.online$/.test(location.hostname);
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function F(n, d) { return '<span class="fr"><span class="n">' + n + '</span><span class="d">' + d + '</span></span>'; }
+  function M(w, n, d) { return '<span class="mx">' + w + F(n, d) + '</span>'; }
+  function X(s) { return '<i>' + (s || 'x') + '</i>'; }
+  function P(b, e) { return b + '<sup>' + e + '</sup>'; }
+  var SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻', 'x': 'ˣ', 'n': 'ⁿ' };
+  function plain(s) {   // text for WhatsApp: no tags, powers as small raised characters
+    return String(s).replace(/<sup>(.*?)<\/sup>/g, function (m, e) { return e.replace(/<[^>]+>/g, '').split('').map(function (c) { return SUP[c] || c; }).join(''); }).replace(/<[^>]+>/g, '');
+  }
+
+  /* ---------- exact fractions ---------- */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function R(n, d) { if (d === 0) throw 'zero'; if (d < 0) { n = -n; d = -d; } var g = gcd(n, d); return { n: n / g, d: d / g }; }
+  function add(a, b) { return R(a.n * b.d + b.n * a.d, a.d * b.d); }
+  function sub(a, b) { return R(a.n * b.d - b.n * a.d, a.d * b.d); }
+  function mul(a, b) { return R(a.n * b.n, a.d * b.d); }
+  function div(a, b) { if (b.n === 0) throw 'zero'; return R(a.n * b.d, a.d * b.n); }
+  function pw(a, e) { if (e < 0 && a.n === 0) throw 'zero'; var r = R(1, 1), b = e < 0 ? R(a.d, a.n) : a; for (var i = 0; i < Math.abs(e); i++) r = mul(r, b); return r; }
+  function same(a, b) { return a.n === b.n && a.d === b.d; }
+  function numR(v) {
+    var p = v.replace('.', ',').split(','), f = p[1] || '';
+    if (p[0] === '' && f === '') throw 'empty';
+    return R(+(p[0] + f || 0), Math.pow(10, f.length));
+  }
+
+  /* ---------- plain text to tokens (for answers and known wrong steps): "2x + 6", "(x+2)(x+3)", "x^7", "3 1/2", "-3" ---------- */
+  function tok(s) {
+    var T = [], i = 0; s = s.replace(/-/g, '−').replace(/\*/g, '×').replace(/\//g, '/');
+    while (i < s.length) {
+      var c = s.charAt(i), m;
+      if (c === ' ') { i++; continue; }
+      if ((m = /^(\d+)\/(\d+)/.exec(s.slice(i)))) { T.push({ t: 'fr', n: m[1], d: m[2] }); i += m[0].length; continue; }
+      if ((m = /^\d+(,\d+)?/.exec(s.slice(i)))) { T.push({ t: 'num', v: m[0] }); i += m[0].length; continue; }
+      if (c === '^') { m = /^\^(−?\d+)/.exec(s.slice(i)); T.push({ t: 'pow', v: m[1] }); i += m[0].length; continue; }
+      if (c === 'x') { T.push({ t: 'x' }); i++; continue; }
+      if ('+−×÷'.indexOf(c) >= 0) { T.push({ t: 'op', v: c }); i++; continue; }
+      if ('()=%'.indexOf(c) >= 0) { T.push({ t: c }); i++; continue; }
+      throw 'bad text ' + s;
+    }
+    return T;
+  }
+
+  /* ---------- reading one line ---------- */
+  var MSG = { empty: 'Fill in the empty box first.', zero: 'You can’t divide by 0.', br: 'Check the brackets.',
+              miss: 'Something is missing after the sign.', sign: 'Put a sign (+ − × ÷) between the numbers.', none: 'Write something on this line first.',
+              x: 'Put the number in place of x on this line.', eq: 'Write one = sign on each line.', noeq: 'No = needed: each new line already starts with =.' };
+  function parse(toks, xv) {
+    var i = 0;
+    if (!toks.length) throw 'none';
+    function peek() { return toks[i]; }
+    function starts(t) { return t && (t.t === 'x' || t.t === '('); }
+    function expr() {
+      var v = term();
+      while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '−')) { var o = toks[i++].v, r = term(); v = o === '+' ? add(v, r) : sub(v, r); }
+      return v;
+    }
+    function term() {
+      var v = factor();
+      for (;;) {
+        var p = peek();
+        if (p && p.t === 'op' && (p.v === '×' || p.v === '÷')) { i++; var r = factor(); v = p.v === '×' ? mul(v, r) : div(v, r); }
+        else if (p && p.t === 'sf') { i++; if (!/^−?\d+$/.test(p.v)) throw 'empty'; v = mul(v, pw(R(10, 1), +p.v.replace('−', '-'))); }
+        else if (starts(p)) v = mul(v, factor());   // 3x, 2(x + 3), (x + 2)(x + 3)
+        else return v;
+      }
+    }
+    function factor() {
+      var p = peek();
+      if (!p) throw 'miss';
+      if (p.t === 'op' && p.v === '−') { i++; var f = factor(); return R(-f.n, f.d); }
+      var v = atom();
+      for (;;) {
+        var q = peek();
+        if (q && q.t === 'pow') { i++; if (!/^−?\d+$/.test(q.v)) throw 'empty'; v = pw(v, +q.v.replace('−', '-')); }
+        else if (q && q.t === '%') { i++; v = div(v, R(100, 1)); }
+        else return v;
+      }
+    }
+    function frac(t) { if (t.n === '' || t.d === '') throw 'empty'; return R(+t.n, +t.d); }
+    function atom() {
+      var p = toks[i++];
+      if (!p) throw 'miss';
+      if (p.t === 'num') {
+        var v = numR(p.v), q = peek();
+        if (q && q.t === 'fr' && /^\d+$/.test(p.v)) { i++; return add(v, frac(q)); }   // mixed number
+        return v;
+      }
+      if (p.t === 'fr') return frac(p);
+      if (p.t === 'x') { if (!xv) throw 'x'; return xv; }
+      if (p.t === '(') { var e = expr(); if (!peek() || peek().t !== ')') throw 'br'; i++; return e; }
+      if (p.t === 'op') throw 'miss';
+      if (p.t === '=') throw 'miss';
+      throw 'br';
+    }
+    var v = expr();
+    if (i < toks.length) throw (toks[i].t === ')' ? 'br' : toks[i].t === '=' ? 'eq' : 'sign');
+    return v;
+  }
+  var XS = [R(2, 1), R(3, 1), R(5, 1), R(-1, 1), R(1, 2), R(7, 3)];
+  function hasX(toks) { return toks.some(function (t) { return t.t === 'x'; }); }
+  function vec(toks) { return XS.map(function (x) { return parse(toks, x); }); }   // the value at several x
+  function sameV(a, b) { for (var i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false; return true; }
+  function split(toks) { var k = -1; toks.forEach(function (t, i) { if (t.t === '=') k = i; }); return k < 0 ? null : [toks.slice(0, k), toks.slice(k + 1)]; }
+  function eqVec(toks) { var s = split(toks); var L = vec(s[0]), Rr = vec(s[1]); return L.map(function (v, i) { return sub(v, Rr[i]); }); }
+  function equiv(f, g) {   // f = k·g with k not 0
+    var k = null;
+    for (var i = 0; i < g.length; i++) if (g[i].n !== 0) { k = div(f[i], g[i]); break; }
+    if (!k || k.n === 0) return false;
+    for (i = 0; i < g.length; i++) if (!same(f[i], mul(k, g[i]))) return false;
+    return true;
+  }
+  function root(f) {   // the solution of a linear equation from its values at x = 2 and x = 3
+    var a = sub(f[1], f[0]); if (a.n === 0) return null;
+    var b = sub(f[0], mul(a, XS[0])); var r = div(R(-b.n, b.d), a);
+    for (var i = 0; i < XS.length; i++) if (!same(f[i], add(mul(a, XS[i]), b))) return null;   // not linear
+    return r;
+  }
+  function single(toks) {
+    var t = toks[0] && toks[0].t === 'op' && toks[0].v === '−' ? toks.slice(1) : toks;
+    if (t.length === 1) return t[0].t === 'num' || t[0].t === 'fr';
+    if (t.length === 2 && t[0].t === 'num' && t[1].t === '%') return true;
+    return t.length === 2 && t[0].t === 'num' && /^\d+$/.test(t[0].v) && t[1].t === 'fr';
+  }
+  function simplest(toks) {
+    var t = toks.filter(function (x) { return x.t !== 'op'; }), f = t[t.length - 1];
+    if (!f || f.t !== 'fr') return true;
+    if (gcd(+f.n, +f.d) !== 1 || +f.d === 1) return false;
+    if (t.length === 2 && +f.n >= +f.d) return false;
+    return true;
+  }
+  function solved(toks) {   // x = 5
+    var s = split(toks); if (!s) return false;
+    return (s[0].length === 1 && s[0][0].t === 'x' && !hasX(s[1]) && single(s[1])) || (s[1].length === 1 && s[1][0].t === 'x' && !hasX(s[0]) && single(s[0]));
+  }
+  function terms(toks) {   // top-level terms: [{deg, br}]
+    var out = [], cur = [], d = 0;
+    toks.forEach(function (t, i) {
+      if (t.t === '(') d++; if (t.t === ')') d--;
+      if (d === 0 && t.t === 'op' && (t.v === '+' || t.v === '−') && i > 0 && toks[i - 1].t !== 'op' && toks[i - 1].t !== '(') { out.push(cur); cur = []; }
+      else cur.push(t);
+    });
+    out.push(cur);
+    return out.map(function (c) {
+      var deg = 0, br = false;
+      c.forEach(function (t, i) { if (t.t === '(') br = true; if (t.t === 'x') deg += (c[i + 1] && c[i + 1].t === 'pow') ? +c[i + 1].v : 1; });
+      return { deg: deg, br: br, n: c.filter(function (t) { return t.t === 'x'; }).length };
+    });
+  }
+  function formOk(form, toks) {
+    var T = terms(toks);
+    if (form === 'collect' || form === 'expand') {
+      var seen = {};
+      for (var i = 0; i < T.length; i++) { if (T[i].br || seen[T[i].deg]) return false; seen[T[i].deg] = 1; }
+      return true;
+    }
+    if (form === 'factor') return T.length === 1 && T[0].br;
+    if (form === 'power') return T.length === 1 && T[0].n === 1 && !T[0].br;
+    return true;
+  }
+  function show(toks, act, slot) {
+    var h = '';
+    toks.forEach(function (t, k) {
+      var on = act && k === toks.length - 1;
+      function sl(v, nm) { var a = on && slot === nm; return '<span class="slot' + (a ? ' on' : '') + (v === '' ? ' empty' : '') + '"' + (on ? ' data-s="' + nm + '"' : '') + '>' + esc(v) + (a ? '<i class="caret"></i>' : '') + '</span>'; }
+      var prev = toks[k - 1];
+      if (t.t === 'num') h += esc(t.v);
+      else if (t.t === 'fr') h += '<span class="fr"><span class="n">' + sl(t.n, 'n') + '</span><span class="d">' + sl(t.d, 'd') + '</span></span>';
+      else if (t.t === 'op') h += (k === 0 || prev.t === 'op' || prev.t === '(' || prev.t === '=') && t.v === '−' ? '−' : ' ' + t.v + ' ';
+      else if (t.t === 'pow') h += '<sup>' + sl(t.v, 'e') + '</sup>';
+      else if (t.t === 'sf') h += ' × 10<sup>' + sl(t.v, 'e') + '</sup>';
+      else if (t.t === 'x') h += '<i>x</i>';
+      else if (t.t === '=') h += ' = ';
+      else h += t.t;
+    });
+    if (act && !slot) h += '<i class="caret"></i>';
+    return h;
+  }
+
+  /* ---------- pictures ---------- */
+  var SV = {
+    numberLine: function (lo, hi, at, labels) {   // ticks from lo to hi, an arrow at "at", numbers only at "labels"
+      var W = 520, pad = 26, step = (W - 2 * pad) / (hi - lo), h = '<svg class="vis" viewBox="0 0 ' + W + ' 86" role="img" aria-label="Number line"><line x1="8" y1="50" x2="' + (W - 8) + '" y2="50" stroke="#222" stroke-width="2"/>' +
+        '<path d="M8 50l10-6v12zM' + (W - 8) + ' 50l-10-6v12z" fill="#222"/>';
+      for (var v = lo; v <= hi; v++) { var x = pad + (v - lo) * step; h += '<line x1="' + x + '" y1="43" x2="' + x + '" y2="57" stroke="#222" stroke-width="' + (v === 0 ? 2.5 : 1.5) + '"/>'; if (labels.indexOf(v) >= 0) h += '<text x="' + x + '" y="78" text-anchor="middle" font-size="16" fill="#222">' + (v < 0 ? '−' + (-v) : v) + '</text>'; }
+      var ax = pad + (at - lo) * step;
+      return h + '<path d="M' + ax + ' 38l-7-14h14z" fill="#7A0000"/><line x1="' + ax + '" y1="6" x2="' + ax + '" y2="26" stroke="#7A0000" stroke-width="3"/></svg>';
+    },
+    bar: function (parts, shaded) {
+      var W = 420, w = W / parts, h = '<svg class="vis" viewBox="0 0 ' + (W + 4) + ' 64" role="img" aria-label="Bar in equal parts">';
+      for (var i = 0; i < parts; i++) h += '<rect x="' + (2 + i * w) + '" y="2" width="' + w + '" height="56" fill="' + (i < shaded ? '#C98A8A' : '#fff') + '" stroke="#222" stroke-width="1.5"/>';
+      return h + '</svg>';
+    },
+    graph: function (fn, marks, small, R) {   // axes from −R to R (5 by default); fn(x) gives y; marks: [[x, y, label, dx, dy]]
+      R = R || 5;
+      var S = small ? 150 : 240, u = S / (2 * R + 2), o = S / 2, fs = small ? 11 : 13, h = '<svg class="vis' + (small ? ' sm' : '') + '" viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="Graph">';
+      for (var k = -R; k <= R; k++) { var p = o + k * u; h += '<line x1="' + p + '" y1="' + u + '" x2="' + p + '" y2="' + (S - u) + '" stroke="#EEE6E6"/><line x1="' + u + '" y1="' + p + '" x2="' + (S - u) + '" y2="' + p + '" stroke="#EEE6E6"/>'; }
+      h += '<line x1="' + (u * .4) + '" y1="' + o + '" x2="' + (S - u * .4) + '" y2="' + o + '" stroke="#222" stroke-width="1.5"/><line x1="' + o + '" y1="' + (S - u * .4) + '" x2="' + o + '" y2="' + (u * .4) + '" stroke="#222" stroke-width="1.5"/>' +
+        '<text x="' + (S - 2) + '" y="' + (o + fs + 2) + '" font-size="' + fs + '" text-anchor="end" font-style="italic">x</text><text x="' + (o - 5) + '" y="' + (fs) + '" font-size="' + fs + '" font-style="italic" text-anchor="end">y</text>';
+      var d = '', first = true;
+      for (var x = -R; x <= R + 0.001; x += R / 200) { var yv = fn(x); if (yv < -R || yv > R) { first = true; continue; } d += (first ? 'M' : 'L') + (o + x * u).toFixed(1) + ' ' + (o - yv * u).toFixed(1); first = false; }
+      h += '<path d="' + d + '" fill="none" stroke="#7A0000" stroke-width="' + (small ? 2 : 2.5) + '"/>';
+      (marks || []).forEach(function (m) {
+        var mx = o + m[0] * u, my = o - m[1] * u;
+        h += '<circle cx="' + mx + '" cy="' + my + '" r="' + (small ? 3 : 3.5) + '" fill="#7A0000"/><text x="' + (mx + (m[3] || 6)) + '" y="' + (my + (m[4] || -6)) + '" font-size="' + (small ? 12 : 15) + '" font-weight="600" fill="#222" paint-order="stroke" stroke="#fff" stroke-width="4">' + m[2] + '</text>';
+      });
+      return h + '</svg>';
+    }
+  };
+
+  /* ---------- keypads ---------- */
+  var KB = '<span class="ki"><span class="fr"><span class="n"><i class="bx"></i></span><span class="d"><i class="bx"></i></span></span></span>';
+  var KEYS = {
+    fr: ['fr', 'op', KB, 'Fraction'], del: ['del', 'op', '⌫', 'Delete'], pow: ['pow', 'op fn', 'a<sup>n</sup>', 'Power'],
+    sf: ['sf', 'op fn', '×10<sup>n</sup>', 'Times ten to a power'], next: ['next', 'op', '→', 'Next box'], nl: ['nl', 'nl w2', 'New line', 'New line'],
+    x: ['x', 'op', '<i>x</i>', 'Letter x'], '=': ['=', 'op', '=', 'Equals'], '%': ['%', 'op', '%', 'Percent'], ',': [','], '(': ['('], ')': [')'],
+    '÷': ['÷', 'op'], '×': ['×', 'op'], '−': ['−', 'op'], '+': ['+', 'op']
+  };
+  var PADS = {
+    fractions: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'sf', '0', ',', 'next', '+', 'nl'],
+    numbers: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', '%', '0', ',', 'next', '+', 'nl'],
+    algebra: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', 'next', '+', 'nl']
+  };
+  function padHtml(name) {
+    return PADS[name].map(function (k) { var d = KEYS[k] || [k]; return '<button type="button" data-k="' + d[0] + '" class="' + (d[1] || '') + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
+  }
+
+  /* ---------- the check ---------- */
+  window.KECheck = function (C) {
+    var app = document.getElementById('app');
+    var MIS = C.mis, STAGES = C.stages, T = C.tasks;
+    var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    var dev = store.get('ke-device-id');
+    if (!dev) { try { var a = new Uint8Array(12); crypto.getRandomValues(a); dev = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); store.set('ke-device-id', dev); } catch (e) { dev = 'x'; } }
+    function stage(id) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return STAGES[i]; }
+    function mis(code) { return MIS[code] || COMMON[code]; }
+
+    /* ---- finding the step that goes wrong ---- */
+    function lineVal(task, toks) {   // "20%" counts as 20 when the answer is a percentage
+      var v = parse(toks, null);
+      if (task.pct && toks.length && toks[toks.length - 1].t === '%') v = mul(v, R(100, 1));
+      return v;
+    }
+    function matchTerms(task, toks) {
+      var hit = null;
+      if (!task.fr) return null;
+      toks.forEach(function (t) {
+        if (hit || t.t !== 'fr' || t.n === '' || t.d === '') return;
+        var n = +t.n, d = +t.d;
+        task.fr.forEach(function (o) {
+          var n0 = o[0], d0 = o[1];
+          if (hit || (n === n0 && d === d0)) return;
+          if ((n === n0 && d !== d0 && (d % d0 === 0 || d0 % d === 0)) || (d === d0 && n !== n0 && n && (n % n0 === 0 || n0 % n === 0))) hit = 'EQUIV_ONE';
+          else if (n - n0 > 0 && n - n0 === d - d0) hit = 'ADDSAME';
+        });
+      });
+      return hit;
+    }
+    function diagnose(task, lines) {
+      var last = lines.length - 1, mode = task.mode || 'value', i, dep = -1, code = null;
+      if (mode === 'value') {
+        var ans = lineVal(task, tok(task.ans)), vals = lines.map(function (l) { return lineVal(task, l); });
+        if (same(vals[last], ans)) {
+          if (!single(lines[last])) return { r: 'p', code: task.notdone || 'NOTDONE', bad: last };
+          if (!simplest(lines[last])) return { r: 'p', code: 'SIMPLIFY', bad: last };
+          return { r: 's' };
+        }
+        for (i = 0; i < vals.length; i++) if (!same(vals[i], ans)) { dep = i; break; }
+        var m = function (k) {
+          for (var j = 0; j < task.wrong.length; j++) if (same(vals[k], lineVal(task, tok(task.wrong[j][0])))) return task.wrong[j][1];
+          return matchTerms(task, lines[k]);
+        };
+        code = m(dep) || (last !== dep ? m(last) : null);
+        return { r: 'g', code: code || 'SLIP', bad: dep };
+      }
+      if (mode === 'expr') {
+        var av = vec(tok(task.ans)), vs = lines.map(vec);
+        if (sameV(vs[last], av)) return formOk(task.form, lines[last]) ? { r: 's' } : { r: 'p', code: task.notdone || 'NOTDONE', bad: last };
+        for (i = 0; i < vs.length; i++) if (!sameV(vs[i], av)) { dep = i; break; }
+        var me = function (k) { for (var j = 0; j < task.wrong.length; j++) if (sameV(vs[k], vec(tok(task.wrong[j][0])))) return task.wrong[j][1]; return null; };
+        code = me(dep) || (last !== dep ? me(last) : null);
+        return { r: 'g', code: code || 'SLIP', bad: dep };
+      }
+      // equations: every line should have the same solution as the question
+      var g = eqVec(tok(task.eq)), fs = lines.map(eqVec);
+      var ok = function (k) { return equiv(fs[k], g); };
+      if (ok(last)) return solved(lines[last]) ? { r: 's' } : { r: 'p', code: task.notdone || 'NOTSOLVED', bad: last };
+      for (i = 0; i < fs.length; i++) if (!ok(i)) { dep = i; break; }
+      var mq = function (k) { var r0 = root(fs[k]); if (!r0) return null; for (var j = 0; j < task.wrong.length; j++) if (same(r0, parse(tok(task.wrong[j][0]), null))) return task.wrong[j][1]; return null; };
+      code = mq(dep) || (last !== dep ? mq(last) : null);
+      return { r: 'g', code: code || 'SLIP', bad: dep };
+    }
+    function check(task, toks) {
+      try {
+        var mode = task.mode || 'value';
+        if (mode === 'eq') { var s = split(toks); if (!s || toks.filter(function (t) { return t.t === '='; }).length !== 1) throw 'eq'; if (!s[0].length || !s[1].length) throw 'miss'; eqVec(toks); }
+        else if (toks.some(function (t) { return t.t === '='; })) throw 'noeq';
+        else if (mode === 'expr') vec(toks);
+        else parse(toks, null);
+        return '';
+      } catch (e) {
+        if (e === 'empty') for (var i = toks.length - 1; i >= 0; i--) {
+          if (toks[i].t === 'fr' && toks[i].n === '') return 'Fill in the top number of the fraction.';
+          if (toks[i].t === 'fr' && toks[i].d === '') return 'Fill in the bottom number. Tap ↓ or tap the bottom box.';
+        }
+        return MSG[e] || MSG.sign;
+      }
+    }
+
+    /* ---- state and screens ---- */
+    var S;
+    function reset() { S = { name: '', grade: 0, list: [], i: 0, res: {}, lines: [], cur: [], slot: null, brk: false, pick: null, startedAt: 0, stopped: false }; }
+    reset();
+    var qp = {}; try { var u = new URLSearchParams(location.search); qp.grade = +u.get('grade') || 0; qp.name = (u.get('name') || '').slice(0, 40); } catch (e) {}
+    if (qp.name) S.name = qp.name;
+    function clampG(g) { if (!g) return 0; if (g < C.grades[0]) return C.grades[0]; if (g > C.grades[C.grades.length - 1]) return C.grades[C.grades.length - 1]; return g; }
+
+    function start() {
+      document.body.classList.remove('rep', 'task');
+      var g0 = S.grade || clampG(qp.grade);
+      app.innerHTML =
+        '<div class="kick">Free maths check · ' + esc(C.title) + '</div>' +
+        '<h1>' + C.h1 + '</h1>' +
+        '<p class="sub">Your child shows their working, line by line. You see the exact step to fix.</p>' +
+        '<ul class="facts"><li>Free, no sign-up</li><li>' + C.tasksText + '</li><li>' + C.gradesText + '</li></ul>' +
+        '<div class="card"><label class="l" for="nm" style="margin-top:0">Learner’s first name</label><input class="inp" id="nm" autocomplete="given-name" maxlength="40" value="' + esc(S.name) + '">' +
+        '<label class="l">Grade</label><div class="grades">' + C.grades.map(function (g) { return '<button class="choice' + (g === g0 ? ' sel' : '') + '" data-g="' + g + '">Grade ' + g + '</button>'; }).join('') + '</div>' +
+        '<div class="row"><button class="btn" id="go">Start the check</button></div></div>' +
+        '<p class="small" style="margin-top:1.4rem"><a href="/baseline-assessment/">All free maths checks</a></p>' +
+        '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
+      S.grade = g0;
+      var nm = document.getElementById('nm'), go = document.getElementById('go');
+      function ready() { go.disabled = !(nm.value.trim() && S.grade); }
+      nm.oninput = ready; ready();
+      Array.prototype.forEach.call(app.querySelectorAll('[data-g]'), function (b) {
+        b.onclick = function () { S.grade = +b.getAttribute('data-g'); Array.prototype.forEach.call(app.querySelectorAll('[data-g]'), function (x) { x.classList.toggle('sel', x === b); }); ready(); };
+      });
+      nm.onkeydown = function (e) { if (e.key === 'Enter' && !go.disabled) go.onclick(); };
+      go.onclick = function () { S.name = nm.value.trim(); S.list = C.plan(S.grade); hello(); };
+      window.scrollTo(0, 0);
+    }
+    function hello() {
+      var work = S.list.some(function (id) { return T[id].kind !== 'mc'; });
+      app.innerHTML =
+        '<div class="kick">' + esc(C.title) + ' · ' + S.list.length + ' short tasks</div>' +
+        '<h1>Hi ' + esc(S.name) + '</h1>' +
+        '<p class="sub">' + (work ? 'Show your working, one line at a time.' : 'Tap the answer you think is right.') + '</p>' +
+        '<ul class="rules">' + C.rules.map(function (r, k) { return '<li><span class="k">' + (k + 1) + '</span><span>' + r + '</span></li>'; }).join('') + '</ul>' +
+        '<div class="row"><button class="btn" id="ok">I’m ready</button><button class="btn ghost" id="back">Back</button></div>';
+      document.getElementById('ok').onclick = function () { S.i = 0; S.res = {}; S.startedAt = Date.now(); ask(); };
+      document.getElementById('back').onclick = start;
+      window.scrollTo(0, 0);
+    }
+    function head() {
+      var n = S.list.length, k = S.i + 1;
+      return '<div class="qhead"><span>' + esc(C.title) + '</span><span class="nw">' + k + ' of ' + n + '</span></div><div class="prog"><i style="width:' + Math.round(100 * S.i / n) + '%"></i></div>';
+    }
+    function task() { return T[S.list[S.i]]; }
+    function ask() {
+      var t = task();
+      document.body.classList.add('task');
+      S.lines = []; S.cur = []; S.slot = null; S.brk = false; S.pick = null;
+      if (t.kind === 'mc') return askMc(t);
+      app.innerHTML = head() + '<div class="qt">' + t.q + '</div>' + (t.vis || '') +
+        (t.mode === 'eq' ? '<p class="hint" style="margin:-.4rem 0 .8rem">Write each line as an equation, with one = sign.</p>' : '') +
+        '<div class="work" id="work"></div><p class="tip" id="tip" aria-live="polite"></p>' +
+        '<p class="hint kbd">' + C.kbd + '</p>' +
+        '<div class="pad" id="pad">' + padHtml(C.pad) + '</div>' +
+        '<div class="acts"><button class="btn" id="done">Done</button></div>' +
+        '<button class="idk" id="idk">I haven’t learnt this yet</button>';
+      paint();
+      Array.prototype.forEach.call(app.querySelectorAll('#pad [data-k]'), function (b) { b.onclick = function () { key(b.getAttribute('data-k')); }; });
+      document.getElementById('done').onclick = done;
+      document.getElementById('idk').onclick = function () { record({ r: 'n' }); };
+      window.scrollTo(0, 0);
+    }
+    function eqMode() { var t = task(); return t && t.mode === 'eq'; }
+    function paint(msg) {
+      var w = document.getElementById('work'); if (!w) return;
+      var pre = function (k) { return eqMode() ? '' : (k ? '=' : ''); };
+      var h = S.lines.map(function (l, k) { return '<div class="wl"><span class="eq">' + pre(k) + '</span><span>' + show(l) + '</span></div>'; }).join('');
+      h += '<div class="wl cur"><span class="eq">' + pre(S.lines.length) + '</span><span>' +
+        (S.cur.length ? show(S.cur, true, S.slot) : '<i class="caret"></i> <span class="ph">' + (S.lines.length ? 'Next step' : 'Start your working here') + '</span>') + '</span></div>';
+      w.innerHTML = h;
+      var c = w.querySelector('.cur'); if (c) c.scrollLeft = c.scrollWidth;
+      Array.prototype.forEach.call(w.querySelectorAll('.cur [data-s]'), function (s) { s.onclick = function () { S.slot = s.getAttribute('data-s'); S.brk = false; paint(); }; });
+      var nx = document.querySelector('#pad [data-k="next"]');
+      if (nx) { var dn = S.slot === 'n'; nx.innerHTML = '<span>' + (dn ? '↓' : '→') + '</span>'; nx.setAttribute('aria-label', dn ? 'Go to the bottom number' : 'Out of the box'); }
+      document.getElementById('tip').textContent = msg || '';
+    }
+    function lastTok() { return S.cur[S.cur.length - 1]; }
+    function closes(L) { return L && (L.t === 'fr' || L.t === ')' || L.t === 'pow' || L.t === 'sf' || L.t === 'x' || L.t === '%'); }
+    function key(k) {
+      var L = lastTok(), msg = '';
+      if (/^\d$/.test(k)) {
+        if (S.slot === 'n') L.n = (L.n + k).slice(0, 6);
+        else if (S.slot === 'd') L.d = (L.d + k).slice(0, 6);
+        else if (S.slot === 'e') L.v = (L.v + k).slice(0, 3);
+        else if (L && L.t === 'num' && !S.brk) L.v = (L.v + k).slice(0, 9);
+        else if (closes(L)) msg = MSG.sign;
+        else S.cur.push({ t: 'num', v: k });
+        S.brk = false;
+      } else if (k === ',') {
+        if (!S.slot && L && L.t === 'num' && L.v.indexOf(',') < 0 && !S.brk) L.v += ',';
+        else if (!S.slot && (!L || L.t === 'op' || L.t === '(' || L.t === '=')) S.cur.push({ t: 'num', v: '0,' });
+      } else if (k === '+' || k === '−' || k === '×' || k === '÷') {
+        if (S.slot === 'e' && k === '−' && L.v === '') L.v = '−';
+        else {
+          S.slot = null; S.brk = false;
+          if ((!L || L.t === '=' || L.t === '(') && k !== '−') msg = 'Start with a number.';
+          else if (L && L.t === 'op' && k !== '−') L.v = k;
+          else if (L && L.t === 'op' && L.v === '−' && k === '−') msg = 'Put a negative number in brackets: (−6).';
+          else S.cur.push({ t: 'op', v: k });
+        }
+      } else if (k === 'fr') {
+        S.slot = null; S.brk = false;
+        if (closes(L)) msg = MSG.sign;
+        else if (L && L.t === 'num' && !/^\d+$/.test(L.v)) msg = MSG.sign;
+        else { S.cur.push({ t: 'fr', n: '', d: '' }); S.slot = 'n'; }
+      } else if (k === '/') {
+        if (!S.slot && L && L.t === 'num' && /^\d+$/.test(L.v)) { S.cur.pop(); S.cur.push({ t: 'fr', n: L.v, d: '' }); S.slot = 'd'; }
+        else if (!S.slot) return key('fr');
+        else if (S.slot === 'n') S.slot = 'd';
+      } else if (k === ' ') {
+        if (L && L.t === 'num' && !S.slot) S.brk = true;
+      } else if (k === 'next') {
+        if (S.slot === 'n') S.slot = 'd'; else S.slot = null;
+      } else if (k === 'pow' || k === 'sf') {
+        S.slot = null; S.brk = false;
+        if (!L || L.t === 'op' || L.t === '(' || L.t === '=' || L.t === 'pow' || L.t === 'sf') msg = 'Write the number first.';
+        else { S.cur.push({ t: k, v: '' }); S.slot = 'e'; }
+      } else if (k === 'x') {
+        S.slot = null; S.brk = false;
+        if (L && (L.t === 'fr' || L.t === '%' || L.t === 'sf')) msg = MSG.sign;
+        else S.cur.push({ t: 'x' });
+      } else if (k === '=') {
+        S.slot = null; S.brk = false;
+        if (S.cur.some(function (t) { return t.t === '='; })) msg = 'One = sign per line.';
+        else if (!L || L.t === 'op') msg = 'Write the left side first.';
+        else S.cur.push({ t: '=' });
+      } else if (k === '%') {
+        S.slot = null; S.brk = false;
+        if (!L || !(L.t === 'num' || L.t === ')')) msg = 'Write the number first.';
+        else S.cur.push({ t: '%' });
+      } else if (k === '(' || k === ')') {
+        S.slot = null; S.brk = false;
+        if (k === '(' && L && (L.t === 'fr' || L.t === '%' || L.t === 'sf')) msg = MSG.sign;
+        else S.cur.push({ t: k });
+      } else if (k === 'del') {
+        return del();
+      } else if (k === 'nl') {
+        return newLine();
+      }
+      paint(msg);
+    }
+    function del() {
+      var L = lastTok();
+      if (!L) { if (S.lines.length) { S.cur = S.lines.pop(); S.slot = null; } return paint(); }
+      if (S.slot === 'd') { if (L.d) L.d = L.d.slice(0, -1); else S.slot = 'n'; }
+      else if (S.slot === 'n') { if (L.n) L.n = L.n.slice(0, -1); else { S.cur.pop(); S.slot = null; } }
+      else if (S.slot === 'e') { if (L.v) L.v = L.v.slice(0, -1); else { S.cur.pop(); S.slot = null; } }
+      else if (L.t === 'num') { L.v = L.v.slice(0, -1); if (!L.v) S.cur.pop(); }
+      else if (L.t === 'fr') { S.slot = 'd'; return del(); }
+      else if (L.t === 'pow' || L.t === 'sf') { S.slot = 'e'; return del(); }
+      else S.cur.pop();
+      S.brk = false;
+      paint();
+    }
+    function newLine() {
+      var m = check(task(), S.cur);
+      if (m) return paint(m);
+      S.lines.push(S.cur); S.cur = []; S.slot = null; S.brk = false;
+      paint();
+    }
+    function done() {
+      if (S.cur.length) { var m = check(task(), S.cur); if (m) return paint(m); S.lines.push(S.cur); S.cur = []; S.slot = null; }
+      if (!S.lines.length) return paint('Show your working first, or tap “I haven’t learnt this yet”.');
+      var d = diagnose(task(), S.lines);
+      d.lines = S.lines;
+      record(d);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!document.getElementById('pad') || e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
+      if (k === 'x') k = C.pad === 'algebra' ? 'x' : '×';
+      if (map[k]) k = map[k];
+      if (/^[\d,+−×÷()\/ =%]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x') {
+        if ((k === '=' || k === 'x') && C.pad !== 'algebra') return;
+        if (k === '%' && C.pad !== 'numbers') return;
+        e.preventDefault(); key(k);
+      }
+    });
+    function askMc(t) {
+      app.innerHTML = head() + '<div class="qt">' + t.q + '</div>' + (t.vis || '') +
+        '<div class="opts' + (t.grid ? ' grid' : '') + '">' + t.opts.map(function (o, k) { return '<button class="opt" data-o="' + k + '"><span class="let">' + 'ABCD'.charAt(k) + '</span><span>' + o[0] + '</span></button>'; }).join('') + '</div>' +
+        '<div class="acts"><button class="btn" id="nx" disabled>Next</button></div>' +
+        '<button class="idk" id="idk">I haven’t learnt this yet</button>';
+      Array.prototype.forEach.call(app.querySelectorAll('[data-o]'), function (b) {
+        b.onclick = function () { S.pick = +b.getAttribute('data-o'); Array.prototype.forEach.call(app.querySelectorAll('[data-o]'), function (x) { x.classList.toggle('sel', x === b); }); document.getElementById('nx').disabled = false; };
+      });
+      document.getElementById('nx').onclick = function () { var o = t.opts[S.pick]; record(o[1] ? { r: 'g', code: o[1], chose: o[0] } : { r: 's' }); };
+      document.getElementById('idk').onclick = function () { record({ r: 'n' }); };
+      window.scrollTo(0, 0);
+    }
+    var RANK = { s: 0, p: 1, n: 2, g: 3 };
+    function stageResults() {
+      var out = [];
+      S.list.forEach(function (id) {
+        var r = S.res[id]; if (!r) return;
+        var st = T[id].st, last = out[out.length - 1];
+        if (last && last.id === st) { if (RANK[r.r] > RANK[last.r]) last.r = r.r; }
+        else out.push({ id: st, r: r.r });
+      });
+      return out;
+    }
+    function record(r) {
+      S.res[S.list[S.i]] = r;
+      S.i++;
+      var next = S.list[S.i];
+      if (next && T[next].st !== T[S.list[S.i - 1]].st) {
+        var sr = stageResults(), a = sr[sr.length - 1], b = sr[sr.length - 2];
+        if (a && b && RANK[a.r] >= 2 && RANK[b.r] >= 2) { S.stopped = true; return finish(); }
+      }
+      if (S.i >= S.list.length) return finish();
+      ask();
+    }
+
+    /* ---- the parent's view ---- */
+    function finish() {
+      document.body.classList.remove('task'); document.body.classList.add('rep');
+      var sr = stageResults(), mins = Math.max(1, Math.round((Date.now() - S.startedAt) / 60000)), nm = esc(S.name);
+      var can = sr.filter(function (x) { return x.r === 's'; }), almost = sr.filter(function (x) { return x.r === 'p'; }), notyet = sr.filter(function (x) { return x.r === 'n'; });
+      var issues = [];
+      S.list.forEach(function (id) { var r = S.res[id]; if (r && (r.r === 'g' || r.r === 'p') && r.code) issues.push({ id: id, r: r }); });
+      var gaps = issues.filter(function (x) { return x.r.r === 'g'; });
+      var strong = !S.stopped && S.i >= S.list.length && !gaps.length && !notyet.length && almost.length <= 1;
+      var fixes = [], seen = {};
+      issues.concat().sort(function (a, b) { return RANK[b.r.r] - RANK[a.r.r] || S.list.indexOf(a.id) - S.list.indexOf(b.id); })
+        .forEach(function (x) { var f = mis(x.r.code)[1]; if (!seen[f]) { seen[f] = 1; fixes.push(f); } });
+      var firstGap = gaps[0] || issues[0], low = C.title.toLowerCase();
+      var date = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      var h = '<div class="rh"><div class="kick">Free ' + esc(low) + ' check · Grade ' + S.grade + '</div><h1>' + nm + '’s ' + esc(low) + ' check</h1>' +
+        '<div class="small">' + date + ' · ' + mins + ' min</div></div>';
+      h += '<p class="sub" style="margin-top:1rem">' + (strong ? nm + ' is secure in ' + esc(low) + ' for Grade ' + S.grade + '.'
+        : firstGap ? 'The step to fix first: <b>' + mis(firstGap.r.code)[0].toLowerCase() + '</b>.'
+        : 'Start with the parts marked “not learnt yet”.') + '</p>';
+      h += '<div class="sec"><h2>What ' + nm + ' can already do</h2>';
+      if (can.length || almost.length) h += '<ul class="can">' + can.map(function (x) { return '<li>' + stage(x.id).can + '</li>'; }).join('') +
+        almost.map(function (x) { return '<li class="p">' + stage(x.id).can + ', almost</li>'; }).join('') + '</ul>';
+      else h += '<p class="small">Not yet. The steps below show where to start.</p>';
+      h += '</div>';
+      if (issues.length) {
+        h += '<div class="sec"><h2>Where the thinking goes wrong</h2>';
+        issues.forEach(function (x) {
+          var t = T[x.id], r = x.r, pre = function (k) { return t.mode === 'eq' ? '' : (k ? '=' : ''); };
+          h += '<div class="gap"><p class="nm">' + mis(r.code)[0] + '</p><p class="q">' + stage(t.st).short + ' · ' + t.q + '</p>';
+          if (r.lines) h += '<div class="lines">' + r.lines.map(function (l, k) {
+            return '<div class="wl' + (k === r.bad ? ' bad' : '') + '"><span class="eq">' + pre(k) + '</span><span>' + show(l) + '</span>' + (k === r.bad ? '<span class="tag">' + (r.r === 'p' ? 'stops here' : 'goes wrong here') + '</span>' : '') + '</div>'; }).join('') + '</div>';
+          else if (r.chose) h += '<div class="lines"><div class="wl bad chose"><span>Chose</span><span>' + r.chose + '</span></div></div>';
+          h += '</div>';
+        });
+        h += '</div>';
+      }
+      if (notyet.length) h += '<div class="sec"><h2>Not learnt yet</h2><ul class="can">' + notyet.map(function (x) { return '<li class="n">' + stage(x.id).short + '</li>'; }).join('') + '</ul></div>';
+      if (S.stopped) h += '<p class="small">We stopped early: that’s enough to see where to start.</p>';
+      var todo = fixes.slice(0, 2);
+      if (!todo.length && notyet.length) todo = [stage(notyet[0].id).short + ': learn it from the start.'];
+      if (todo.length) h += '<div class="sec"><h2>What to practise first</h2>' + todo.map(function (f, k) {
+        var p = f.split(': '), r = p.slice(1).join(': '); r = r.charAt(0).toUpperCase() + r.slice(1);
+        return '<div class="pick"><span class="k">' + (k + 1) + '</span><span><b>' + p[0] + '</b>' + r + '</span></div>'; }).join('') + '</div>';
+      var txt = 'Hi KnowledgeEmpowers. ' + S.name + ' (Grade ' + S.grade + ') did the free ' + low + ' check.' +
+        (can.length ? '\nCan do: ' + can.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
+        (issues.length ? '\nGoes wrong: ' + issues.map(function (x) { return plain(mis(x.r.code)[0]).toLowerCase(); }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join('; ') + '.' : '') +
+        (notyet.length ? '\nNot learnt yet: ' + notyet.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
+        (todo.length ? '\nPractise first: ' + plain(todo[0]) : '') + (strong ? '\nWhat should we do next?' : '\nPlease help with a plan.');
+      h += '<div class="cta noprint"><p><b>Want help with this?</b><br>Send this result to us on WhatsApp. We’ll reply with a plan.</p>' +
+        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div>';
+      if (strong) {
+        var ok = sr.filter(function (x) { return x.r === 's' || x.r === 'p'; });
+        h += '<div class="cert" id="cert"><div class="t">Certificate</div><div class="small" style="margin-top:.8rem">This certifies that</div><div class="who">' + nm + '</div>' +
+          '<div>is secure in ' + esc(low) + ' for Grade ' + S.grade + '</div><ul>' + ok.map(function (x) { return '<li>' + stage(x.id).short + '</li>'; }).join('') + '</ul>' +
+          '<div class="small" style="margin-top:1.2rem">KnowledgeEmpowers · ' + date + '</div></div>';
+      }
+      h += '<p class="note">This check finds the gap. A tutor or teacher does the teaching.</p>' +
+        '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
+        '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
+      app.innerHTML = h;
+      document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
+      document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
+      window.scrollTo(0, 0);
+      if (!LIVE) return;   // test copies: no tracking, nothing saved
+      try { gtag('event', 'maths_check_complete', { grade: String(S.grade), minutes: mins, topic: C.id }); } catch (e) {}
+      try {
+        if (window.google && google.script && google.script.run) google.script.run.saveBaseline({
+          name: S.name, grade: S.grade, minutes: mins, check: C.id,
+          results: [[C.topicNo, strong ? 's' : gaps.length || notyet.length ? 'g' : 'p']], recommended: strong ? [] : [C.topicNo],
+          stages: sr.map(function (x) { return [x.id, x.r]; }), steps: issues.map(function (x) { return plain(mis(x.r.code)[0]); })
+        }, dev);
+      } catch (e) {}
+    }
+    window.__fc = { parse: parse, diagnose: diagnose, T: T, tok: tok, check: check, S: function () { return S; }, key: function (k) { key(k); } };
+    start();
+  };
+
+  var COMMON = {
+    SLIP: ['A step changes the value', 'Checking each step: every line should still equal the question.'],
+    NOTDONE: ['Stops before working out a final answer', 'Finishing: work the answer out to one number.'],
+    SIMPLIFY: ['Stops before the fraction is in simplest form', 'Simplifying: divide the top and bottom by the biggest common factor.'],
+    NOTSOLVED: ['Stops before getting x on its own', 'Solving: keep going until the last line reads x = a number.']
+  };
+  KECheck.h = { F: F, M: M, X: X, P: P, svg: SV };
+})();

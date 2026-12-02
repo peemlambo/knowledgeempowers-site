@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><!--seo--><title>Free maths check, Grades 4 to 12 · KnowledgeEmpowers</title><meta name="description" content="Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12."><link rel="canonical" href="https://www.knowledgeempowers.online/baseline-assessment/"><meta property="og:type" content="website"><meta property="og:site_name" content="KnowledgeEmpowers"><meta property="og:url" content="https://www.knowledgeempowers.online/baseline-assessment/"><meta property="og:title" content="Free maths check, Grades 4 to 12 · KnowledgeEmpowers"><meta property="og:description" content="Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12."><meta property="og:image" content="https://www.knowledgeempowers.online/assets/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/seo--><script>window.KE_API="https://script.google.com/macros/s/AKfycbybv60cJxiSEmLvPTdi1wdkMUhsgs2hTVUcAMMN4XukKUAA7IQgk2DC-V5cvC2OxZ9h/exec";</script><link rel="stylesheet" href="/assets/app.css?v=4"><script src="/assets/app.js?v=4"></script><script src="/assets/gas.js"></script>
-<!-- KnowledgeEmpowers · Free maths check front page and the 5-minute Where to start check. Topic checks: /baseline-assessment/fractions/. Old 23-topic check: /baseline-assessment/full/ -->
+<!-- KnowledgeEmpowers · Free maths check front page and the 5-minute Where to start check. Topic checks in the folders below. Old 23-topic check: /baseline-assessment/full/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -92,6 +92,15 @@ sup{font-size:.68em;vertical-align:.7em;line-height:0}
 .opt.sel{border-color:var(--maroon);background:var(--panel);box-shadow:inset 0 0 0 1px var(--maroon)}
 .opt .let{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:.85rem;color:var(--soft)}
 .opt.sel .let{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.vis{display:block;max-width:100%;height:auto;margin:0 0 1.2rem}
+svg.vis{width:520px}
+.qt + svg.vis[aria-label="Graph"]{width:300px}
+.opt svg.vis{margin:0;width:150px}
+.opts.grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.opts.grid .opt{flex-direction:column;align-items:flex-start;gap:.4rem}
+.lines .wl.chose{white-space:normal;gap:.8rem}
+.lines .wl.chose svg.vis{width:150px;margin:0}
+.lines svg.vis{width:150px}
 /* report */
 body.rep{background:#FFFCFC}
 .rh{border-bottom:2px solid var(--maroon);padding-bottom:1rem;margin-bottom:.4rem}
@@ -204,7 +213,13 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
    where to start. Topics with a deep check (Fractions for now) link straight to it. */
 (function () {
   var WA = '27615818059';
-  var DEEP = { 14: { url: '/baseline-assessment/fractions/', name: 'Fractions' } };   // topic checks that exist
+  var FR = { url: '/baseline-assessment/fractions/', name: 'Fractions' }, IN = { url: '/baseline-assessment/integers/', name: 'Integers' },
+      AL = { url: '/baseline-assessment/algebra/', name: 'Algebra' }, RP = { url: '/baseline-assessment/ratio-percentages/', name: 'Ratio and percentages' },
+      FG = { url: '/baseline-assessment/functions/', name: 'Functions and graphs' };
+  var BEST = { A: 14, B: 14, C: 8, D: 32 };   // the deeper check to suggest when the quick check finds no gaps
+  var DEEP = { 14: FR, 4: IN, 7: AL, 8: AL, 9: AL, 28: AL, 29: AL, 30: AL, 16: RP, 17: RP, 32: FG };   // topic checks that exist
+  var CARDS = [[FR, F(1, 2), 'Grades 4 to 12'], [IN, '−3 + 5', 'Grades 6 to 12'], [AL, '3<i>x</i> + 2', 'Grades 7 to 12'],
+               [RP, '20%', 'Grades 6 to 12'], [FG, '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 20h32M20 36V4" stroke="#222" stroke-width="1.5"/><path d="M6 8Q20 44 34 8" fill="none" stroke="#7A0000" stroke-width="2.5"/></svg>', 'Grades 10 to 12']];
   var app = document.getElementById('app');
   var LIVE = /knowledgeempowers\.online$/.test(location.hostname);
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -214,6 +229,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function F(n, d) { return '<span class="fr"><span class="n">' + n + '</span><span class="d">' + d + '</span></span>'; }
   function X(s) { return '<i>' + s + '</i>'; }
+  function plain(s) { return String(s).replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, ''); }
   var x = X('x'), y = X('y');
   function each(sel, fn) { Array.prototype.forEach.call(app.querySelectorAll(sel), fn); }
 
@@ -281,7 +297,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       '<div class="finder"><div><span class="tag">Not sure where to start?</span><h2>Where to start</h2><p>8 quick questions. Tells you which topic to check.</p></div><button class="btn" id="ws">Start here</button></div>' +
       '<h2 class="hh">Or check one topic in depth</h2>' +
       '<div class="topics">' +
-        '<a class="tc" href="/baseline-assessment/fractions/' + g + '"><span class="ic">' + F(1, 2) + '</span><b>Fractions</b><span class="m">Grades 4 to 12</span><span class="m">Shows the step that goes wrong</span><span class="go">Start the check →</span></a>' +
+        CARDS.map(function (c) { return '<a class="tc" href="' + c[0].url + g + '"><span class="ic">' + c[1] + '</span><b>' + c[0].name + '</b><span class="m">' + c[2] + '</span><span class="m">Shows the step that goes wrong</span><span class="go">Start the check →</span></a>'; }).join('') +
       '</div>' +
       '<h2 class="hh">How it works</h2>' +
       '<ul class="how"><li><span class="k">1</span><span><b>Show the working</b><span class="s">Line by line, on a simple keypad.</span></span></li>' +
@@ -339,11 +355,12 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     var wrong = rows.filter(function (x) { return x.a.r === 'g'; }), notyet = rows.filter(function (x) { return x.a.r === 'n'; }),
         fine = rows.filter(function (x) { return x.a.r === 's'; });
     var first = wrong[0] || notyet[0] || null;
-    var fracGap = rows.filter(function (x) { return DEEP[x.no] && x.a.r !== 's' && x !== first; })[0];
+    var deepMore = [], du = {}; if (first && DEEP[first.no]) du[DEEP[first.no].url] = 1;
+    rows.forEach(function (x) { var d = DEEP[x.no]; if (d && x.a.r !== 's' && !du[d.url]) { du[d.url] = 1; deepMore.push(x.no); } });
     var date = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
 
     var txt = 'Hi KnowledgeEmpowers. ' + S.name + ' (Grade ' + S.grade + ') did the free Where to start check.' +
-      (first ? '\nStart with: ' + first.topic + (first.a.mis ? ' (' + first.a.mis.toLowerCase() + ')' : ' (not learnt yet)') + '.' : '\nNo gaps found in the quick check.') +
+      (first ? '\nStart with: ' + first.topic + (first.a.mis ? ' (' + plain(first.a.mis).toLowerCase() + ')' : ' (not learnt yet)') + '.' : '\nNo gaps found in the quick check.') +
       (wrong.length > 1 ? '\nAlso needs work: ' + wrong.slice(1).map(function (x) { return x.topic.toLowerCase(); }).join(', ') + '.' : '') +
       (first && !DEEP[first.no] ? '\nI’d like the ' + first.topic + ' workbook.' : '\nPlease help with a plan.');
     var wa = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
@@ -351,20 +368,20 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     var h = '<div class="rh"><div class="kick">Where to start · Grade ' + S.grade + '</div><h1>' + nm + '’s starting point</h1><div class="small">' + date + ' · ' + mins + ' min</div></div>';
     if (first) {
       h += '<div class="start"><div class="small">Start with</div><div class="big">' + esc(first.topic) + '</div>' +
-        (first.a.mis ? '<p class="mis">' + esc(first.a.mis) + '</p><p class="small">' + first.q + ' ' + nm + ' chose ' + first.a.chose + '.</p>' : '<p class="small">Not learnt yet.</p>') +
+        (first.a.mis ? '<p class="mis">' + first.a.mis + '</p><p class="small">' + first.q + ' ' + nm + ' chose ' + first.a.chose + '.</p>' : '<p class="small">Not learnt yet.</p>') +
         '<div class="row">' + (DEEP[first.no]
           ? '<a class="btn" href="' + deepLink(first.no) + '">Do the ' + DEEP[first.no].name + ' check</a>'
           : '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="' + wa + '">Order the ' + esc(first.topic) + ' workbook</a><a class="btn ghost" href="/shop/">See prices</a>') + '</div></div>';
     } else {
       h += '<div class="start"><div class="big">No gaps found</div><p class="small">' + nm + ' got every quick question right. For a deeper look, try a topic check.</p>' +
-        '<div class="row"><a class="btn" href="' + deepLink(14) + '">Do the Fractions check</a></div></div>';
+        '<div class="row"><a class="btn" href="' + deepLink(BEST[band(S.grade)]) + '">Do the ' + DEEP[BEST[band(S.grade)]].name + ' check</a></div></div>';
     }
     var more = wrong.filter(function (x) { return x !== first; }), later = notyet.filter(function (x) { return x !== first; });
     if (more.length) h += '<div class="sec"><h2>Also needs work</h2><ul class="aw">' + more.map(function (x) {
-      return '<li><b>' + esc(x.topic) + '</b><span>' + esc(x.a.mis) + '</span></li>'; }).join('') + '</ul></div>';
+      return '<li><b>' + esc(x.topic) + '</b><span>' + x.a.mis + '</span></li>'; }).join('') + '</ul></div>';
     if (later.length) h += '<div class="sec"><h2>Not learnt yet</h2><p>' + later.map(function (x) { return esc(x.topic); }).join(', ') + '</p></div>';
     if (fine.length) h += '<div class="sec"><h2>Looks fine</h2><p>' + fine.map(function (x) { return esc(x.topic); }).join(', ') + '</p></div>';
-    if (fracGap) h += '<p class="note" style="border-color:var(--line-strong)">Fractions also needs work. <a href="' + deepLink(fracGap.no) + '">Do the Fractions check</a> to see the exact step.</p>';
+    if (deepMore.length) h += '<p class="note" style="border-color:var(--line-strong)">To see the exact step, also try: ' + deepMore.map(function (no) { return '<a href="' + deepLink(no) + '">' + DEEP[no].name + ' check</a>'; }).join(' · ') + '</p>';
     if (!first || DEEP[first.no]) h += '<div class="cta noprint"><p><b>Want help with this?</b><br>Send this result to us on WhatsApp. We’ll reply with a plan.</p><a class="btn wa" id="wa" target="_blank" rel="noopener" href="' + wa + '">Send on WhatsApp</a></div>';
     h += '<p class="note">This quick check finds where to start. A tutor or teacher does the teaching.</p>' +
       '<div class="links noprint"><a href="#" id="print">Print</a><a href="#" id="again">Check another learner</a><a href="#" id="home">Back to the maths check</a></div>' +
@@ -381,7 +398,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       if (window.google && google.script && google.script.run) google.script.run.saveBaseline({
         name: S.name, grade: S.grade, minutes: mins, check: 'where-to-start',
         results: rows.map(function (x) { return [x.no, x.a.r]; }), recommended: first ? [first.no] : [],
-        steps: wrong.map(function (x) { return x.topic + ': ' + x.a.mis; })
+        steps: wrong.map(function (x) { return x.topic + ': ' + plain(x.a.mis); })
       }, dev);
     } catch (e) {}
   }
