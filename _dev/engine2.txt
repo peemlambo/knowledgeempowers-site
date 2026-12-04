@@ -246,6 +246,10 @@ body.pen #penbar .tools{display:flex}
 }
 @media (max-width:600px){ .wkpad{margin-left:0} .wkpad button{min-height:44px} .wl{font-size:1.1rem} }
 
+.wx{display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:pre}
+.wx>i:not(.caret){padding:0 .04em}
+.wx>sup{align-self:flex-start;font-size:.68em;line-height:1;margin:0 .05em}
+
 </style>
 <script>/* ke-nobr */
 /* Keep short expressions on one line: numbers like R1 000, "Grade 8", "15 minutes",
@@ -446,13 +450,14 @@ function exprTokens(s){
     if(/[0-9.]/.test(c)){ let j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++; t.push({k:'n', v:parseFloat(s.slice(i,j))}); i=j; continue; }
     if(/[a-zA-Z]/.test(c)){ t.push({k:'v', v:c}); i++; continue; }
     if('+-*/^()'.includes(c)){ t.push({k:c}); i++; continue; }
+    if(c==='√'){ t.push({k:'r'}); i++; continue; }
     return null;
   }
   // implicit multiplication: 3x, 2(x+1), x(x+1), (x+1)(x-1), )3
   const out = [];
   for(let k=0;k<t.length;k++){
     const a = out[out.length-1], b = t[k];
-    if(a && (a.k==='n'||a.k==='v'||a.k===')') && (b.k==='n'||b.k==='v'||b.k==='(')) out.push({k:'*'});
+    if(a && (a.k==='n'||a.k==='v'||a.k===')') && (b.k==='n'||b.k==='v'||b.k==='('||b.k==='r')) out.push({k:'*'});
     out.push(b);
   }
   return out;
@@ -463,6 +468,7 @@ function exprEval(s, env){
   function prim(){
     const x = t[i]; if(!x) throw 0;
     if(eat('(')){ const v = sum(); if(!eat(')')) throw 0; return v; }
+    if(eat('r')) return Math.sqrt(pow());
     if(x.k==='n'){ i++; return x.v; }
     if(x.k==='v'){ i++; if(!(x.v in env)) throw 0; return env[x.v]; }
     if(eat('-')) return -pow();
@@ -566,7 +572,7 @@ function key(f){ return f[0]+'/'+f[1]; }
 // any other line must keep the value of the line before it. So a right answer with a wrong step does not count,
 // and the step that goes wrong is named.
 var WK = {n:null, i:null, slot:null, brk:false};          // the working box being typed in
-var WKFORMS = {val:1, simp:1, mixed:1, improper:1, dec:1, pct:1, exact:1};
+var WKFORMS = {val:1, simp:1, mixed:1, improper:1, dec:1, pct:1, exact:1, expr:1};
 function wkPart(p){ return p && p.t==='box' && WKFORMS[p.form||'val']; }
 function wkHas(q){ return q.parts.some(wkPart); }
 function wkW(n,i){ const st = qs(n); st.w = st.w||{}; return st.w[i] = st.w[i] || {lines:[], cur:[]}; }
@@ -611,17 +617,28 @@ function wkVal(toks){
   if(i < toks.length) throw (toks[i].t===')' ? 'br' : toks[i].t==='=' ? 'eq' : 'sign');
   return v;
 }
+function wkAlg(toks){ return toks.some(t=>t.t==='v' || t.t==='√' || (t.t==='pow' && /[a-z]/i.test(t.v))); }
 function wkSplit(toks){ const k = toks.findIndex(t=>t.t==='='); return k<0 ? null : [toks.slice(0,k), toks.slice(k+1)]; }
 // A line: {side:true, ok, L, R} for "a = b", or {v} for a step. Throws a WKMSG key.
-function wkLine(toks){
+function wkLine(toks, vars){
   const s = wkSplit(toks);
-  if(!s) return {v: wkVal(toks)};
   if(toks.filter(t=>t.t==='=').length>1) throw 'eq';
-  if(!s[0].length || !s[1].length) throw 'miss';
-  const L = wkVal(s[0]), Rv = wkVal(s[1]);
-  return {side:true, ok:Rsame(L,Rv), L, R:Rv};
+  if(s && (!s[0].length || !s[1].length)) throw 'miss';
+  if(!(vars && vars.length) && !wkAlg(toks)){
+    if(!s) return {v: wkVal(toks)};
+    const L = wkVal(s[0]), Rv = wkVal(s[1]);
+    return {side:true, ok:Rsame(L,Rv), L, R:Rv};
+  }
+  // letters, powers with letters, square roots: worked out at several values
+  vars = vars && vars.length ? vars : ['x'];
+  const vec = part => { wkF(part, wkEnv(vars,0), true); return WKPTS.map((_,j)=>wkF(part, wkEnv(vars,j))); };
+  if(!s) return {vec: vec(toks)};
+  const Lv = vec(s[0]), Rv = vec(s[1]);
+  const used = vars.filter(v=>toks.some(t=>(t.t==='v' && t.v===v) || (t.t==='pow' && t.v.indexOf(v)>=0)));
+  if(!used.length) return {side:true, ok:Lv.every((a,j)=>wkClose(a,Rv[j])), alg:true};
+  return {eq:true, f:Lv.map((a,j)=>a-Rv[j]), used, L:s[0], R:s[1], vars};
 }
-function wkCheckLine(toks){ try{ wkLine(toks); return ''; }catch(e){
+function wkCheckLine(toks, vars){ try{ wkLine(toks, vars); return ''; }catch(e){
   if(e==='empty') for(let i=toks.length-1;i>=0;i--){ if(toks[i].t==='fr' && toks[i].n==='') return 'Fill in the top number of the fraction.'; if(toks[i].t==='fr' && toks[i].d==='') return 'Fill in the bottom number. Tap ↓ or tap the bottom box.'; }
   return WKMSG[e] || WKMSG.sign; } }
 // The final line as an answer the marking understands: 3/4, 2 1/3, 0,75, 75%. Null if it is still a sum.
@@ -635,6 +652,25 @@ function wkRaw(toks){
   if(toks[k] && toks[k].t==='%'){ s += '%'; k++; }
   return k===toks.length ? s : null;
 }
+function wkRawAlg(toks){
+  let t = toks; const s = wkSplit(toks);
+  if(s){ if(s[0].length===1 && s[0][0].t==='v') t = s[1]; else return null; }   // x = 3: the answer is the right side
+  const plain = wkRaw(t); if(plain!=null) return plain;
+  return wkStr(t);
+}
+function wkStr(toks){
+  let s = '';
+  for(let k=0;k<toks.length;k++){ const t = toks[k], nx = toks[k+1];
+    if(t.t==='num'){ if(nx && nx.t==='fr' && /^\d+$/.test(t.v)){ s += '('+t.v+'+'+nx.n+'/'+nx.d+')'; k++; } else s += t.v.replace(',','.'); }
+    else if(t.t==='fr') s += t.n+'/'+t.d;
+    else if(t.t==='op') s += ({'+':'+','−':'-','×':'*','÷':'/'})[t.v];
+    else if(t.t==='v') s += t.v;
+    else if(t.t==='pow') s += '^' + (/^−?\d+$/.test(t.v) ? t.v.replace('−','-') : '(' + t.v.replace(/−/g,'-') + ')');
+    else if(t.t==='%') s += '/100';
+    else s += t.t;
+  }
+  return s;
+}
 function wkShow(toks, act, slot){
   let h = '';
   toks.forEach((t,k)=>{
@@ -643,12 +679,13 @@ function wkShow(toks, act, slot){
     if(t.t==='num') h += esc(t.v);
     else if(t.t==='fr') h += `<span class="fr"><span class="n">${sl(t.n,'n')}</span><span class="d">${sl(t.d,'d')}</span></span>`;
     else if(t.t==='op') h += (k===0 || prev.t==='op' || prev.t==='(' || prev.t==='=') && t.v==='−' ? '−' : ' '+t.v+' ';
-    else if(t.t==='pow') h += `<sup>${sl(t.v,'e')}</sup>`;
+    else if(t.t==='pow') h += `<sup>${on && slot==='e' ? sl(t.v,'e') : `<span class="slot${t.v===''?' empty':''}">${esc(t.v).replace(/([a-z])/gi,'<i>$1</i>')}</span>`}</sup>`;
     else if(t.t==='=') h += ' = ';
+    else if(t.t==='v') h += `<i>${esc(t.v)}</i>`;
     else h += t.t;
   });
   if(act && !slot) h += '<i class="caret"></i>';
-  return h;
+  return '<span class="wx">' + h + '</span>';
 }
 
 /* the keypad */
@@ -656,7 +693,10 @@ var WKKB = '<span class="ki"><span class="fr"><span class="n"><i class="bx"></i>
 var WKKEYS = {fr:['fr','op',WKKB,'Fraction'], del:['del','op','⌫','Delete'], pow:['pow','op fn','a<sup>n</sup>','Power'], next:['next','op','→','Out of the box'],
   nl:['nl','nl w2','New line','New line'], '=':['=','op','=','Equals'], '%':['%','op','%','Percent'], '÷':['÷','op'], '×':['×','op'], '−':['−','op'], '+':['+','op'], ',':[','], '(':['('], ')':[')']};
 var WKPAD = ['7','8','9','÷','(',')','4','5','6','×','fr','del','1','2','3','−','=','%','0',',','+','next','nl'];
-function wkPadHtml(){ return WKPAD.map(k=>{ const d = WKKEYS[k] || [k]; return `<button type="button" data-k="${d[0]}" class="${d[1]||''}"${d[3]?` aria-label="${d[3]}"`:''} onpointerdown="event.preventDefault()" onclick="wkKey(this.dataset.k)"><span>${d[2]||d[0]}</span></button>`; }).join(''); }
+WKKEYS['√'] = ['√','op','√','Square root'];
+var WKPADA = ['7','8','9','÷','(',')','4','5','6','×','fr','del','1','2','3','−','=','pow','0',',','+','√'];
+function wkPadHtml(vars){ const keys = vars && vars.length ? WKPADA.concat(vars, ['next','nl']) : WKPAD;
+  return keys.map(k=>{ const d = WKKEYS[k] || (/^[a-z]$/i.test(k) ? [k,'op','<i>'+k+'</i>','Letter '+k] : [k]); return `<button type="button" data-k="${d[0]}" class="${d[1]||''}"${d[3]?` aria-label="${d[3]}"`:''} onpointerdown="event.preventDefault()" onclick="wkKey(this.dataset.k)"><span>${d[2]||d[0]}</span></button>`; }).join(''); }
 
 /* one working box */
 function wkBoxHtml(n, i, p, locked){
@@ -692,11 +732,19 @@ function wkKey(k){
   const w = wkActive(); if(!w) return;
   const st = qs(WK.n); st.wbad = null;
   const C = w.cur, L = C[C.length-1]; let msg = '';
-  const closes = x => x && (x.t==='fr' || x.t===')' || x.t==='pow' || x.t==='%');
+  const closes = x => x && (x.t==='fr' || x.t===')' || x.t==='pow' || x.t==='%' || x.t==='v');
+  const vars = wkVarsOf(DATA.q[WK.n]);
+  if(vars.indexOf(k)>=0){
+    if(WK.slot==='e' && !/\d$/.test(L.v)) L.v = (L.v+k).slice(0,4);   // a letter power: 2ˣ
+    else if(WK.slot==='e'){ WK.slot = null; C.push({t:'v', v:k}); }      // x²y: a letter after the power number goes on the line
+    else { WK.slot = null; if(L && L.t==='fr') msg = WKMSG.sign; else C.push({t:'v', v:k}); }
+    WK.brk = false; save(); return wkPaint(msg);
+  }
+  if(k==='√'){ WK.slot = null; WK.brk = false; if(L && (L.t==='fr' || L.t==='%')) msg = WKMSG.sign; else C.push({t:'√'}); save(); return wkPaint(msg); }
   if(/^\d$/.test(k)){
     if(WK.slot==='n') L.n = (L.n+k).slice(0,6);
     else if(WK.slot==='d') L.d = (L.d+k).slice(0,6);
-    else if(WK.slot==='e') L.v = (L.v+k).slice(0,3);
+    else if(WK.slot==='e') L.v = (L.v+k).slice(0,4);
     else if(L && L.t==='num' && !WK.brk) L.v = (L.v+k).slice(0,9);
     else if(closes(L)) msg = WKMSG.sign;
     else C.push({t:'num', v:k});
@@ -723,10 +771,10 @@ function wkKey(k){
   } else if(k===' '){ if(L && L.t==='num' && !WK.slot) WK.brk = true; }
   else if(k==='next'){ WK.slot = WK.slot==='n' ? 'd' : null; }
   else if(k==='pow'){ WK.slot = null; WK.brk = false;
-    if(!L || L.t==='op' || L.t==='(' || L.t==='=' || L.t==='pow') msg = 'Write the number first.'; else { C.push({t:'pow', v:''}); WK.slot = 'e'; } }
+    if(!L || L.t==='op' || L.t==='(' || L.t==='=' || L.t==='pow' || L.t==='√') msg = 'Write the number first.'; else { C.push({t:'pow', v:''}); WK.slot = 'e'; } }
   else if(k==='%'){ WK.slot = null; WK.brk = false; if(!L || !(L.t==='num' || L.t===')')) msg = 'Write the number first.'; else C.push({t:'%'}); }
   else if(k==='='){ WK.slot = null; WK.brk = false; if(C.some(t=>t.t==='=')) msg = WKMSG.eq; else if(!L || L.t==='op') msg = 'Write the left side first.'; else C.push({t:'='}); }
-  else if(k==='(' || k===')'){ WK.slot = null; WK.brk = false; if(k==='(' && closes(L)) msg = WKMSG.sign; else C.push({t:k}); }
+  else if(k==='(' || k===')'){ WK.slot = null; WK.brk = false; if(k==='(' && L && L.t==='%') msg = WKMSG.sign; else C.push({t:k}); }
   else if(k==='del') return wkDel();
   else if(k==='nl') return wkNewLine();
   save(); wkPaint(msg);
@@ -746,7 +794,7 @@ function wkDel(){
 function wkNewLine(){
   const w = wkActive(); if(!w) return;
   if(!w.cur.length) return wkPaint('Write something on this line first.');
-  const m = wkCheckLine(w.cur); if(m) return wkPaint(m);
+  const m = wkCheckLine(w.cur, wkVarsOf(DATA.q[WK.n])); if(m) return wkPaint(m);
   w.lines.push(w.cur); w.cur = []; WK.slot = null; WK.brk = false; save(); wkPaint();
 }
 window.__wkKeys = function(e){
@@ -754,6 +802,9 @@ window.__wkKeys = function(e){
   const t = e.target; if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.isContentEditable)) return false;
   if(e.ctrlKey || e.metaKey || e.altKey) return false;
   let k = e.key; const map = {'*':'×', 'x':'×', 'X':'×', '-':'−', ':':'÷', '.':',', Backspace:'del', Enter:'nl', ArrowRight:'next', ArrowDown:'next', Tab:'next', '^':'pow'};
+  const card = WK.n!=null ? document.getElementById('q'+WK.n) : document.querySelector('.card.wkc:not(.kq-hide)');
+  const vars = card ? wkVarsOf(DATA.q[+card.id.slice(1)]) : [];
+  if(vars.indexOf(k)>=0){ e.preventDefault(); wkKey(k); return true; }
   if(map[k]) k = map[k];
   if(!(/^[\d,+−×÷()\/ =%]$/.test(k) || k==='del' || k==='nl' || k==='next' || k==='pow')) return false;
   e.preventDefault(); wkKey(k); return true;
@@ -815,21 +866,92 @@ function wkMistake(A, bv){
   return '';
 }
 function wkReview(n, i, p){
-  const w = wkW(n,i), lines = w.lines.concat(w.cur.length ? [w.cur] : []);
+  const w = wkW(n,i), lines = w.lines.concat(w.cur.length ? [w.cur] : []), vars = wkVarsOf(DATA.q[n]);
   if(!lines.length) return {empty:true};
   const L = [];
-  for(let k=0;k<lines.length;k++){ const m = wkCheckLine(lines[k]); if(m) return {err:m, k}; L.push(wkLine(lines[k])); }
+  for(let k=0;k<lines.length;k++){ const m = wkCheckLine(lines[k], vars); if(m) return {err:m, k}; L.push(wkLine(lines[k], vars)); }
   let prev = null, prevK = -1, issue = null;
-  for(let k=0;k<L.length && !issue;k++){
-    if(L[k].side){ if(!L[k].ok) issue = {k, why:'calc'}; continue; }
-    if(prev && !Rsame(L[k].v, prev)) issue = {k, why:'chain', from:prevK};
-    prev = L[k].v; prevK = k;
+  for(let k=0;k<L.length && !issue;k++){ const c = L[k];
+    if(c.side){ if(!c.ok) issue = {k, why:'calc'}; continue; }
+    if(prev){
+      if(c.v && prev.v){ if(!Rsame(c.v, prev.v)) issue = {k, why:'chain', from:prevK}; }
+      else if(!c.eq && !prev.eq){ if(!wkVecSame(wkAsVec(c), wkAsVec(prev))) issue = {k, why:'chain', from:prevK}; }
+      else if(c.eq && prev.eq){ if(!wkEqOk(prev, c)) issue = {k, why:'eq', from:prevK}; }
+    }
+    prev = c; prevK = k;
   }
-  const last = lines[lines.length-1], raw = L[L.length-1].side ? null : wkRaw(last);
+  const last = lines[lines.length-1], lc = L[L.length-1];
+  const raw = lc.side ? null : (vars.length || lc.vec || lc.eq) ? wkRawAlg(last) : wkRaw(last);
   return {lines, L, issue, raw, nLines:lines.length};
+}
+/* the algebra side: values tried for each letter, and equations compared fairly */
+var WKPTS = [0.37, 1.73, -1.21, 2.57, -0.61, 3.11];
+function wkEnv(vars, j){ const e = {}; vars.forEach((v,k)=>{ e[v] = WKPTS[(j + 2*k) % WKPTS.length] + 0.13*k; }); return e; }
+function wkClose(a,b){ if(isNaN(a) && isNaN(b)) return true; if(!isFinite(a) || !isFinite(b)) return a===b; return Math.abs(a-b) <= 1e-7*Math.max(1, Math.abs(a), Math.abs(b)); }
+function wkAsVec(c){ return c.vec || (c.v ? WKPTS.map(()=>c.v.n/c.v.d) : null); }
+function wkVecSame(a,b){ if(!a || !b) return true; let n = 0; for(let j=0;j<a.length;j++){ if(isFinite(a[j]) && isFinite(b[j])){ n++; if(!wkClose(a[j],b[j])) return false; } else if(isFinite(a[j])!==isFinite(b[j])) return false; } return true; }
+// Works out a line at one set of values. With check=true it only looks for typing problems (throws WKMSG keys).
+function wkF(toks, env, check){
+  let i = 0; const peek = () => toks[i];
+  if(!toks.length) throw 'none';
+  function expr(){ let v = term(); while(peek() && peek().t==='op' && (peek().v==='+' || peek().v==='−')){ const o = toks[i++].v, r = term(); v = o==='+' ? v+r : v-r; } return v; }
+  function term(){ let v = factor(); for(;;){ const p = peek();
+    if(p && p.t==='op' && (p.v==='×' || p.v==='÷')){ i++; const r = factor(); v = p.v==='×' ? v*r : v/r; }
+    else if(p && (p.t==='(' || p.t==='v' || p.t==='√')) v = v*factor();
+    else return v; } }
+  function factor(){ const p = peek(); if(!p) throw 'miss';
+    if(p.t==='op' && p.v==='−'){ i++; return -factor(); }
+    if(p.t==='√'){ i++; return Math.sqrt(factor()); }
+    let v = atom();
+    for(;;){ const q = peek();
+      if(q && q.t==='pow'){ i++; if(q.v==='' || q.v==='−') throw 'empty'; v = Math.pow(v, wkF(wkTokOf(q.v), env)); }
+      else if(q && q.t==='%'){ i++; v = v/100; }
+      else return v; } }
+  function atom(){ const p = toks[i++]; if(!p) throw 'miss';
+    if(p.t==='num'){ const v = +String(p.v).replace(',','.'), q = peek(); if(q && q.t==='fr' && /^\d+$/.test(p.v)){ i++; if(q.n==='' || q.d==='') throw 'empty'; return v + (+q.n)/(+q.d); } return v; }
+    if(p.t==='fr'){ if(p.n==='' || p.d==='') throw 'empty'; return (+p.n)/(+p.d); }
+    if(p.t==='v') return env[p.v]!=null ? env[p.v] : 1.4142;
+    if(p.t==='('){ const e = expr(); if(!peek() || peek().t!==')') throw 'br'; i++; return e; }
+    if(p.t==='op' || p.t==='=') throw 'miss';
+    throw 'br'; }
+  const v = expr();
+  if(i < toks.length) throw (toks[i].t===')' ? 'br' : toks[i].t==='=' ? 'eq' : 'sign');
+  return v;
+}
+// The real answers of an equation in one letter, found by scanning from −25 to 25.
+function wkRoots(c){
+  if(c.used.length!==1) return null;
+  const v = c.used[0], base = wkEnv(c.vars, 0);
+  const g = x => { const e = Object.assign({}, base); e[v] = x; try{ return wkF(c.L, e) - wkF(c.R, e); }catch(err){ return NaN; } };
+  const out = [], add = r => { if(!out.some(o=>Math.abs(o-r)<1e-4)) out.push(r); };
+  let px = -25, py = g(px);
+  for(let s=1;s<=10000;s++){ const x = -25 + s*0.005, y = g(x);
+    if(isFinite(y) && Math.abs(y) < 1e-12) add(x);
+    else if(isFinite(py) && isFinite(y) && py*y < 0){ let a = px, b = x, fa = py;
+      for(let k=0;k<60;k++){ const m = (a+b)/2, fm = g(m); if(!isFinite(fm)) break; if(fa*fm <= 0) b = m; else { a = m; fa = fm; } }
+      const r = (a+b)/2, fr = g(r); if(isFinite(fr) && Math.abs(fr) < 1e-6) add(r); }
+    px = x; py = y; }
+  return out;
+}
+// Two equations agree when one is a multiple of the other, or when they share an answer
+// (a step may drop a root or add one by squaring: only a step that changes every answer is marked).
+function wkEqOk(a, b){
+  let r = null, prop = true;
+  for(let j=0;j<a.f.length;j++){ const x = a.f[j], y = b.f[j];
+    if(!isFinite(x) || !isFinite(y)) continue;
+    if(Math.abs(x) < 1e-12 && Math.abs(y) < 1e-12) continue;
+    if(Math.abs(x) < 1e-12 || Math.abs(y) < 1e-12){ prop = false; break; }
+    const q = y/x; if(r==null) r = q; else if(Math.abs(q-r) > 1e-7*Math.max(1,Math.abs(r))){ prop = false; break; } }
+  if(prop) return true;
+  const ra = wkRoots(a), rb = wkRoots(b);
+  if(!ra || !rb || !ra.length || !rb.length) return true;
+  return ra.some(x=>rb.some(y=>Math.abs(x-y) < 1e-3));
 }
 function wkExplain(rv, p){
   const is = rv.issue, A = is && is.from!=null ? rv.lines[is.from] : null;
+  if(is && is.why==='eq') return 'This equation doesn’t have the same answer as the one before it. Check this step: do the same to both sides.';
+  if(is && is.why==='calc' && rv.L[is.k].alg){ const s = wkSplit(rv.lines[is.k]); return `${wkShow(s[0])} doesn’t equal ${wkShow(s[1])}. Work it out again.`; }
+  if(is && is.why==='chain' && !rv.L[is.k].v) return 'This line isn’t equal to the line before it. Check this step.';
   if(is && is.why==='calc'){ const s = wkSplit(rv.lines[is.k]); return (wkMistake(s[0], rv.L[is.k].R) || `${wkShow(s[0])} doesn’t equal ${wkShow(s[1])}. Work it out again.`); }
   if(is && is.why==='chain') return wkMistake(A, rv.L[is.k].v) || 'This line doesn’t equal the line before it. Check this step.';
   return '';
@@ -838,10 +960,21 @@ function wkTokOf(s){ const T = []; let i = 0; s = s.replace(/-/g,'−');   // fo
   while(i<s.length){ const c = s[i]; let m;
     if(c===' '){ i++; continue; }
     if((m = /^(\d+)\/(\d+)/.exec(s.slice(i)))){ T.push({t:'fr', n:m[1], d:m[2]}); i += m[0].length; continue; }
-    if((m = /^\d+(,\d+)?/.exec(s.slice(i)))){ T.push({t:'num', v:m[0]}); i += m[0].length; continue; }
+    if((m = /^\d+([,.]\d+)?/.exec(s.slice(i)))){ T.push({t:'num', v:m[0].replace('.',',')}); i += m[0].length; continue; }
     if('+−×÷'.indexOf(c)>=0){ T.push({t:'op', v:c}); i++; continue; }
+    if(c==='*'){ T.push({t:'op', v:'×'}); i++; continue; }
+    if(c==='/'){ T.push({t:'op', v:'÷'}); i++; continue; }
+    if(c==='^'){ m = /^\^(\(([^)]*)\)|−?\d+|[a-zA-Z])/.exec(s.slice(i)); T.push({t:'pow', v:(m[2]!=null ? m[2] : m[1])}); i += m[0].length; continue; }
+    if(/[a-z]/i.test(c)){ T.push({t:'v', v:c}); i++; continue; }
     T.push({t:c}); i++; }
   return T; }
+function wkVarsOf(q){
+  if(!q) return []; if(q._vars) return q._vars;
+  const s = [], add = (c, up) => { if((up ? /^[a-zA-Z]$/ : /^[a-z]$/).test(c) && s.indexOf(c)<0) s.push(c); };
+  q.parts.forEach(p=>{ if(p.t==='box' && p.form==='expr') String(p.vars||'x').split('').forEach(c=>add(c, true)); });
+  (String(q.text||'').match(/<i>([a-z])<\/i>/g)||[]).forEach(m=>add(m.replace(/<\/?i>/g,'')));
+  return q._vars = s.slice(0,3);
+}
 function stageOf(n){ for(const c of DATA.concepts) for(const s of c.stages) if(s.qs.indexOf(n)>=0) return s.name; return ''; }
 
 /* ===================== 6c. BUILDING BLOCKS: shorter concepts, opened in order ===================== */
@@ -1153,7 +1286,7 @@ function qCard(n, opt){
   }
   tools += `<button class="btn ghost sm" onclick="Pad.open(${n})">✎ Write here</button>`;
   if((S.notes['pad-q'+n]||[]).length) tools += `<span class="small">Working saved on the pad</span>`;
-  const pad = wkOn && !locked ? `<div class="wkpad noprint" aria-label="Keypad">${wkPadHtml()}</div>` : '';
+  const pad = wkOn && !locked ? `<div class="wkpad noprint" aria-label="Keypad">${wkPadHtml(wkVarsOf(q))}</div>` : '';
   return `<div class="card${wkOn && !locked ? ' wkc' : wkOn ? ' wkd' : ''}" data-card="q${n}" id="q${n}">
     <div class="qhead"><span class="qn">${q.lab||n}</span><div class="qt">${q.text}</div>${marks}${status}</div>
     ${q.vis ? `<div class="vis">${q.vis}</div>` : ''}
