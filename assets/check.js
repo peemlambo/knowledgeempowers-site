@@ -737,38 +737,60 @@
       var firstGap = gaps[0] || issues[0], low = C.low || C.title.toLowerCase();
       var date = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
 
-      var h = '<div class="rh"><div class="kick">Free ' + esc(low) + ' check · Grade ' + S.grade + '</div><h1>' + nm + '’s ' + esc(low) + ' check</h1>' +
-        '<div class="small">' + date + ' · ' + mins + ' min</div></div>';
-      h += '<p class="sub" style="margin-top:1rem">' + (strong ? nm + ' is secure in ' + esc(low) + ' for Grade ' + S.grade + '.'
-        : firstGap ? 'The step to fix first: <b>' + mis(firstGap.r.code)[0].toLowerCase() + '</b>.'
-        : 'Start with the parts marked “not learnt yet”.') + '</p>';
-      h += '<div class="rcols"><div class="rl">';
-      h += '<div class="sec"><h2>What ' + nm + ' can already do</h2>';
-      if (can.length || almost.length) h += '<ul class="can">' + can.map(function (x) { return '<li>' + stage(x.id).can + '</li>'; }).join('') +
-        almost.map(function (x) { return '<li class="p">' + stage(x.id).can + ', almost</li>'; }).join('') + '</ul>';
-      else h += '<p class="small">Not yet. The steps below show where to start.</p>';
-      h += '</div>';
+      // the parts of the topic in the order the check goes, and how each one went
+      var parts = [], seenSt = {};
+      S.list.forEach(function (id) {
+        var st = T[id].st; if (seenSt[st]) return; seenSt[st] = 1;
+        var r = sr.filter(function (x) { return x.id === st; })[0]; parts.push({ id: st, r: r ? r.r : 'x' });
+      });
+      var ICON = { s: '✓', p: '~', g: '✗', n: '○', x: '–' }, WORD = { s: 'can do', p: 'almost', g: 'goes wrong', n: 'not learnt yet', x: 'not checked' };
+      var firstPart = firstGap ? T[firstGap.id].st : notyet.length ? notyet[0].id : null;
+      var lc = function (v) { return v.charAt(0).toLowerCase() + v.slice(1); };
+      var lead = strong ? nm + ' is secure in ' + esc(low) + ' for Grade ' + S.grade + '.'
+        : firstGap ? 'Start with <em>' + lc(stage(T[firstGap.id].st).short) + '</em>.'
+        : notyet.length ? 'Start with <em>' + lc(stage(notyet[0].id).short) + '</em>.'
+        : nm + ' is nearly there.';
+      var why = strong ? 'Every part of this check went well.'
+        : firstGap ? nm + ' ' + lc(mis(firstGap.r.code)[0]) + '.'
+        : notyet.length ? nm + ' hasn’t learnt this part yet.' : '';
+
+      var h = '<header class="rtop"><div class="kick">Free ' + esc(low) + ' check · Grade ' + S.grade + '</div><h1>' + nm + '’s ' + esc(low) + ' check</h1>' +
+        '<div class="small">' + date + ' · ' + mins + ' min</div></header>';
+      h += '<section class="rsum"><p class="lead">' + lead + '</p>' + (why ? '<p class="why">' + why + '</p>' : '') +
+        '<ol class="map" aria-label="The parts of this check">' + parts.map(function (x) {
+          return '<li class="m-' + x.r + (x.id === firstPart && !strong ? ' first' : '') + '"><i aria-hidden="true">' + ICON[x.r] + '</i>' + stage(x.id).short + '<span class="vh">: ' + WORD[x.r] + '</span></li>'; }).join('') + '</ol>' +
+        (function () { var ks = ['s', 'p', 'g', 'n', 'x'].filter(function (k) { return parts.some(function (x) { return x.r === k; }); });   // the key, when there is more than one kind
+          return ks.length < 2 ? '' : '<p class="key" aria-hidden="true">' + ks.map(function (k) { return '<span class="m-' + k + '"><i>' + ICON[k] + '</i>' + WORD[k] + '</span>'; }).join('') + '</p>'; })() +
+        (S.stopped ? '<p class="small stop">We stopped early: that’s enough to see where to start.</p>' : '') + '</section>';
+
+      h += '<div class="rmain"><div class="rl">';
       if (issues.length) {
-        h += '<div class="sec"><h2>Where the thinking goes wrong</h2>';
+        h += '<h2>Where it goes wrong</h2>';
         issues.forEach(function (x) {
           var t = T[x.id], r = x.r, pre = function (k) { return t.mode === 'eq' ? '' : (k ? '=' : ''); };
-          h += '<div class="gap"><p class="nm">' + mis(r.code)[0] + '</p><p class="q">' + stage(t.st).short + ' · ' + t.q + '</p>';
+          var f = mis(r.code)[1], cut = f.indexOf(': '), fx = cut > 0 ? f.slice(cut + 2) : f;
+          h += '<article class="iss"><p class="nm">' + mis(r.code)[0] + '</p><p class="q">' + stage(t.st).short + ' · ' + t.q + '</p>';
           if (r.lines) h += '<div class="lines">' + r.lines.map(function (l, k) {
             return '<div class="wl' + (k === r.bad ? ' bad' : '') + '"><span class="eq">' + pre(k) + '</span><span>' + show(l) + '</span>' + (k === r.bad ? '<span class="tag">' + (r.r === 'p' ? 'stops here' : 'goes wrong here') + '</span>' : '') + '</div>'; }).join('') + '</div>';
           else if (r.col) h += '<div class="lines colr">' + colHtml(t, r.col, { bad: r.cbad }) + '</div>';
           else if (r.chose) h += '<div class="lines"><div class="wl bad chose"><span>Chose</span><span>' + r.chose + '</span></div></div>';
-          h += '</div>';
+          h += '<p class="fix"><span>Practise</span>' + fx.charAt(0).toUpperCase() + fx.slice(1) + '</p></article>';
         });
-        h += '</div>';
+      } else if (notyet.length) {
+        h += '<h2>Not learnt yet</h2><p class="small">' + nm + ' tapped “I haven’t learnt this yet” for these parts. Learn them from the start.</p>' +
+          '<ul class="can">' + notyet.map(function (x) { return '<li class="n">' + stage(x.id).short + '</li>'; }).join('') + '</ul>';
       }
-      h += '</div><div class="rr">';
-      if (notyet.length) h += '<div class="sec"><h2>Not learnt yet</h2><ul class="can">' + notyet.map(function (x) { return '<li class="n">' + stage(x.id).short + '</li>'; }).join('') + '</ul></div>';
-      if (S.stopped) h += '<p class="small">We stopped early: that’s enough to see where to start.</p>';
-      var todo = fixes.slice(0, 2);
-      if (!todo.length && notyet.length) todo = [stage(notyet[0].id).short + ': learn it from the start.'];
-      if (todo.length) h += '<div class="sec"><h2>What to practise first</h2>' + todo.map(function (f, k) {
-        var p = f.split(': '), r = p.slice(1).join(': '); r = r.charAt(0).toUpperCase() + r.slice(1);
-        return '<div class="pick"><span class="k">' + (k + 1) + '</span><span><b>' + p[0] + '</b>' + r + '</span></div>'; }).join('') + '</div>';
+      if (strong) {
+        var ok = sr.filter(function (x) { return x.r === 's' || x.r === 'p'; });
+        h += '<div class="cert" id="cert"><div class="t">Certificate</div><div class="small" style="margin-top:.8rem">This certifies that</div><div class="who">' + nm + '</div>' +
+          '<div>is secure in ' + esc(low) + ' for Grade ' + S.grade + '</div><ul>' + ok.map(function (x) { return '<li>' + stage(x.id).short + '</li>'; }).join('') + '</ul>' +
+          '<div class="small" style="margin-top:1.2rem">KnowledgeEmpowers · ' + date + '</div></div>';
+      }
+      h += '</div>';
+
+      // next steps: what to practise, the workbook, and help on WhatsApp, in one place
+      var todo = fixes.slice(0, 2).map(function (f) { var c = f.indexOf(': '); return c > 0 ? f.slice(0, c) : f; });
+      if (!todo.length && notyet.length) todo = notyet.slice(0, 2).map(function (x) { return stage(x.id).short; });
       var bookOf = function (id) { var st = stage(id); return S.grade <= 9 && st.jbook ? st.jbook : st.book; };
       var books = [];   // the workbooks that teach the parts that went wrong, in order
       sr.forEach(function (x) { var b = bookOf(x.id); if (b && x.r !== 's' && books.indexOf(b) < 0) books.push(b); });
@@ -776,38 +798,34 @@
       sr.forEach(function (x) { var b = bookOf(x.id); if (b) allBooks.push(b); });
       if (!books.length && allBooks.length) books = [allBooks.sort(function (a, b) { return allBooks.filter(function (v) { return v === b; }).length - allBooks.filter(function (v) { return v === a; }).length; })[0]];
       books = books.slice(0, 3);
+      var txt = 'Hi KnowledgeEmpowers. ' + S.name + ' (Grade ' + S.grade + ') did the free ' + low + ' check.' +
+        (can.length ? '\nCan do: ' + can.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
+        (issues.length ? '\nGoes wrong: ' + issues.map(function (x) { return plain(mis(x.r.code)[0]).toLowerCase(); }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join('; ') + '.' : '') +
+        (notyet.length ? '\nNot learnt yet: ' + notyet.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
+        (fixes.length ? '\nPractise first: ' + plain(fixes[0]) : '') + (books.length ? '\nWorkbook: ' + books.join(', ') + '.' : '') + (strong ? '\nWhat should we do next?' : '\nPlease help with a plan.');
+      h += '<aside class="next"><h2>Next steps</h2>';
       if (books.length) {
         var who = ' For ' + S.name + ', Grade ' + S.grade + ', after the free ' + low + ' check.';
         var series = function (b) { var j = JUNIOR.indexOf(b) >= 0, sn = SENIOR.indexOf(b) >= 0; return j && (!sn || S.grade <= 9) ? 'Grades 4–9' : 'Grades 10–12'; };
         var ord = function (t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hi KnowledgeEmpowers, I would like to buy: ' + t + who); };
         var on = S.grade <= 9 ? ['Grades 4–9', PRICE.online49] : ['Grades 10–12', PRICE.online1012];
-        h += '<div class="sec wb noprint"><h2>' + (strong ? 'Go further with the workbook' : 'Get the workbook') + '</h2>' +
+        h += '<div class="noprint"><p class="lab">' + (strong ? 'Go further' : (books.length > 1 ? 'The workbooks for this' : 'The workbook for this')) + '</p>' +
           books.map(function (b) {
-            return '<div class="wbrow"><div><b>' + esc(b) + '</b><span>Printed book · R' + PRICE.book + ' plus delivery</span></div>' +
-              '<a class="btn sm" data-ord="book" target="_blank" rel="noopener" href="' + ord('Printed topic workbook, full topic book (R' + PRICE.book + ', members R' + PRICE.bookM + '). Topic: ' + b + ' (' + series(b) + ').') + '">Order</a></div>';
+            return '<div class="bk"><b>' + esc(b) + '</b><div class="bkl"><span>Printed · R' + PRICE.book + ' plus delivery</span>' +
+              '<a class="btn sm" data-ord="book" target="_blank" rel="noopener" href="' + ord('Printed topic workbook, full topic book (R' + PRICE.book + ', members R' + PRICE.bookM + '). Topic: ' + b + ' (' + series(b) + ').') + '">Order</a></div></div>';
           }).join('') +
-          '<div class="wbrow"><div><b>Every topic online</b><span>' + on[0] + ' · one year · R' + on[1] + '</span></div>' +
-          '<a class="btn sm ghost" data-ord="online" target="_blank" rel="noopener" href="' + ord('Online workbooks, all topics, ' + on[0] + ', 1 year (R' + on[1] + ').') + '">Order</a></div>' +
-          '<p class="small"><a href="/shop/">See all prices and options</a></p></div>';
+          '<div class="bk"><b>Every topic online</b><div class="bkl"><span>' + on[0] + ' · one year · R' + on[1] + '</span>' +
+          '<a class="btn sm ghost" data-ord="online" target="_blank" rel="noopener" href="' + ord('Online workbooks, all topics, ' + on[0] + ', 1 year (R' + on[1] + ').') + '">Order</a></div></div>' +
+          '<a class="more" href="/shop/">All prices and options</a></div>';
       }
-      var txt = 'Hi KnowledgeEmpowers. ' + S.name + ' (Grade ' + S.grade + ') did the free ' + low + ' check.' +
-        (can.length ? '\nCan do: ' + can.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
-        (issues.length ? '\nGoes wrong: ' + issues.map(function (x) { return plain(mis(x.r.code)[0]).toLowerCase(); }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join('; ') + '.' : '') +
-        (notyet.length ? '\nNot learnt yet: ' + notyet.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
-        (todo.length ? '\nPractise first: ' + plain(todo[0]) : '') + (books.length ? '\nWorkbook: ' + books.slice(0, 3).join(', ') + '.' : '') + (strong ? '\nWhat should we do next?' : '\nPlease help with a plan.');
-      h += '<div class="cta noprint"><p><b>Want help with this?</b><br>Send this result to us on WhatsApp. We’ll reply with a plan.</p>' +
-        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div>';
-      h += '</div></div>';
-      if (strong) {
-        var ok = sr.filter(function (x) { return x.r === 's' || x.r === 'p'; });
-        h += '<div class="cert" id="cert"><div class="t">Certificate</div><div class="small" style="margin-top:.8rem">This certifies that</div><div class="who">' + nm + '</div>' +
-          '<div>is secure in ' + esc(low) + ' for Grade ' + S.grade + '</div><ul>' + ok.map(function (x) { return '<li>' + stage(x.id).short + '</li>'; }).join('') + '</ul>' +
-          '<div class="small" style="margin-top:1.2rem">KnowledgeEmpowers · ' + date + '</div></div>';
-      }
+      h += '<div class="help noprint"><p>' + (strong ? 'Want to know what comes next?' : 'Want a plan for this?') + ' Send this result and we’ll reply on WhatsApp.</p>' +
+        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div></aside></div>';
       h += '<p class="note">This check finds the gap. A tutor or teacher does the teaching.</p>' +
         '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
       app.innerHTML = h;
+      var ld = app.querySelector('.rsum .lead'), em = ld && ld.querySelector('em');   // keep the topic name on one line: shrink it a little if it's too long
+      if (em) for (var fs = parseFloat(getComputedStyle(ld).fontSize); em.offsetWidth > ld.clientWidth && fs > 15; fs -= 1) ld.style.fontSize = fs + 'px';
       document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
       Array.prototype.forEach.call(app.querySelectorAll('[data-ord]'), function (b) { b.onclick = function () { if (LIVE) try { gtag('event', 'workbook_order_click', { topic: C.id, kind: b.getAttribute('data-ord'), grade: String(S.grade) }); } catch (e) {} }; });
       document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
