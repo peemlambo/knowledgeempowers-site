@@ -134,6 +134,23 @@ body.rep{background:#FFFCFC}
 .cert ul{list-style:none;padding:0;margin:1rem auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
 .cert li{border:1px solid var(--line-strong);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;white-space:nowrap}
 body.task .kh-wa{display:none!important}
+@media (min-width:1000px){
+  html{font-size:20px}
+  .qt{font-size:1.55rem}
+  .opts{max-width:600px}
+  .opts.grid{max-width:720px}
+  .opt{font-size:1.45rem;min-height:72px}
+  .opt .let{width:2rem;height:2rem;font-size:.9rem}
+  .pad{max-width:640px;gap:.5rem}
+  .pad button{min-height:60px;font-size:1.35rem}
+  .pad .fn{font-size:1.05rem}
+  .pad .nl{font-size:1.05rem}
+  .wl{font-size:1.5rem;min-height:3.8rem}
+  .inp{font-size:1.25rem;min-height:58px;max-width:400px}
+  .choice{min-height:56px;min-width:64px;font-size:1.15rem}
+  .vis{zoom:1.25}
+}
+@media (min-width:1600px){html{font-size:22px}}
 @media (max-width:600px){
   .wrap{padding-top:1rem}
   .prog{margin-bottom:1rem}
@@ -205,6 +222,8 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 .start .row{margin-top:1.1rem}
 .aw{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
 .aw li b{display:block}.aw li span{color:var(--soft);font-size:.95rem}
+@media (min-width:1000px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}.tc{padding:1.1rem 1.2rem}.tc b{font-size:20px;white-space:nowrap}}
+@media (min-width:1200px){.topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.how{grid-template-columns:1fr}.finder .btn{width:100%}.start .btn{width:100%}}
 </style></head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
