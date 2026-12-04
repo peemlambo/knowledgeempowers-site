@@ -765,11 +765,14 @@ if(!window.KE_WK_BOUND){ window.KE_WK_BOUND = true; document.addEventListener('k
 function wkTerms(toks){
   const out = []; let op = '+', depth = 0;
   for(let k=0;k<toks.length;k++){ const t = toks[k];
+    if(t.t==='(' && !depth && toks[k+1] && toks[k+1].t==='op' && toks[k+1].v==='−' && toks[k+2] && toks[k+2].t==='num' && toks[k+3] && toks[k+3].t===')'){
+      out.push({op, n:-(+String(toks[k+2].v).replace(',','.')), d:1, num:true, raw:toks[k+2].v, neg:true}); k += 3; continue; }   // (−6)
     if(t.t==='(') depth++; else if(t.t===')') depth--;
     if(depth) continue;
     if(t.t==='op'){ op = t.v; continue; }
     if(t.t==='fr' && t.n!=='' && t.d!=='') out.push({op, n:+t.n, d:+t.d, whole:(toks[k-1]&&toks[k-1].t==='num'&&/^\d+$/.test(toks[k-1].v)) ? +toks[k-1].v : null});
-    else if(t.t==='num' && !(toks[k+1] && toks[k+1].t==='fr')) out.push({op, n:+String(t.v).replace(',','.'), d:1, num:true});
+    else if(t.t==='num' && !(toks[k+1] && toks[k+1].t==='fr')){ const lead = k===1 && toks[0].t==='op' && toks[0].v==='−';
+      out.push({op: lead ? '+' : op, n:(lead?-1:1)*(+String(t.v).replace(',','.')), d:1, num:true, raw:t.v, neg:lead}); }
   }
   return out;
 }
@@ -792,6 +795,19 @@ function wkMistake(A, bv){
   if(T.length===2 && b.op==='×' && !a.num && !b.num && Rsame(tryR(()=>Rf(a.n*b.d, a.d*b.n)), bv)) return 'You multiplied across the wrong way. Multiply top × top and bottom × bottom.';
   if(T.length===2 && b.op==='×' && (a.num || b.num)){ const w = a.num ? a : b, f = a.num ? b : a;
     if(!f.num && Rsame(tryR(()=>Rf(f.n*w.n, f.d*w.n)), bv)) return 'You multiplied the top and the bottom by the whole number. Only the top is multiplied: the size of the parts stays the same.'; }
+  if(T.length===2 && a.num && b.num){
+    const x = a.n, y = b.n, dp = r => (String(r).split(',')[1]||'').length, eqv = v => { const w = tryR(()=>RnumOf(String(+v.toFixed(10)).replace('.',','))); return w && Rsame(w,bv); };
+    if(b.op==='−' && b.neg && eqv(x + y)) return 'You subtracted the number instead of taking away a negative. Taking away a negative is the same as adding: 5 − (−3) = 5 + 3.';
+    if(b.op==='+' && b.neg && eqv(x - y)) return 'Adding a negative is the same as taking away: 5 + (−3) = 5 − 3.';
+    if((b.op==='×' || b.op==='÷') && (a.neg || b.neg)){ const t = b.op==='×' ? x*y : x/y; if(eqv(-t)) return (a.neg && b.neg) ? 'A negative times or divided by a negative is positive.' : 'A positive and a negative give a negative answer when you multiply or divide.'; }
+    if((b.op==='+' || b.op==='−') && x*y<0 && eqv(b.op==='+' ? -(Math.abs(x)+Math.abs(y)) : 0) ) return 'Check the signs: when the signs are different, take the smaller size from the bigger one and keep the sign of the bigger one.';
+    const da = dp(a.raw), db = dp(b.raw);
+    if((b.op==='+' || b.op==='−') && da!==db && !a.neg && !b.neg){ const ia = +String(a.raw).replace(',',''), ib = +String(b.raw).replace(',',''), m = Math.max(da,db);
+      if(eqv((b.op==='+' ? ia+ib : ia-ib)/Math.pow(10,m))) return 'Line up the decimal commas before you add or subtract: 0,3 is 0,30.'; }
+    if(b.op==='×' && (da || db)){ const ia = +String(a.raw).replace(',',''), ib = +String(b.raw).replace(',',''), right = da+db;
+      for(const p of [0,1,2,3,4]) if(p!==right && eqv(Math.abs(ia*ib)/Math.pow(10,p)*(x*y<0?-1:1))) return 'Count the decimal places: the answer has as many as both numbers together (0,3 × 0,2 = 0,06).'; }
+    if(b.op==='÷' && Rsame(tryR(()=>Rf(1,1)), null)) return '';
+  }
   if(T.length===1 && !a.num){
     if(a.whole!=null && Rsame(tryR(()=>Rf(a.whole + a.n, a.d)), bv)) return 'You added the whole number to the top. Multiply the whole number by the bottom first, then add the top.';
     if(a.whole!=null && Rsame(tryR(()=>Rf(a.whole*a.n, a.d)), bv)) return 'You multiplied the whole number by the top. Multiply it by the bottom, then add the top.';
