@@ -814,8 +814,8 @@
             return '<div class="bk"><b>' + esc(b) + '</b><div class="bkl"><span>Printed · R' + PRICE.book + ' plus delivery</span>' +
               '<a class="btn sm" data-ord="book" target="_blank" rel="noopener" href="' + ord('Printed topic workbook, full topic book (R' + PRICE.book + ', members R' + PRICE.bookM + '). Topic: ' + b + ' (' + series(b) + ').') + '">Order</a></div></div>';
           }).join('') +
-          '<div class="bk"><b>Every topic online</b><div class="bkl"><span>' + on[0] + ' · one year · R' + on[1] + '</span>' +
-          '<a class="btn sm ghost" data-ord="online" target="_blank" rel="noopener" href="' + ord('Online workbooks, all topics, ' + on[0] + ', 1 year (R' + on[1] + ').') + '">Order</a></div></div>' +
+          '<div class="bk"><b>Every topic online</b><div class="bkl"><span>' + on[0] + ' · R' + on[1] + ' a year</span>' +
+          '<a class="btn sm" data-ord="online" target="_blank" rel="noopener" href="' + ord('Online workbooks, all topics, ' + on[0] + ', 1 year (R' + on[1] + ').') + '">Order</a></div></div>' +
           '<a class="more" href="/shop/">All prices and options</a></div>';
       }
       h += '<div class="help noprint"><p>' + (strong ? 'Want to know what comes next?' : 'Want a plan for this?') + ' Send this result and we’ll reply on WhatsApp.</p>' +
