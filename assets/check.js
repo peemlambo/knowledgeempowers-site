@@ -607,11 +607,14 @@
       if (todo.length) h += '<div class="sec"><h2>What to practise first</h2>' + todo.map(function (f, k) {
         var p = f.split(': '), r = p.slice(1).join(': '); r = r.charAt(0).toUpperCase() + r.slice(1);
         return '<div class="pick"><span class="k">' + (k + 1) + '</span><span><b>' + p[0] + '</b>' + r + '</span></div>'; }).join('') + '</div>';
+      var books = [];   // the workbooks that teach the parts that went wrong, in order
+      sr.forEach(function (x) { var b = stage(x.id).book; if (b && x.r !== 's' && books.indexOf(b) < 0) books.push(b); });
+      if (books.length) h += '<div class="sec"><h2>The workbook for this</h2><ul class="can bk">' + books.slice(0, 3).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>';
       var txt = 'Hi KnowledgeEmpowers. ' + S.name + ' (Grade ' + S.grade + ') did the free ' + low + ' check.' +
         (can.length ? '\nCan do: ' + can.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
         (issues.length ? '\nGoes wrong: ' + issues.map(function (x) { return plain(mis(x.r.code)[0]).toLowerCase(); }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join('; ') + '.' : '') +
         (notyet.length ? '\nNot learnt yet: ' + notyet.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
-        (todo.length ? '\nPractise first: ' + plain(todo[0]) : '') + (strong ? '\nWhat should we do next?' : '\nPlease help with a plan.');
+        (todo.length ? '\nPractise first: ' + plain(todo[0]) : '') + (books.length ? '\nWorkbook: ' + books.slice(0, 3).join(', ') + '.' : '') + (strong ? '\nWhat should we do next?' : '\nPlease help with a plan.');
       h += '<div class="cta noprint"><p><b>Want help with this?</b><br>Send this result to us on WhatsApp. We’ll reply with a plan.</p>' +
         '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div>';
       if (strong) {
