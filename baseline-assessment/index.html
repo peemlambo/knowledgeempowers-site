@@ -215,11 +215,14 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   var WA = '27615818059';
   var FR = { url: '/baseline-assessment/fractions/', name: 'Fractions' }, IN = { url: '/baseline-assessment/integers/', name: 'Integers' },
       AL = { url: '/baseline-assessment/algebra/', name: 'Algebra' }, RP = { url: '/baseline-assessment/ratio-percentages/', name: 'Ratio and percentages' },
-      FG = { url: '/baseline-assessment/functions/', name: 'Functions and graphs' };
+      FG = { url: '/baseline-assessment/functions/', name: 'Functions and graphs' },
+      WN = { url: '/baseline-assessment/whole-numbers/', name: 'Whole numbers and calculating' }, GM = { url: '/baseline-assessment/geometry/', name: 'Geometry and measurement' },
+      DP = { url: '/baseline-assessment/data-probability/', name: 'Data and probability' }, TR = { url: '/baseline-assessment/trigonometry/', name: 'Trigonometry' };
   var BEST = { A: 14, B: 14, C: 8, D: 32 };   // the deeper check to suggest when the quick check finds no gaps
-  var DEEP = { 14: FR, 4: IN, 7: AL, 8: AL, 9: AL, 28: AL, 29: AL, 30: AL, 16: RP, 17: RP, 32: FG };   // topic checks that exist
-  var CARDS = [[FR, F(1, 2), 'Grades 4 to 12'], [IN, '−3 + 5', 'Grades 6 to 12'], [AL, '3<i>x</i> + 2', 'Grades 7 to 12'],
-               [RP, '20%', 'Grades 6 to 12'], [FG, '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 20h32M20 36V4" stroke="#222" stroke-width="1.5"/><path d="M6 8Q20 44 34 8" fill="none" stroke="#7A0000" stroke-width="2.5"/></svg>', 'Grades 10 to 12']];
+  var DEEP = { 14: FR, 4: IN, 7: AL, 8: AL, 9: AL, 28: AL, 29: AL, 30: AL, 16: RP, 17: RP, 32: FG, 1: WN, 2: WN, 15: WN, 10: GM, 20: GM, 21: GM, 22: GM, 26: DP, 38: DP, 34: TR };   // topic checks that exist
+  var CARDS = [[WN, '23 × 4', 'Grades 4 to 7'], [FR, F(1, 2), 'Grades 4 to 12'], [IN, '−3 + 5', 'Grades 6 to 12'], [RP, '20%', 'Grades 6 to 12'],
+               [AL, '3<i>x</i> + 2', 'Grades 7 to 12'], [GM, '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M5 34L35 34L13 8Z" fill="none" stroke="#7A0000" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 34A9 9 0 0 0 7 28" fill="none" stroke="#222" stroke-width="1.5"/></svg>', 'Grades 4 to 9'], [DP, '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 36h32" stroke="#222" stroke-width="1.5"/><rect x="7" y="20" width="7" height="16" fill="#C98A8A"/><rect x="17" y="8" width="7" height="28" fill="#7A0000"/><rect x="27" y="26" width="7" height="10" fill="#C98A8A"/></svg>', 'Grades 4 to 12'],
+               [FG, '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 20h32M20 36V4" stroke="#222" stroke-width="1.5"/><path d="M6 8Q20 44 34 8" fill="none" stroke="#7A0000" stroke-width="2.5"/></svg>', 'Grades 10 to 12'], [TR, '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 34L36 34L36 8Z" fill="none" stroke="#7A0000" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 34v-4h4" fill="none" stroke="#222" stroke-width="1.2"/><text x="15" y="31" font-size="10" font-style="italic" fill="#222">θ</text></svg>', 'Grades 10 to 12']];
   var app = document.getElementById('app');
   var LIVE = /knowledgeempowers\.online$/.test(location.hostname);
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
