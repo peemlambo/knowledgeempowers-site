@@ -406,13 +406,13 @@
       document.body.classList.add('task');
       S.lines = []; S.cur = []; S.slot = null; S.brk = false; S.pick = null;
       if (t.kind === 'mc') return askMc(t);
-      app.innerHTML = head() + '<div class="qt">' + t.q + '</div>' + (t.vis || '') +
-        (t.mode === 'eq' ? '<p class="hint" style="margin:-.4rem 0 .8rem">Write each line as an equation, with one = sign.</p>' : '') +
+      app.innerHTML = head() + '<div class="tw wk"><div class="qt">' + t.q + '</div>' + (t.vis || '') +
+        (t.mode === 'eq' ? '<p class="hint eqh">Write each line as an equation, with one = sign.</p>' : '') +
         '<div class="work" id="work"></div><p class="tip" id="tip" aria-live="polite"></p>' +
-        '<p class="hint kbd">' + C.kbd + '</p>' +
-        '<div class="pad" id="pad">' + padHtml(C.pad) + '</div>' +
+        '<div class="side"><p class="hint kbd">' + C.kbd + '</p>' +
+        '<div class="pad" id="pad">' + padHtml(C.pad) + '</div></div>' +
         '<div class="acts"><button class="btn" id="done">Done</button></div>' +
-        '<button class="idk" id="idk">I haven’t learnt this yet</button>';
+        '<button class="idk" id="idk">I haven’t learnt this yet</button></div>';
       paint();
       Array.prototype.forEach.call(app.querySelectorAll('#pad [data-k]'), function (b) { b.onclick = function () { key(b.getAttribute('data-k')); }; });
       document.getElementById('done').onclick = done;
@@ -552,10 +552,10 @@
       }
     });
     function askMc(t) {
-      app.innerHTML = head() + '<div class="qt">' + t.q + '</div>' + (t.vis || '') +
+      app.innerHTML = head() + '<div class="tw mc' + (t.vis ? ' hv' : '') + '"><div class="qt">' + t.q + '</div>' + (t.vis || '') +
         '<div class="opts' + (t.grid ? ' grid' : '') + '">' + t.opts.map(function (o, k) { return '<button class="opt" data-o="' + k + '"><span class="let">' + 'ABCD'.charAt(k) + '</span><span>' + o[0] + '</span></button>'; }).join('') + '</div>' +
         '<div class="acts"><button class="btn" id="nx" disabled>Next</button></div>' +
-        '<button class="idk" id="idk">I haven’t learnt this yet</button>';
+        '<button class="idk" id="idk">I haven’t learnt this yet</button></div>';
       Array.prototype.forEach.call(app.querySelectorAll('[data-o]'), function (b) {
         b.onclick = function () { S.pick = +b.getAttribute('data-o'); Array.prototype.forEach.call(app.querySelectorAll('[data-o]'), function (x) { x.classList.toggle('sel', x === b); }); document.getElementById('nx').disabled = false; };
       });
@@ -608,6 +608,7 @@
       h += '<p class="sub" style="margin-top:1rem">' + (strong ? nm + ' is secure in ' + esc(low) + ' for Grade ' + S.grade + '.'
         : firstGap ? 'The step to fix first: <b>' + mis(firstGap.r.code)[0].toLowerCase() + '</b>.'
         : 'Start with the parts marked “not learnt yet”.') + '</p>';
+      h += '<div class="rcols"><div class="rl">';
       h += '<div class="sec"><h2>What ' + nm + ' can already do</h2>';
       if (can.length || almost.length) h += '<ul class="can">' + can.map(function (x) { return '<li>' + stage(x.id).can + '</li>'; }).join('') +
         almost.map(function (x) { return '<li class="p">' + stage(x.id).can + ', almost</li>'; }).join('') + '</ul>';
@@ -625,6 +626,7 @@
         });
         h += '</div>';
       }
+      h += '</div><div class="rr">';
       if (notyet.length) h += '<div class="sec"><h2>Not learnt yet</h2><ul class="can">' + notyet.map(function (x) { return '<li class="n">' + stage(x.id).short + '</li>'; }).join('') + '</ul></div>';
       if (S.stopped) h += '<p class="small">We stopped early: that’s enough to see where to start.</p>';
       var todo = fixes.slice(0, 2);
@@ -642,6 +644,7 @@
         (todo.length ? '\nPractise first: ' + plain(todo[0]) : '') + (books.length ? '\nWorkbook: ' + books.slice(0, 3).join(', ') + '.' : '') + (strong ? '\nWhat should we do next?' : '\nPlease help with a plan.');
       h += '<div class="cta noprint"><p><b>Want help with this?</b><br>Send this result to us on WhatsApp. We’ll reply with a plan.</p>' +
         '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div>';
+      h += '</div></div>';
       if (strong) {
         var ok = sr.filter(function (x) { return x.r === 's' || x.r === 'p'; });
         h += '<div class="cert" id="cert"><div class="t">Certificate</div><div class="small" style="margin-top:.8rem">This certifies that</div><div class="who">' + nm + '</div>' +
