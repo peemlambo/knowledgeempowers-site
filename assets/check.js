@@ -109,7 +109,7 @@
     if (i < toks.length) throw (toks[i].t === ')' ? 'br' : toks[i].t === '=' ? 'eq' : 'sign');
     return v;
   }
-  var XS = [R(2, 1), R(3, 1), R(5, 1), R(-1, 1), R(1, 2), R(7, 3)];
+  var XS = [R(2, 1), R(3, 1), R(5, 1), R(-13, 7), R(1, 2), R(7, 3)];   // chosen to avoid the roots of the denominators in the questions
   function hasX(toks) { return toks.some(function (t) { return t.t === 'x'; }); }
   function vec(toks) { return XS.map(function (x) { return parse(toks, x); }); }   // the value at several x
   function sameV(a, b) { for (var i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false; return true; }
@@ -173,6 +173,26 @@
     if (form === 'factor') return T.length === 1 && T[0].br;
     if (form === 'power') return T.length === 1 && T[0].n === 1 && !T[0].br;
     if (form === 'single') return T.length === 1;
+    if (form === 'full' || form === 'lowfrac') {   // fully factorised: every bracket is linear (or allowed) with no common number left inside
+      if (T.length !== 1) return false;
+      var groups = [], d = 0, cur = null;
+      toks.forEach(function (t) {
+        if (t.t === '(') { d++; if (d === 1) { cur = []; return; } }
+        if (t.t === ')') { d--; if (d === 0) { groups.push(cur); cur = null; return; } }
+        if (cur) cur.push(t);
+      });
+      if (!groups.length) return form === 'lowfrac';
+      return groups.every(function (g) {
+        var GT = terms(g), deg = 0; GT.forEach(function (q) { if (q.deg > deg) deg = q.deg; });
+        if (deg > 1 && form === 'full') return false;
+        if (deg > 1 && form === 'lowfrac' && GT.length > 1) return false;
+        var nums = [], cur2 = [], dd = 0; g.forEach(function (t, i) { if (dd === 0 && t.t === 'op' && (t.v === '+' || t.v === '−') && i > 0) { nums.push(cur2); cur2 = []; } else cur2.push(t); if (t.t === '(') dd++; if (t.t === ')') dd--; });
+        nums.push(cur2);
+        if (nums.length < 2) return true;
+        var gg = 0; nums.forEach(function (q) { var f = q.filter(function (t) { return t.t !== 'op'; })[0]; gg = gcd(gg, f && f.t === 'num' && /^\d+$/.test(f.v) ? +f.v : 1); });
+        return gg === 1;
+      });
+    }
     if (form === 'csq') return T.length <= 2 && toks.some(function (t, i) { return t.t === ')' && toks[i + 1] && toks[i + 1].t === 'pow' && toks[i + 1].v === '2'; });
     return true;
   }
@@ -557,7 +577,9 @@
       var next = S.list[S.i];
       if (next && T[next].st !== T[S.list[S.i - 1]].st) {
         var sr = stageResults(), a = sr[sr.length - 1], b = sr[sr.length - 2];
-        if (a && b && RANK[a.r] >= 2 && RANK[b.r] >= 2) { S.stopped = true; return finish(); }
+        var need = C.stopAfter || 2, cnt = 0;
+        for (var q = sr.length - 1; q >= 0 && RANK[sr[q].r] >= 2; q--) cnt++;
+        if (cnt >= need) { S.stopped = true; return finish(); }
       }
       if (S.i >= S.list.length) return finish();
       ask();

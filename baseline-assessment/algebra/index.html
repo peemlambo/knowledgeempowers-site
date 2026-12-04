@@ -102,6 +102,7 @@ svg.vis{width:520px}
 .lines .wl.chose svg.vis{width:150px;margin:0}
 .lines svg.vis{width:150px}
 .orw{font-size:.85em;color:var(--soft);margin:0 .2em}
+.can.bk li:before{content:'';width:10px;height:13px;border:1.5px solid var(--maroon);border-radius:2px;margin-top:.35em;flex:none}
 /* report */
 body.rep{background:#FFFCFC}
 .rh{border-bottom:2px solid var(--maroon);padding-bottom:1rem;margin-bottom:.4rem}
@@ -183,13 +184,13 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=3"></script>
+<script src="/assets/check.js?v=4"></script>
 <script>
 (function () {
   var h = KECheck.h, X = h.X, P = h.P, F = h.F, x = X('x'), y = X('y');
   var LAST = 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.';
   KECheck({
-    id: 'algebra', topicNo: 8, title: 'Algebra', pad: 'algebra2',
+    id: 'algebra', topicNo: 8, title: 'Algebra', pad: 'algebra2', stopAfter: 3,
     h1: 'Find the step where algebra goes wrong',
     tasksText: '4 to 9 short tasks', gradesText: 'Grades 7 to 12', grades: [7, 8, 9, 10, 11, 12],
     kbd: 'On a computer, just type: x^2 - x - 12 = 0. ^ for a power, | for “or”, Enter for a new line.',
@@ -197,6 +198,32 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
             'Two answers? Use <b>or</b>: ' + x + ' = 4 or ' + x + ' = −3. Fractions with ' + x + ' at the bottom: use ÷ and brackets.',
             'Tap <b>New line</b> after each step. Each line should still equal the question.', LAST],
     stages: [
+      { id: 'sp', can: 'Expands special products', short: 'Special products', book: 'Algebraic expressions and factorisation' },
+      { id: 'trin', can: 'Factorises trinomials', short: 'Factorising trinomials', book: 'Algebraic expressions and factorisation' },
+      { id: 'full', can: 'Factorises fully', short: 'Factorising fully', book: 'Algebraic expressions and factorisation' },
+      { id: 'afr', can: 'Simplifies algebraic fractions', short: 'Algebraic fractions', book: 'Algebraic expressions and factorisation' },
+      { id: 'afr2', can: 'Adds algebraic fractions', short: 'Adding algebraic fractions', book: 'Algebraic expressions and factorisation' },
+      { id: 'csq2', can: 'Completes the square', short: 'Completing the square', book: 'Algebraic expressions and factorisation' },
+      { id: 'elaw', can: 'Uses the exponent laws', short: 'Exponent laws', book: 'Exponents and surds' },
+      { id: 'eeq', can: 'Solves exponential equations', short: 'Exponential equations', book: 'Exponents and surds' },
+      { id: 'rexp', can: 'Works with rational exponents', short: 'Rational exponents', book: 'Exponents and surds' },
+      { id: 'surd', can: 'Simplifies surds', short: 'Surds', book: 'Exponents and surds' },
+      { id: 'surdeq', can: 'Solves equations with surds', short: 'Equations with surds', book: 'Exponents and surds' },
+      { id: 'leq', can: 'Solves linear equations with fractions', short: 'Linear equations', book: 'Equations and inequalities' },
+      { id: 'lin2', can: 'Solves linear inequalities', short: 'Linear inequalities', book: 'Equations and inequalities' },
+      { id: 'qeq', can: 'Solves quadratic equations', short: 'Quadratic equations', book: 'Equations and inequalities' },
+      { id: 'nat', can: 'Uses the nature of roots', short: 'Nature of roots', book: 'Equations and inequalities' },
+      { id: 'qin', can: 'Solves quadratic inequalities', short: 'Quadratic inequalities', book: 'Equations and inequalities' },
+      { id: 'lq', can: 'Solves a linear and a quadratic equation together', short: 'Linear and quadratic together', book: 'Equations and inequalities' },
+      { id: 'inv', can: 'Finds inverse functions', short: 'Inverse functions', book: 'Inverse functions and logarithms' },
+      { id: 'lg', can: 'Works out logarithms', short: 'Logarithms', book: 'Inverse functions and logarithms' },
+      { id: 'lgl', can: 'Uses the log laws', short: 'Log laws', book: 'Inverse functions and logarithms' },
+      { id: 'lgg', can: 'Knows the log graph', short: 'Log graph', book: 'Inverse functions and logarithms' },
+      { id: 'pval', can: 'Works out polynomial values', short: 'Polynomial values', book: 'Polynomials' },
+      { id: 'rem', can: 'Uses the remainder theorem', short: 'Remainder theorem', book: 'Polynomials' },
+      { id: 'fth', can: 'Uses the factor theorem', short: 'Factor theorem', book: 'Polynomials' },
+      { id: 'cfac', can: 'Factorises cubics fully', short: 'Factorising cubics', book: 'Polynomials' },
+      { id: 'ceq', can: 'Solves cubic equations', short: 'Cubic equations', book: 'Polynomials' },
       { id: 'subs', can: 'Substitutes a number into an expression', short: 'Substitution' },
       { id: 'like', can: 'Collects like terms', short: 'Like terms' },
       { id: 'exp', can: 'Expands brackets', short: 'Expanding brackets' },
@@ -273,6 +300,30 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       LOGDIV: ['Divides instead of using powers', 'Logarithms: log₂ ' + x + ' = 5 means ' + x + ' = ' + P(2, 5) + '.'],
       LOGADD: ['Adds the numbers inside the logs', 'Log laws: log a + log b = log (ab).'],
       LOGDROP: ['Forgets to work out the log at the end', 'Log laws: log 2 + log 50 = log 100 = 2.'],
+      SQCOEF: ['Forgets to square the number in front', '(2' + x + ')² = 4' + P(x, 2) + ': square the 2 as well.'],
+      SIGNSWAP: ['Swaps the signs in the brackets', 'Factorising: check the signs by multiplying out; (' + x + ' + 7)(' + x + ' − 2) is different.'],
+      DOSROOT: ['Forgets to take the square root of the number', 'Difference of squares: 9 = 3², so the brackets use 3.'],
+      NOTFULL: ['Stops before factorising fully', 'Factorising fully: take out the common factor first, then factorise what is left.'],
+      CANCELTERM: ['Cancels terms instead of factors', 'Algebraic fractions: you may cancel factors (things multiplied), not terms (things added).'],
+      DISTRIB: ['Multiplies only the first term of a bracket', 'Expanding: 2(' + x + ' − 1) = 2' + x + ' − 2; multiply every term.'],
+      LCDRHS: ['Multiplies the left side by the LCD but not the right side', 'Equations: when you multiply by the LCD, multiply the right-hand side too.'],
+      SUBNUM: ['Applies the minus sign to only part of a numerator', 'Subtracting a fraction: the minus sign applies to its whole numerator.'],
+      SURDADD: ['Adds unlike surds under one root', 'Surds: √2 + √3 is not √5; simplify each surd, then add like surds.'],
+      SURDMUL: ['Multiplies the surds instead of adding them', 'Surds: simplify each surd first: √50 = 5√2 and √18 = 3√2.'],
+      SQONE: ['Squares only one side of the equation', 'Equations with surds: isolate the surd, then square both sides.'],
+      DISCNEGSQ: ['Squares a negative b to a negative', 'Discriminant: b = −3, so b² = (−3)² = 9.'],
+      RECIP: ['Gives the reciprocal instead of the inverse', 'Inverses: f⁻¹(' + x + ') is not 1 ÷ f(' + x + '); swap ' + x + ' and ' + y + ', then make ' + y + ' the subject.'],
+      INVSIGN: ['Undoes the + 3 with + 3', 'Inverses: undo each step with the opposite operation.'],
+      INVORDER: ['Undoes the operations in the wrong order', 'Inverses: undo the operations in the reverse order: subtract 3 first, then divide by 2.'],
+      LOGFLIP: ['Turns the log the wrong way round', 'Logarithms: log₈ 32 asks “8 to what power gives 32?”'],
+      LOGASYM: ['Gives a horizontal asymptote for the log graph', 'Log graphs: the asymptote is vertical, ' + x + ' = 0.'],
+      LOGINT: ['Mixes up the asymptote and the x-intercept', 'Log graphs: the x-intercept is (1; 0); the asymptote is ' + x + ' = 0.'],
+      NEGSUB: ['Gets the sign wrong when multiplying a negative', 'Substituting: put negatives in brackets; −3 × (−2) = +6.'],
+      NEGCUBE: ['Cubes a negative number to a positive', 'Substituting: (−2)³ = −8.'],
+      REMSIGN: ['Substitutes the wrong sign in the remainder theorem', 'Remainder theorem: for ' + x + ' + 2, work out f(−2).'],
+      FACTSIGN: ['Uses the wrong sign in the factor theorem', 'Factor theorem: ' + x + ' − 3 is a factor when f(3) = 0.'],
+      KSOLVE: ['Makes a sign error solving for k', 'Solving for k: 30 − 3k = 0 gives k = 10.'],
+      DIVX: ['Divides both sides by x and loses the root x = 0', 'Cubic equations: do not divide by ' + x + '; take ' + x + ' out as a common factor.'],
       EXPDIV: ['Divides by the base instead of finding the power', 'Exponential equations: write 32 as a power of 2.'],
       EXPMUL: ['Multiplies the base by the answer', 'Exponential equations: 2 to which power gives 32?']
     },
@@ -305,9 +356,9 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
               wrong: [['6x^2', 'POWCOEF'], ['7x^2', 'COEFADD'], ['12x^10', 'NEGEXP'], ['12x', 'ADDEXPPOW']] },
       fracexp: { st: 'pow', kind: 'mc', q: 'What is ' + P(8, F(2, 3)) + '?', opts: [[F(16, 3), 'FRACEXPMUL'], ['2', 'FRACEXPHALF'], ['4', null], ['64', 'FRACEXPSQ']] },
       expeq2: { st: 'expeq', mode: 'eq', q: 'Solve ' + P(3, x + ' + 1') + ' = 27. Write 27 as a power of 3 on paper, then solve for ' + x + ' here.', eq: 'x+1=3', wrong: [['8', 'EXPDIV'], ['26', 'EXPDROP']] },
-      qfac: { st: 'quad', mode: 'eq', q: 'Solve ' + P(x, 2) + ' − ' + x + ' − 12 = 0.', eq: 'x^2−x−12=0',
+      qfac: { st: 'qeq', mode: 'eq', q: 'Solve ' + P(x, 2) + ' − ' + x + ' − 12 = 0.', eq: 'x^2−x−12=0',
               wrong: [['−4|3', 'QSIGN'], ['4', 'QONE'], ['−3', 'QONE'], ['12|−1', 'FACTWRONG'], ['6|−2', 'FACTWRONG'], ['−6|2', 'FACTWRONG']] },
-      qf: { st: 'quad', mode: 'eq', q: 'Solve 2' + P(x, 2) + ' − 5' + x + ' − 3 = 0 with the quadratic formula.', eq: '2x^2−5x−3=0',
+      qf: { st: 'qeq', mode: 'eq', q: 'Solve 2' + P(x, 2) + ' − 5' + x + ' − 3 = 0 with the quadratic formula.', eq: '2x^2−5x−3=0',
             wrong: [['−3|1/2', 'QFSIGN'], ['6|−1', 'QF2A'], ['3', 'QONE'], ['−1/2', 'QONE']] },
       csq: { st: 'csq', mode: 'expr', form: 'csq', notdone: 'NOTDONE', q: 'Write ' + P(x, 2) + ' + 6' + x + ' + 2 in the form ' + P('(' + x + ' + p)', 2) + ' + q.', ans: '(x+3)^2−7',
              wrong: [['(x+3)^2+2', 'CSQADD'], ['(x+6)^2−34', 'CSQHALF'], ['(x+3)^2−11', 'CSQSIGN']] },
@@ -318,14 +369,51 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
                wrong: [['4/3', 'SUBSIGN'], ['5/3', 'SUBSIGN']] },
       log: { st: 'log', q: 'Solve log₂ ' + x + ' = 5. Write the value of ' + x + '.', ans: '32', wrong: [['10', 'LOGMUL'], ['25', 'LOGSWAP'], ['5/2', 'LOGDIV']] },
       logrule: { st: 'log', kind: 'mc', q: 'What is log 2 + log 50?', opts: [['log 52', 'LOGADD'], ['2', null], ['100', 'LOGDROP']] },
+      sp1: { st: 'sp', mode: 'expr', form: 'expand', q: 'Expand ' + P('(2' + x + ' − 5)', 2) + '.', ans: '4x^2−20x+25',
+             wrong: [['4x^2+25', 'SQSPLIT'], ['4x^2−25', 'SQSPLIT'], ['4x^2−10x+25', 'SQMID'], ['4x^2−20x−25', 'SQSIGN'], ['2x^2−20x+25', 'SQCOEF'], ['2x^2−10x+25', 'SQCOEF']] },
+      trin1: { st: 'trin', mode: 'expr', form: 'factor', notdone: 'NOTFACT', q: 'Factorise ' + P(x, 2) + ' − 5' + x + ' − 14.', ans: '(x−7)(x+2)',
+               wrong: [['(x+7)(x−2)', 'SIGNSWAP'], ['(x−14)(x+1)', 'FACTWRONG'], ['(x+14)(x−1)', 'FACTWRONG'], ['(x−7)(x−2)', 'SIGNFACT']] },
+      full1: { st: 'full', mode: 'expr', form: 'full', notdone: 'NOTFULL', q: 'Factorise fully 2' + P(x, 3) + ' − 18' + x + '.', ans: '2x(x−3)(x+3)',
+               wrong: [['2x(x−3)^2', 'DOSPERF'], ['2x(x−9)(x+9)', 'DOSROOT']] },
+      afr1: { st: 'afr', mode: 'expr', form: 'lowfrac', q: 'Simplify ' + F(P(x, 2) + ' − 9', P(x, 2) + ' + 5' + x + ' + 6') + '. Write it like (' + x + ' − 1) ÷ (' + x + ' + 4).', ans: '(x−3)÷(x+2)',
+              wrong: [['(x+3)÷(x+2)', 'DOSSIGN'], ['−9÷(5x+6)', 'CANCELTERM'], ['(x−3)÷(x+3)', 'FACTWRONG']] },
+      afr2b: { st: 'afr2', mode: 'expr', form: 'single', q: 'Simplify ' + F(3, x) + ' + ' + F(2, x + ' + 1') + '. Write it like (2' + x + ' + 1) ÷ (' + x + '(' + x + ' + 3)).', ans: '(5x+3)÷(x(x+1))',
+              wrong: [['5÷(2x+1)', 'ADDDENA'], ['(2x+3)÷(x(x+1))', 'COMMONTOP'], ['5÷(x(x+1))', 'COMMONTOP']] },
+      csq1: { st: 'csq2', mode: 'expr', form: 'csq', notdone: 'NOTDONE', q: 'Write ' + P(x, 2) + ' + 6' + x + ' + 2 in the form ' + P('(' + x + ' + p)', 2) + ' + q.', ans: '(x+3)^2−7',
+              wrong: [['(x+3)^2+2', 'CSQADD'], ['(x+6)^2−34', 'CSQHALF'], ['(x+6)^2+2', 'CSQHALF'], ['(x+3)^2−11', 'CSQSIGN']] },
+      elaw1: { st: 'elaw', mode: 'expr', form: 'power', q: 'Simplify ' + P('(2' + P(x, 3) + ')', 2) + ' × 3' + x + '.', ans: '12x^7',
+               wrong: [['6x^7', 'POWCOEF'], ['12x^6', 'ADDEXPPOW'], ['6x^6', 'POWCOEF'], ['7x^7', 'COEFADD']] },
+      eeq1: { st: 'eeq', mode: 'eq', q: 'Solve ' + P(9, x + ' − 1') + ' = ' + P(3, x + ' + 2') + '. Write both sides as powers of 3 on paper, then solve the equation for the exponents here.', eq: '2x−2=x+2',
+              wrong: [['3', 'DISTRIB'], ['−3', 'DISTRIB']] },
+      leq1: { st: 'leq', mode: 'eq', q: 'Solve ' + F(x + ' + 3', 2) + ' − ' + F(x + ' − 1', 3) + ' = 3.', eq: '3(x+3)−2(x−1)=18',
+              wrong: [['−8', 'LCDRHS'], ['11', 'SUBNUM'], ['−6', 'LCDRHS']] },
+      lin1: { st: 'lin2', kind: 'mc', q: 'Solve 3 − 2' + x + ' &le; 9.', opts: [[x + ' &le; −3', 'INEQFLIP'], [x + ' &ge; −3', null], [x + ' &ge; 3', 'INEQSIGN'], [x + ' &le; 3', 'INEQSIGN']] },
+      rexp1: { st: 'rexp', q: 'Calculate ' + P(81, F(3, 4)) + ' without a calculator.', ans: '27', wrong: [['243/4', 'FRACEXPMUL'], ['3', 'FRACEXPHALF'], ['531441', 'FRACEXPSQ']] },
+      surd1: { st: 'surd', kind: 'mc', q: 'Simplify √50 + √18.', opts: [['√68', 'SURDADD'], ['8√2', null], ['15√2', 'SURDMUL']] },
+      surdeq1: { st: 'surdeq', mode: 'eq', q: 'Solve √(3' + x + ' − 2) = 4. Square both sides first.', eq: '3x−2=16', wrong: [['2', 'SQONE'], ['14/3', 'SQONE']] },
+      nat1: { st: 'nat', q: 'Find the discriminant of 2' + P(x, 2) + ' − 3' + x + ' + 5 = 0.', ans: '-31', wrong: [['49', 'DISCSIGN'], ['31', 'DISCSIGN'], ['−49', 'DISCNEGSQ']] },
+      qin1: { st: 'qin', kind: 'mc', q: 'Solve ' + P(x, 2) + ' − 3' + x + ' − 10 &le; 0.', opts: [['−2 &le; ' + x + ' &le; 5', null], [x + ' &le; −2 or ' + x + ' &ge; 5', 'QIREGION'], ['−5 &le; ' + x + ' &le; 2', 'QISIGN']] },
+      lq1: { st: 'lq', mode: 'eq', q: 'Solve ' + y + ' = ' + x + ' + 1 and ' + y + ' = ' + P(x, 2) + ' − 1 together. Set them equal and find ' + x + '.', eq: 'x^2−x−2=0',
+             wrong: [['2', 'QONE'], ['−1', 'QONE'], ['1|−2', 'QSIGN']] },
+      inv1: { st: 'inv', mode: 'expr', q: X('f') + '(' + x + ') = 2' + x + ' + 3. Find ' + X('f') + '⁻¹(' + x + '). Write only the right-hand side, like (' + x + ' + 1) ÷ 4.', ans: '(x−3)÷2',
+              wrong: [['1÷(2x+3)', 'RECIP'], ['(x+3)÷2', 'INVSIGN'], ['x÷2−3', 'INVORDER'], ['2x−3', 'INVORDER']] },
+      lg1: { st: 'lg', q: 'Work out log₈ 32 without a calculator.', ans: '5/3', wrong: [['4', 'LOGDIV'], ['3/5', 'LOGFLIP']] },
+      lgl1: { st: 'lgl', kind: 'mc', q: 'Simplify log 4 + log 25.', opts: [['log 29', 'LOGADD'], ['2', null], ['100', 'LOGDROP']] },
+      lgg1: { st: 'lgg', kind: 'mc', q: 'What is the asymptote of ' + y + ' = log₂ ' + x + '?', opts: [[y + ' = 0', 'LOGASYM'], [x + ' = 0', null], [x + ' = 1', 'LOGINT']] },
+      pval1: { st: 'pval', q: X('f') + '(' + x + ') = ' + P(x, 3) + ' − 3' + x + ' + 2. Find ' + X('f') + '(−2).', ans: '0', wrong: [['−12', 'NEGSUB'], ['16', 'NEGCUBE'], ['4', 'NEGSUB']] },
+      rem1: { st: 'rem', q: 'Find the remainder when 2' + P(x, 3) + ' − ' + P(x, 2) + ' + 4 is divided by ' + x + ' + 2.', ans: '-16', wrong: [['16', 'REMSIGN']] },
+      fth1: { st: 'fth', q: x + ' − 3 is a factor of ' + P(x, 3) + ' − k' + x + ' + 3. Find k.', ans: '10', wrong: [['8', 'FACTSIGN'], ['−10', 'KSOLVE']] },
+      cfac1: { st: 'cfac', mode: 'expr', form: 'full', notdone: 'NOTFULL', q: 'Factorise fully ' + P(x, 3) + ' − 2' + P(x, 2) + ' − 5' + x + ' + 6.', ans: '(x−1)(x+2)(x−3)',
+               wrong: [['(x+1)(x−2)(x+3)', 'SIGNFACT']] },
+      ceq1: { st: 'ceq', mode: 'eq', q: 'Solve ' + P(x, 3) + ' − 4' + x + ' = 0.', eq: 'x^3−4x=0', wrong: [['2|−2', 'DIVX'], ['2', 'QONE'], ['4|−4', 'DIVX']] },
       quad: { st: 'quad', kind: 'mc', q: 'Solve ' + P(x, 2) + ' = 16.', opts: [[x + ' = 4', 'NEGROOT'], [x + ' = 8', 'HALVE'], [x + ' = ±4', null], [x + ' = 256', 'SQUARE']] }
     },
     plan: function (g) {
       if (g <= 7) return ['subs', 'like', 'exp', 'lin'];
       if (g <= 9) return ['subs', 'like', 'exp2', 'fact9', 'lin', 'lin2', 'pow'];
-      if (g === 10) return ['prod', 'sq', 'fact2', 'dos', 'afrac', 'pow3', 'expeq2', 'qfac', 'ineq'];
-      if (g === 11) return ['fact2', 'afrac2', 'csq', 'qfac', 'qf', 'disc', 'qineq', 'simul'];
-      return ['fact2', 'afrac2', 'pow3', 'fracexp', 'expeq2', 'qf', 'simul', 'log', 'logrule'];
+      if (g === 10) return ['sp1', 'trin1', 'full1', 'afr1', 'elaw1', 'eeq1', 'leq1', 'lin1', 'qfac'];
+      if (g === 11) return ['afr2b', 'csq1', 'rexp1', 'surd1', 'surdeq1', 'qf', 'nat1', 'qin1', 'lq1'];
+      return ['inv1', 'lg1', 'lgl1', 'lgg1', 'pval1', 'rem1', 'fth1', 'cfac1', 'ceq1'];
     }
   });
 })();
