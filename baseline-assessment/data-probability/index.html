@@ -184,7 +184,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F;
@@ -201,13 +201,25 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     return s + '<text x="14" y="110" font-size="12" fill="#8A8080" transform="rotate(-90 14 110)" text-anchor="middle">Learners</text></svg>';
   }
   KECheck({
-    id: 'data-probability', topicNo: 26, title: 'Data and probability', pad: 'numbers',
+    id: 'data-probability', topicNo: 26, title: 'Data and probability', pad: 'numbers', stopAfter: 3,
     h1: 'Find the step where data and probability go wrong',
     tasksText: '4 to 6 short tasks', gradesText: 'Grades 4 to 12', grades: [4, 5, 6, 7, 8, 9, 10, 11, 12],
     kbd: 'On a computer, just type: (4 + 7 + 9 + 8) / 4. Enter for a new line, a comma for decimals.',
     rules: ['Write your working, one step per line.', 'Probabilities can be fractions or decimals.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
+      { id: 'smed', can: 'Finds the median and the mean', short: 'Mean and median', book: 'Statistics' },
+      { id: 'siqr', can: 'Finds quartiles and the IQR', short: 'Quartiles', book: 'Statistics' },
+      { id: 'sskew', can: 'Reads skewness from a five-number summary', short: 'Box plots and skewness', book: 'Statistics' },
+      { id: 'sgm', can: 'Estimates the mean of grouped data', short: 'Grouped data', book: 'Statistics' },
+      { id: 'sspread', can: 'Works out variance and outliers', short: 'Spread and outliers', book: 'Statistics' },
+      { id: 'scorr', can: 'Reads correlation', short: 'Correlation', book: 'Statistics' },
+      { id: 'pss', can: 'Works with sample spaces', short: 'Sample spaces', book: 'Probability' },
+      { id: 'prf', can: 'Uses relative frequency', short: 'Relative frequency', book: 'Probability' },
+      { id: 'pvenn', can: 'Uses Venn diagrams and the addition rule', short: 'Venn diagrams', book: 'Probability' },
+      { id: 'pind', can: 'Works with independent events', short: 'Independent events', book: 'Probability' },
+      { id: 'ptree', can: 'Uses tree diagrams', short: 'Tree diagrams', book: 'Probability' },
+      { id: 'pcount', can: 'Uses the counting principle', short: 'Counting', book: 'Probability' },
       { id: 'graph', can: 'Reads a bar graph', short: 'Reading graphs' },
       { id: 'mode', can: 'Finds the mode', short: 'Mode' },
       { id: 'mean', can: 'Finds the mean', short: 'Mean' },
@@ -217,6 +229,21 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       { id: 'comp', can: 'Uses the probability of an event not happening', short: 'Complementary events' },
       { id: 'two', can: 'Combines two events', short: 'Combined events' }],
     mis: {
+      IQRADD: ['Adds the quartiles instead of subtracting', 'Interquartile range: IQR = Q3 − Q1.'],
+      SKEWNAME: ['Names the skewness after the bigger box section', 'Skewness is named after the longer tail, not the bigger box section on the left.'],
+      SKEWSYM: ['Calls a skewed set of data symmetric', 'Compare the distances from the median to Q1 and Q3, and the whiskers.'],
+      MIDLOW: ['Uses the lower bounds instead of the midpoints', 'Grouped data: multiply by the midpoint, not by the lower bound of the class.'],
+      FENCE1: ['Uses 1 × IQR for the outlier fence', 'Outliers: use 1,5 × IQR, not 1 × IQR.'],
+      VARNODIV: ['Forgets to divide by n for the variance', 'Variance: add the squared deviations, then divide by n.'],
+      CORRNEG: ['Thinks a negative correlation must be weak', 'A negative correlation can still be strong.'],
+      PSUMS: ['Treats the sums of two dice as equally likely', 'HT and TH are different outcomes: list all 36 outcomes for two dice.'],
+      EXPCOUNT: ['Gives the probability instead of the expected number', 'Expected number is a count; relative frequency is a fraction.'],
+      VENNOVER: ['Counts the overlap twice', 'Subtract the overlap before writing the “only” regions.'],
+      ADDNOSUB: ['Adds probabilities without subtracting the overlap', 'Subtract the overlap unless the events are mutually exclusive.'],
+      INDEPMIX: ['Calls events independent without checking', 'Independent means P(A and B) = P(A) × P(B).'],
+      NOREPL: ['Keeps the same total for the second draw', 'Without replacement, there is one fewer ball for the second draw.'],
+      COUNTADD: ['Adds the choices instead of multiplying', 'Multiply the choices; do not add them.'],
+      COUNTREP: ['Doesn’t allow digits to repeat', 'With repetition allowed, every position has all 10 choices.'],
       COUNTLINES: ['Counts the grid lines instead of reading the scale', 'Reading graphs: check what each grid line is worth before reading.'],
       READUP: ['Reads the next label up', 'Reading graphs: the top of the bar is between two labels; use the grid lines.'],
       READDOWN: ['Reads the label below', 'Reading graphs: the top of the bar is between two labels; use the grid lines.'],
@@ -237,6 +264,22 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       PROBOUTCOMES: ['Counts outcomes that are not equally likely', 'List all the equally likely outcomes: HH, HT, TH, TT.']
     },
     tasks: {
+      smed: { st: 'smed', q: 'Find the median of 9, 2, 7, 4, 6.', ans: '6', wrong: [['7', 'MEDUNSORT'], ['28/5', 'MEANMED']] },
+      siqr: { st: 'siqr', q: 'Find the interquartile range of 10, 14, 15, 18, 20, 22, 30.', ans: '8', wrong: [['36', 'IQRADD'], ['20', 'IQRRANGE']] },
+      sskew: { st: 'sskew', kind: 'mc', q: 'A five-number summary is 10; 20; 25; 40; 60. How is the data skewed?', opts: [['Negatively skewed', 'SKEWNAME'], ['Positively skewed', null], ['Symmetric', 'SKEWSYM']] },
+      sgm: { st: 'sgm', q: 'Estimate the mean: 0 ≤ x &lt; 10 (f = 2), 10 ≤ x &lt; 20 (f = 5), 20 ≤ x &lt; 30 (f = 3).', ans: '16', wrong: [['11', 'MIDLOW'], ['160', 'MEANNODIV']] },
+      svar: { st: 'sspread', q: 'Find the variance of 2, 4 and 6 (divide by n).', ans: '8/3', wrong: [['8', 'VARNODIV'], ['0', 'VARNODIV']] },
+      sfence: { st: 'sspread', q: 'Q1 = 20 and Q3 = 40. Any value above what number is an outlier?', ans: '70', wrong: [['60', 'FENCE1'], ['50', 'FENCE1']] },
+      scorr: { st: 'scorr', kind: 'mc', q: 'A scatter plot has a correlation coefficient of r = −0,9. This shows:', opts: [['a weak correlation, because it is negative', 'CORRNEG'], ['a strong negative correlation', null], ['no correlation', 'CORRNEG']] },
+      pss: { st: 'pss', q: 'Two dice are rolled. Find P(the sum is 7).', ans: '1/6', wrong: [['1/11', 'PSUMS'], ['1/12', 'PSUMS'], ['7/36', 'PSUMS']] },
+      prf: { st: 'prf', q: 'P(rain) = 0,3. How many rainy days do you expect in 30 days?', ans: '9', wrong: [['0,3', 'EXPCOUNT'], ['3/10', 'EXPCOUNT']] },
+      pvenn: { st: 'pvenn', q: 'Of 100 shoppers, 60 bought bread, 45 bought milk and 20 bought both. How many bought neither?', ans: '15', wrong: [['−5', 'VENNOVER'], ['35', 'VENNOVER']] },
+      padd: { st: 'pvenn', q: 'P(A) = 0,45, P(B) = 0,35 and P(A or B) = 0,7. Find P(A and B).', ans: '0,1', wrong: [['0,8', 'ADDNOSUB'], ['0,1575', 'INDEPMIX']] },
+      pindmc: { st: 'pind', kind: 'mc', q: 'P(A) = 0,6, P(B) = 0,5 and P(A and B) = 0,2. Are A and B independent?', opts: [['Yes', 'INDEPMIX'], ['No, because 0,6 × 0,5 ≠ 0,2', null]] },
+      pind: { st: 'pind', q: 'A and B are independent. P(A) = 0,3 and P(B) = 0,4. Find P(A or B).', ans: '0,58', wrong: [['0,7', 'ADDNOSUB'], ['0,12', 'PROBMULT']] },
+      ptree: { st: 'ptree', q: 'A bag has 3 red and 2 blue balls. Two are taken out without replacement. Find P(both red).', ans: '3/10', wrong: [['9/25', 'NOREPL'], ['6/5', 'PROBADD']] },
+      pcount: { st: 'pcount', q: 'In how many ways can the letters of WORD be arranged?', ans: '24', wrong: [['10', 'COUNTADD'], ['4', 'COUNTADD'], ['256', 'COUNTREP']] },
+      pcount2: { st: 'pcount', q: 'A code has 3 digits from 0 to 9, and digits may repeat. How many codes are possible?', ans: '1000', wrong: [['30', 'COUNTADD'], ['720', 'COUNTREP']] },
       graph: { st: 'graph', kind: 'mc', q: 'How many learners chose blue?', vis: bars(), opts: [['5', 'COUNTLINES'], ['12', 'READUP'], ['10', null], ['8', 'READDOWN']] },
       mode: { st: 'mode', kind: 'mc', q: 'Scores: 3, 3, 5, 8, 11. What is the mode?', opts: [['5', 'MODEMED'], ['11', 'MODEBIG'], ['3', null], ['6', 'MODEMEAN']] },
       mean: { st: 'mean', q: 'Find the mean of 4, 7, 9 and 8.', ans: '7', wrong: [['28', 'MEANNODIV'], ['7,5', 'MEANMED'], ['8', 'MEDUNSORT']] },
@@ -253,7 +296,9 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       if (g <= 5) return ['graph', 'mode', 'range', 'prob'];
       if (g <= 7) return ['graph', 'mean', 'median', 'range', 'prob', 'comp'];
       if (g <= 9) return ['mean', 'median', 'range', 'prob', 'comp', 'two'];
-      return ['mean', 'median', 'iqr', 'prob', 'indep', 'mutex'];
+      if (g === 10) return ['smed', 'siqr', 'sskew', 'sgm', 'pss', 'prf', 'pvenn', 'padd'];
+      if (g === 11) return ['siqr', 'sgm', 'svar', 'sfence', 'pss', 'pindmc', 'pind', 'ptree'];
+      return ['svar', 'sfence', 'scorr', 'pind', 'ptree', 'pcount', 'pcount2'];
     }
   });
 })();

@@ -184,74 +184,84 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
-  var h = KECheck.h, X = h.X, P = h.P, svg = h.svg, x = X('x'), y = X('y');
-  function opt(fn, marks) { return svg.graph(fn, marks, true, 7); }
+  var h = KECheck.h, X = h.X, P = h.P, F = h.F, svg = h.svg, x = X('x'), y = X('y'), f = X('f'), g = X('g');
+  var B = 'Functions and graphs';
+  function opt(fn, marks, asy) { return svg.graph(fn, marks, true, 7, asy); }
   KECheck({
-    id: 'functions', topicNo: 32, title: 'Functions and graphs', pad: 'algebra',
+    id: 'functions', topicNo: 32, title: 'Functions and graphs', pad: 'algebra2', stopAfter: 3,
     h1: 'Find the step where functions and graphs go wrong',
-    tasksText: '7 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
-    kbd: 'On a computer, just type: (-2)^2 - 3(-2). Enter for a new line.',
-    rules: ['Tap <b><i>x</i></b>, <b>=</b> and a<sup>n</sup> for a power.', 'Put negative numbers in brackets: ' + P('(−2)', 2) + '.',
+    tasksText: '6 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
+    kbd: 'On a computer, just type: 0 = -2x + 6. ^ for a power, | for “or”, Enter for a new line.',
+    rules: ['Tap <b><i>x</i></b>, <b>=</b> and a<sup>n</sup> for a power. Two answers? Use <b>or</b>.', 'Put negative numbers in brackets: ' + P('(−2)', 2) + '.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the question.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'fval', can: 'Works out function values', short: 'Function values' },
-      { id: 'grad', can: 'Finds the gradient of a line', short: 'Gradient' },
-      { id: 'read', can: 'Reads a straight-line graph', short: 'Straight-line graphs' },
-      { id: 'xint', can: 'Finds where a graph cuts the x-axis', short: 'Intercepts' },
-      { id: 'avg', can: 'Finds the average gradient', short: 'Average gradient' },
-      { id: 'parab', can: 'Recognises parabolas', short: 'Parabolas' },
-      { id: 'hyper', can: 'Recognises hyperbolas', short: 'Hyperbolas' },
-      { id: 'expo', can: 'Recognises exponential graphs', short: 'Exponential graphs' }],
+      { id: 'line', can: 'Finds the intercepts of a straight line', short: 'Straight lines', book: B },
+      { id: 'par', can: 'Works with the parabola y = ax² + q', short: 'Parabolas', book: B },
+      { id: 'read', can: 'Reads a straight-line graph', short: 'Reading graphs', book: B },
+      { id: 'hyp', can: 'Finds the asymptotes of a hyperbola', short: 'Hyperbolas', book: B },
+      { id: 'exp', can: 'Works with the exponential graph', short: 'Exponential graphs', book: B },
+      { id: 'tp', can: 'Finds the turning point of a parabola', short: 'Turning points', book: B },
+      { id: 'shift', can: 'Works with shifted hyperbolas', short: 'Shifted graphs', book: B },
+      { id: 'findeq', can: 'Finds an equation from a graph', short: 'Equations from graphs', book: B },
+      { id: 'two', can: 'Works with two graphs together', short: 'Two graphs together', book: B }],
     mis: {
-      NEGSQ: ['Squares a negative number to a negative', 'Substituting: put negatives in brackets; (−2)² = 4.'],
-      SIGNMUL: ['Loses a minus sign when multiplying', 'Substituting: −3 × (−2) = +6.'],
-      GRADFLIP: ['Divides the change in x by the change in y', 'Gradient: change in y ÷ change in x.'],
-      GRADSIGN: ['Mixes the order of the points when subtracting', 'Gradient: subtract in the same order on the top and the bottom.'],
-      GRADTOP: ['Divides the y-values instead of finding the changes', 'Gradient: (y₂ − y₁) ÷ (x₂ − x₁).'],
-      SLOPEDIR: ['Reads the slope the wrong way', 'Gradient: a line going down from left to right has a negative gradient.'],
-      INTMIX: ['Mixes up the x- and y-intercepts', 'Intercepts: the y-intercept is where the graph cuts the y-axis.'],
-      SWAPMC: ['Swaps the gradient and the y-intercept', y + ' = m' + x + ' + c: m is the gradient, c is where the line cuts the y-axis.'],
-      SIGNSOLVE: ['Gets the sign wrong when solving', 'Solving: 0 = 2' + x + ' − 6, add 6 to both sides.'],
+      SIGNSOLVE: ['Gets the sign wrong when solving', 'Solving: 0 = −2' + x + ' + 6 gives 2' + x + ' = 6.'],
       YINT: ['Gives the y-intercept instead of the x-intercept', 'Intercepts: on the x-axis, ' + y + ' = 0.'],
-      PARSIGN: ['Ignores the minus sign in front of ' + P(x, 2), 'Parabolas: a minus in front of ' + P(x, 2) + ' turns the graph upside down.'],
+      QONE: ['Finds only one of the two x-intercepts', 'A parabola that crosses the x-axis usually has two x-intercepts.'],
+      HALFROOT: ['Halves instead of taking the square root', 'Solving: 2' + P(x, 2) + ' = 8 gives ' + P(x, 2) + ' = 4, so ' + x + ' = ±2.'],
+      ASYMA: ['Gives y = a as the horizontal asymptote', 'The horizontal asymptote is ' + y + ' = q, not ' + y + ' = a.'],
+      ASYMSWAP: ['Swaps the vertical and horizontal asymptotes', 'Hyperbolas: the vertical asymptote comes from the bottom of the fraction.'],
+      VASIGN: ['Gets the sign of the vertical asymptote wrong', 'The vertical asymptote has the opposite sign to p: ' + x + ' − 1 = 0 gives ' + x + ' = 1.'],
+      EXPYINT: ['Gives the asymptote as the y-intercept', 'Exponential graphs: put ' + x + ' = 0: ' + P(2, 0) + ' − 4 = 1 − 4.'],
+      ZEROPOW: ['Thinks ' + P(2, 0) + ' is 0 or 2', 'Exponents: ' + P(2, 0) + ' = 1.'],
+      EXPVERT: ['Gives an exponential graph a vertical asymptote', 'An exponential graph has a horizontal asymptote only, never a vertical one.'],
+      TPSIGN: ['Gets the sign of the turning point’s x-value wrong', 'The x-coordinate of the turning point has the opposite sign to the number in the bracket.'],
+      TPSWAP: ['Swaps the coordinates of the turning point', 'Turning point of a(' + x + ' + p)² + q is (−p; q).'],
+      TPBSIGN: ['Loses the sign of b in ' + x + ' = −b ÷ 2a', 'Keep the sign of b: for ' + P(x, 2) + ' − 6' + x + ' + 5, ' + x + ' = −(−6) ÷ 2 = 3.'],
+      TPNOHALF: ['Forgets the 2 in ' + x + ' = −b ÷ 2a', 'Turning point: ' + x + ' = −b ÷ 2a.'],
+      INTSIGNFAC: ['Uses the wrong sign for the factors from the x-intercepts', 'An x-intercept of 3 gives the factor (' + x + ' − 3), not (' + x + ' + 3).'],
+      ASIGN: ['Gets the value of a wrong', 'Find a by putting in the y-intercept after writing the factors.'],
+      SLOPEDIR: ['Reads the slope the wrong way', 'A line going down from left to right has a negative gradient.'],
+      INTMIX: ['Mixes up the x- and y-intercepts', 'The y-intercept is where the graph cuts the y-axis.'],
+      SWAPMC: ['Swaps the gradient and the y-intercept', y + ' = m' + x + ' + c: m is the gradient, c is where the line cuts the y-axis.'],
+      PARSIGN: ['Ignores the minus sign in front of ' + P(x, 2), 'The sign of a decides the shape; q is where it turns.'],
       PARSHIFT: ['Moves the graph the wrong way up or down', 'Parabolas: + 4 moves the graph up 4.'],
       PARH: ['Shifts the graph sideways instead of up', 'Parabolas: + 4 at the end moves the graph up, not sideways.'],
-      AVGNODIV: ['Forgets to divide by the change in x', 'Average gradient: change in y ÷ change in x.'],
-      AVGPT: ['Gives the gradient at one point instead of the average', 'Average gradient: [f(3) − f(1)] ÷ (3 − 1).'],
-      HYPSHIFT: ['Moves the graph the wrong way up or down', 'Hyperbolas: + 2 moves the graph and its asymptote up 2.'],
-      HYPH: ['Shifts the graph sideways instead of up', 'Hyperbolas: + 2 outside the fraction moves the graph up, not sideways.'],
-      HYPSIGN: ['Ignores whether the fraction is positive or negative', 'Hyperbolas: a positive fraction gives branches in the top-right and bottom-left.'],
-      EXPDIR: ['Mixes up growth and decay', 'Exponential graphs: ' + y + ' = ' + P(2, x) + ' goes up from left to right.'],
-      EXPLIN: ['Thinks ' + P(2, x) + ' gives a straight line', 'Exponential graphs: ' + P(2, x) + ' doubles each step, so it curves.'],
-      EXPSQ: ['Mixes up ' + P(2, x) + ' and ' + P(x, 2), 'Exponential graphs: ' + P(2, x) + ' never touches the x-axis; ' + P(x, 2) + ' is a parabola.']
+      HYPSHIFT: ['Moves the hyperbola the wrong way', 'Hyperbolas: + 2 moves the graph and its asymptote up 2.'],
+      HYPH: ['Shifts the hyperbola sideways instead of up', 'Hyperbolas: + 2 outside the fraction moves the graph up.'],
+      HYPSIGN: ['Ignores the sign of a', 'Hyperbolas: a positive a gives branches in the top-right and bottom-left.'],
+      MEETONE: ['Finds only one meeting point', 'Two graphs: set them equal and solve; a parabola and a line can meet twice.']
     },
     tasks: {
-      fval: { st: 'fval', q: X('f') + '(' + x + ') = ' + P(x, 2) + ' − 3' + x + '. Find ' + X('f') + '(−2).', ans: '10', wrong: [['2', 'NEGSQ'], ['-2', 'SIGNMUL'], ['-10', 'NEGSQ']] },
-      grad: { st: 'grad', q: 'Find the gradient of the line through (1; 3) and (4; 9).', ans: '2', wrong: [['1/2', 'GRADFLIP'], ['-2', 'GRADSIGN'], ['3', 'GRADTOP']] },
+      int1: { st: 'line', mode: 'eq', q: 'Find the x-intercept of ' + f + '(' + x + ') = −2' + x + ' + 6. Start with 0 = −2' + x + ' + 6.', eq: '0=−2x+6', wrong: [['−3', 'SIGNSOLVE'], ['6', 'YINT']] },
+      parx: { st: 'par', mode: 'eq', q: 'Find the x-intercepts of ' + y + ' = 2' + P(x, 2) + ' − 8.', eq: '2x^2−8=0', wrong: [['2', 'QONE'], ['4|−4', 'HALFROOT'], ['−2', 'QONE']] },
       read: { st: 'read', kind: 'mc', q: 'Which equation matches this graph?', vis: svg.graph(function (v) { return -2 * v + 4; }, [[0, 4, '4', 8, 5], [2, 0, '2', 6, 18]]),
               opts: [[y + ' = 2' + x + ' + 4', 'SLOPEDIR'], [y + ' = −2' + x + ' + 4', null], [y + ' = −2' + x + ' + 2', 'INTMIX'], [y + ' = 4' + x + ' − 2', 'SWAPMC']] },
-      xint: { st: 'xint', mode: 'eq', q: 'Where does ' + y + ' = 2' + x + ' − 6 cut the x-axis? Start with 0 = 2' + x + ' − 6.', eq: '0=2x−6', wrong: [['-3', 'SIGNSOLVE'], ['-6', 'YINT'], ['6', 'SIGNSOLVE']] },
-      parab: { st: 'parab', kind: 'mc', grid: 1, q: 'Which is the graph of ' + y + ' = −' + P(x, 2) + ' + 4?',
-               opts: [[opt(function (v) { return v * v + 4; }, [[0, 4, '4', 6, 4]]), 'PARSIGN'],
-                      [opt(function (v) { return -v * v + 4; }, [[0, 4, '4', 6, -4]]), null],
-                      [opt(function (v) { return -v * v - 4; }, [[0, -4, '−4', 6, 12]]), 'PARSHIFT'],
-                      [opt(function (v) { return -(v - 4) * (v - 4); }, [[4, 0, '4', -4, -8]]), 'PARH']] },
-      avg: { st: 'avg', q: 'Find the average gradient of ' + X('f') + '(' + x + ') = ' + P(x, 2) + ' between ' + x + ' = 1 and ' + x + ' = 3.', ans: '4', wrong: [['8', 'AVGNODIV'], ['6', 'AVGPT'], ['2', 'AVGPT']] },
-      hyper: { st: 'hyper', kind: 'mc', grid: 1, q: 'Which is the graph of ' + y + ' = ' + h.F(1, x) + ' + 2?',
-               opts: [[svg.graph(function (v) { return 1 / v - 2; }, [[0, -2, '−2', 6, 14]], true, 7, { h: -2, v: 0 }), 'HYPSHIFT'],
-                      [svg.graph(function (v) { return 1 / v + 2; }, [[0, 2, '2', 6, -4]], true, 7, { h: 2, v: 0 }), null],
-                      [svg.graph(function (v) { return 1 / (v + 2); }, [[-2, 0, '−2', -16, 14]], true, 7, { h: 0, v: -2 }), 'HYPH'],
-                      [svg.graph(function (v) { return -1 / v + 2; }, [[0, 2, '2', 6, -4]], true, 7, { h: 2, v: 0 }), 'HYPSIGN']] },
-      expo: { st: 'expo', kind: 'mc', grid: 1, q: 'Which is the graph of ' + y + ' = ' + P(2, x) + '?',
-              opts: [[opt(function (v) { return Math.pow(0.5, v); }, [[0, 1, '1', 6, -4]]), 'EXPDIR'],
-                     [opt(function (v) { return 2 * v; }, []), 'EXPLIN'],
-                     [opt(function (v) { return Math.pow(2, v); }, [[0, 1, '1', -12, -4]]), null],
-                     [opt(function (v) { return v * v; }, []), 'EXPSQ']] }
+      hyp1: { st: 'hyp', kind: 'mc', q: 'What are the asymptotes of ' + y + ' = ' + F(6, x) + ' + 1?', opts: [[x + ' = 0 and ' + y + ' = 1', null], [x + ' = 0 and ' + y + ' = 6', 'ASYMA'], [x + ' = 1 and ' + y + ' = 0', 'ASYMSWAP']] },
+      exp1: { st: 'exp', q: 'Find the y-intercept of ' + y + ' = ' + P(2, x) + ' − 4.', ans: '-3', wrong: [['−4', 'EXPYINT'], ['−2', 'ZEROPOW']] },
+      exp2: { st: 'exp', kind: 'mc', q: 'What is the asymptote of ' + y + ' = ' + P(2, x) + ' − 4?', opts: [[y + ' = −4', null], [x + ' = −4', 'EXPVERT'], [y + ' = 0', 'EXPYINT']] },
+      parab: { st: 'par', kind: 'mc', grid: 1, q: 'Which is the graph of ' + y + ' = −' + P(x, 2) + ' + 4?',
+               opts: [[opt(function (v) { return v * v + 4; }, [[0, 4, '4', 6, 4]]), 'PARSIGN'], [opt(function (v) { return -v * v + 4; }, [[0, 4, '4', 6, -4]]), null],
+                      [opt(function (v) { return -v * v - 4; }, [[0, -4, '−4', 6, 12]]), 'PARSHIFT'], [opt(function (v) { return -(v - 4) * (v - 4); }, [[4, 0, '4', -4, -8]]), 'PARH']] },
+      tpv: { st: 'tp', kind: 'mc', q: 'What is the turning point of ' + y + ' = −' + P('(' + x + ' − 2)', 2) + ' + 9?', opts: [['(−2; 9)', 'TPSIGN'], ['(2; 9)', null], ['(9; 2)', 'TPSWAP']] },
+      tpg: { st: 'tp', q: 'Find the x-coordinate of the turning point of ' + y + ' = ' + P(x, 2) + ' − 6' + x + ' + 5.', ans: '3', wrong: [['−3', 'TPBSIGN'], ['6', 'TPNOHALF'], ['−6', 'TPNOHALF']] },
+      tpy: { st: 'tp', q: 'Find the y-coordinate of the turning point of ' + y + ' = ' + P(x, 2) + ' − 6' + x + ' + 5.', ans: '-4', wrong: [['32', 'TPBSIGN'], ['5', 'YINT']] },
+      shy: { st: 'shift', kind: 'mc', q: 'What are the asymptotes of ' + y + ' = ' + F(3, x + ' − 1') + ' + 2?', opts: [[x + ' = −1 and ' + y + ' = 2', 'VASIGN'], [x + ' = 1 and ' + y + ' = 2', null], [x + ' = 2 and ' + y + ' = 1', 'ASYMSWAP'], [x + ' = 1 and ' + y + ' = 3', 'ASYMA']] },
+      hyper: { st: 'shift', kind: 'mc', grid: 1, q: 'Which is the graph of ' + y + ' = ' + F(1, x) + ' + 2?',
+               opts: [[opt(function (v) { return 1 / v - 2; }, [[0, -2, '−2', 6, 14]], { h: -2, v: 0 }), 'HYPSHIFT'], [opt(function (v) { return 1 / v + 2; }, [[0, 2, '2', 6, -4]], { h: 2, v: 0 }), null],
+                      [opt(function (v) { return 1 / (v + 2); }, [[-2, 0, '−2', -16, 14]], { h: 0, v: -2 }), 'HYPH'], [opt(function (v) { return -1 / v + 2; }, [[0, 2, '2', 6, -4]], { h: 2, v: 0 }), 'HYPSIGN']] },
+      findeq: { st: 'findeq', mode: 'expr', q: 'A parabola cuts the x-axis at −1 and 3, and the y-axis at −3. Find its equation. Write only the right-hand side.', ans: 'x^2−2x−3',
+                wrong: [['x^2+2x−3', 'INTSIGNFAC'], ['−x^2+2x+3', 'ASIGN'], ['3x^2−6x−9', 'ASIGN']] },
+      two: { st: 'two', mode: 'eq', q: f + '(' + x + ') = ' + P(x, 2) + ' − 4 and ' + g + '(' + x + ') = ' + x + ' + 2. Find the x-values where the graphs meet.', eq: 'x^2−4=x+2',
+             wrong: [['3', 'MEETONE'], ['−2', 'MEETONE'], ['−3|2', 'SIGNSOLVE']] }
     },
-    plan: function (g) { if (g <= 10) return ['fval', 'grad', 'read', 'xint', 'parab', 'hyper', 'expo']; return ['fval', 'avg', 'read', 'xint', 'parab', 'hyper', 'expo']; }
+    plan: function (g) {
+      if (g <= 10) return ['int1', 'read', 'parx', 'parab', 'hyp1', 'exp1', 'exp2'];
+      return ['parx', 'tpv', 'tpg', 'tpy', 'shy', 'hyper', 'findeq', 'two'];
+    }
   });
 })();
 

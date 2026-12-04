@@ -184,58 +184,66 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P, x = h.X('x'), y = h.X('y');
+  var B = 'Analytical geometry';
   KECheck({
-    id: 'analytical-geometry', topicNo: 35, title: 'Analytical geometry', pad: 'numbers',
+    id: 'analytical-geometry', topicNo: 35, title: 'Analytical geometry', pad: 'algebra2', stopAfter: 3,
     h1: 'Find the step where analytical geometry goes wrong',
-    tasksText: '5 to 6 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
-    kbd: 'On a computer, just type: (4 - 1)^2 + (6 - 2)^2. Enter for a new line.',
-    rules: ['Write your working, one step per line.', 'Put negative numbers in brackets: 3 − (−1).',
+    tasksText: '5 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
+    kbd: 'On a computer, just type: (5 - (-1))^2 + (11 - 3)^2. Enter for a new line.',
+    rules: ['Write your working, one step per line.', 'Put negative numbers in brackets: 5 − (−1). For a line, write only the right-hand side after ' + y + ' =.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'dist', can: 'Finds the distance between two points', short: 'Distance' },
-      { id: 'mid', can: 'Finds the midpoint', short: 'Midpoint' },
-      { id: 'grad', can: 'Finds the gradient between two points', short: 'Gradient' },
-      { id: 'perp', can: 'Uses parallel and perpendicular gradients', short: 'Perpendicular lines' },
-      { id: 'line', can: 'Finds the equation of a line', short: 'Equation of a line' },
-      { id: 'incl', can: 'Finds the angle of inclination', short: 'Inclination' },
-      { id: 'circ', can: 'Reads the centre and radius of a circle', short: 'Equation of a circle' }],
+      { id: 'dist', can: 'Finds the distance between two points', short: 'Distance', book: B },
+      { id: 'mid', can: 'Finds the midpoint', short: 'Midpoint', book: B },
+      { id: 'grad', can: 'Finds the gradient between two points', short: 'Gradient', book: B },
+      { id: 'perp', can: 'Uses parallel and perpendicular gradients', short: 'Perpendicular lines', book: B },
+      { id: 'line', can: 'Finds the equation of a line', short: 'Equation of a line', book: B },
+      { id: 'incl', can: 'Finds the angle of inclination', short: 'Inclination', book: B },
+      { id: 'shape', can: 'Proves the type of shape', short: 'Proving shapes', book: B },
+      { id: 'circ', can: 'Reads the centre and radius of a circle', short: 'Equation of a circle', book: B },
+      { id: 'tang', can: 'Finds the equation of a tangent to a circle', short: 'Tangents to a circle', book: B }],
     mis: {
-      DISTROOT: ['Forgets to take the square root in the distance formula', 'Distance: square the changes, add, then take the square root.'],
-      DISTADD: ['Adds the changes instead of squaring them', 'Distance: d = √[(x₂ − x₁)² + (y₂ − y₁)²].'],
-      DISTSIGN: ['Adds the coordinates instead of subtracting', 'Distance: subtract the coordinates, then square.'],
-      MIDHALFDIFF: ['Finds half the difference instead of the average', 'Midpoint: add the coordinates and divide by 2.'],
+      DISTROOT: ['Forgets to take the square root in the distance formula', 'Distance: square the differences, add, then take the square root.'],
+      DISTADD: ['Adds the differences instead of squaring them', 'Square each difference before you add. A negative difference becomes positive when squared.'],
+      MIDHALFDIFF: ['Subtracts the coordinates instead of adding them', 'Midpoint: add the coordinates; do not subtract them.'],
       MIDNOHALF: ['Adds the coordinates but forgets to halve', 'Midpoint: add the coordinates and divide by 2.'],
-      GRADNEG: ['Makes a sign error when subtracting a negative', 'Gradient: 3 − (−1) = 3 + 1.'],
-      GRADFLIP: ['Divides the change in x by the change in y', 'Gradient: change in y ÷ change in x.'],
-      PERPSIGN: ['Flips the gradient but forgets to change the sign', 'Perpendicular lines: the gradients multiply to −1.'],
-      PERPFLIP: ['Changes the sign but forgets to flip', 'Perpendicular lines: flip the fraction and change the sign.'],
-      PERPSAME: ['Uses the same gradient (that is parallel, not perpendicular)', 'Parallel lines have equal gradients; perpendicular gradients multiply to −1.'],
-      CSIGN: ['Gets the sign wrong when finding c', 'Finding c: substitute the point, then subtract to get c on its own.'],
-      CSWAP: ['Puts the x- and y-values in the wrong places', 'Finding c: in ' + y + ' = m' + x + ' + c, the point gives ' + x + ' and ' + y + '.'],
-      INCLGRAD: ['Gives the gradient as the angle', 'Inclination: tan θ = m, so θ = tan⁻¹(m).'],
-      INCLSIN: ['Uses the wrong trig ratio for the angle', 'Inclination: tan θ = gradient.'],
-      CIRCSIGN: ['Gets the signs of the centre wrong', 'Circle: (' + x + ' − a)² + (' + y + ' − b)² = r² has centre (a; b).'],
-      CIRCROOT: ['Forgets to take the square root for the radius', 'Circle: the right-hand side is r², so take the square root.'],
-      CIRCADD: ['Forgets to add the completed squares to the other side', 'Completing the square: add the same numbers to both sides.']
+      GRADFLIP: ['Puts the change in x on top', 'Keep the same order on top and below: y₂ − y₁ over x₂ − x₁.'],
+      GRADSIGN: ['Subtracts in a different order on top and below', 'Keep the same order on top and below: y₂ − y₁ over x₂ − x₁.'],
+      PERPSIGN: ['Flips the gradient but forgets to change the sign', 'The perpendicular gradient changes sign as well as flipping.'],
+      PERPFLIP: ['Changes the sign but forgets to flip', 'The perpendicular gradient changes sign as well as flipping.'],
+      PERPSAME: ['Uses the same gradient (that is parallel)', 'Parallel lines have equal gradients; perpendicular gradients multiply to −1.'],
+      CYVAL: ['Uses the y-value of the point as c', 'Substitute the point to find c; c is not the y-value of the point.'],
+      INCLNEG: ['Gives a negative angle of inclination', 'An inclination is always between 0° and 180°: tan⁻¹(−1) gives 180° − 45°.'],
+      INCLABS: ['Ignores the negative gradient', 'A negative gradient gives an obtuse angle of inclination.'],
+      SQUAREEQ: ['Calls it a square from equal sides alone', 'Equal sides alone do not prove a square; you also need a right angle.'],
+      RHOMB: ['Calls it a rhombus without equal sides', 'A rhombus needs four equal sides; check the lengths.'],
+      CIRCSIGN: ['Gets the signs of the centre wrong', 'The signs in the brackets are the opposite of the centre’s coordinates.'],
+      CIRCROOT: ['Forgets to take the square root for the radius', 'The right-hand side is r², so take the square root.'],
+      CIRCADD: ['Forgets to add the completed squares to the other side', 'Completing the square: add the same numbers to both sides.'],
+      TANRAD: ['Uses the gradient of the radius for the tangent', 'Use the perpendicular gradient, not the gradient of the radius.']
     },
     tasks: {
-      dist: { st: 'dist', q: 'Find the distance between (1; 2) and (4; 6).', ans: '5', wrong: [['25', 'DISTROOT'], ['7', 'DISTADD'], ['89', 'DISTSIGN']] },
-      mid: { st: 'mid', kind: 'mc', q: 'What is the midpoint of (−2; 5) and (6; 1)?', opts: [['(4; −2)', 'MIDHALFDIFF'], ['(2; 3)', null], ['(4; 6)', 'MIDNOHALF']] },
-      grad: { st: 'grad', q: 'Find the gradient of the line through (−1; 5) and (3; −3).', ans: '-2', wrong: [['-4', 'GRADNEG'], ['-1/2', 'GRADFLIP'], ['-1', 'GRADNEG']] },
-      perp: { st: 'perp', q: 'A line has gradient ' + F(2, 3) + '. What is the gradient of a line perpendicular to it?', ans: '-3/2', wrong: [['3/2', 'PERPSIGN'], ['-2/3', 'PERPFLIP'], ['2/3', 'PERPSAME']] },
-      line: { st: 'line', q: 'A line with gradient 3 passes through (2; 5). Find c in ' + y + ' = 3' + x + ' + c.', ans: '-1', wrong: [['11', 'CSIGN'], ['1', 'CSIGN'], ['-13', 'CSWAP'], ['13', 'CSWAP']] },
-      incl: { st: 'incl', kind: 'mc', q: 'A line has gradient 1. What is its angle of inclination?', opts: [['1°', 'INCLGRAD'], ['45°', null], ['90°', 'INCLSIN'], ['30°', 'INCLSIN']] },
-      circ: { st: 'circ', kind: 'mc', q: 'What are the centre and radius of ' + P(x, 2) + ' + ' + P(y, 2) + ' − 6' + x + ' + 4' + y + ' − 12 = 0?',
-              opts: [['(−3; 2), r = 5', 'CIRCSIGN'], ['(3; −2), r = 25', 'CIRCROOT'], ['(3; −2), r = 5', null], ['(3; −2), r = √12', 'CIRCADD']] }
+      dist: { st: 'dist', q: 'Find the distance between A(−1; 3) and B(5; 11).', ans: '10', wrong: [['100', 'DISTROOT'], ['14', 'DISTADD']] },
+      mid: { st: 'mid', kind: 'mc', q: 'What is the midpoint of P(−3; 8) and Q(7; −2)?', opts: [['(5; −5)', 'MIDHALFDIFF'], ['(2; 3)', null], ['(4; 6)', 'MIDNOHALF']] },
+      grad: { st: 'grad', q: 'Find the gradient of the line through (−2; 5) and (4; −7).', ans: '-2', wrong: [['−1/2', 'GRADFLIP'], ['2', 'GRADSIGN']] },
+      perp: { st: 'perp', q: 'A line has gradient ' + F(2, 3) + '. What is the gradient of a line perpendicular to it?', ans: '-3/2', wrong: [['3/2', 'PERPSIGN'], ['−2/3', 'PERPFLIP'], ['2/3', 'PERPSAME']] },
+      line: { st: 'line', mode: 'expr', q: 'Find the equation of the line through (1; 4) and (3; 10). Write only the right-hand side after ' + y + ' =.', ans: '3x+1',
+              wrong: [['3x+4', 'CYVAL'], ['3x+10', 'CYVAL'], ['1/3x+11/3', 'GRADFLIP']] },
+      incl: { st: 'incl', q: 'Find the angle of inclination of ' + y + ' = −' + x + ' + 3. Type the angle without °.', ans: '135', wrong: [['−45', 'INCLNEG'], ['45', 'INCLABS']] },
+      shape: { st: 'shape', kind: 'mc', q: 'A(1; 0), B(5; 2), C(4; 4) and D(0; 2). AB = √20, BC = √5 and AB ⊥ BC. What is ABCD?', opts: [['A square', 'SQUAREEQ'], ['A rectangle', null], ['A rhombus', 'RHOMB']] },
+      circ: { st: 'circ', kind: 'mc', q: 'What are the centre and radius of ' + P(x, 2) + ' + ' + P(y, 2) + ' − 4' + x + ' + 6' + y + ' − 3 = 0?',
+              opts: [['(−2; 3), r = 4', 'CIRCSIGN'], ['(2; −3), r = 16', 'CIRCROOT'], ['(2; −3), r = 4', null], ['(2; −3), r = √3', 'CIRCADD']] },
+      tang: { st: 'tang', mode: 'expr', q: 'Find the equation of the tangent to ' + P(x, 2) + ' + ' + P(y, 2) + ' = 5 at (1; 2). Write only the right-hand side after ' + y + ' =.', ans: '−x÷2+5÷2',
+              wrong: [['2x', 'TANRAD'], ['−x÷2+2', 'CYVAL']] }
     },
     plan: function (g) {
       if (g <= 10) return ['dist', 'mid', 'grad', 'perp', 'line'];
-      if (g === 11) return ['dist', 'grad', 'perp', 'line', 'incl'];
-      return ['dist', 'grad', 'perp', 'line', 'incl', 'circ'];
+      if (g === 11) return ['grad', 'perp', 'line', 'incl', 'shape'];
+      return ['dist', 'line', 'incl', 'circ', 'tang'];
     }
   });
 })();

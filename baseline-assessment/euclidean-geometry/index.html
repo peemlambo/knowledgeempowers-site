@@ -184,83 +184,109 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
   var h = KECheck.h, x = h.X('x');
   var INK = '#222', M = '#7A0000';
+  var B1 = 'Euclidean geometry', B2 = 'Circle geometry', B3 = 'Similarity and proportion';
   function svg(w, hg, body, label) { return '<svg class="vis" viewBox="0 0 ' + w + ' ' + hg + '" style="width:' + w + 'px" role="img" aria-label="' + label + '">' + body + '</svg>'; }
   function t(xp, yp, s, o) { return '<text x="' + xp + '" y="' + yp + '" font-size="16" fill="' + ((o && o.c) || INK) + '" text-anchor="' + ((o && o.a) || 'middle') + '"' + (o && o.i ? ' font-style="italic"' : '') + ' font-weight="600">' + s + '</text>'; }
   function dot(px, py) { return '<circle cx="' + px + '" cy="' + py + '" r="3.5" fill="' + INK + '"/>'; }
   var NOTE = '<text x="396" y="14" font-size="11" fill="#8A8080" text-anchor="end">Not drawn to scale</text>';
   function on(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [+(cx + r * Math.cos(a)).toFixed(1), +(cy - r * Math.sin(a)).toFixed(1)]; }
-  var C = [200, 125], R = 95;
-  var A = on(C[0], C[1], R, 215), B = on(C[0], C[1], R, 325), P = on(C[0], C[1], R, 100);
-  var Q1 = on(C[0], C[1], R, 150), Q2 = on(C[0], C[1], R, 45), Q3 = on(C[0], C[1], R, 330), Q4 = on(C[0], C[1], R, 230);
+  var A = on(200, 125, 95, 215), Bp = on(200, 125, 95, 325), Pp = on(200, 125, 95, 100);
+  var Q1 = on(200, 125, 95, 150), Q2 = on(200, 125, 95, 45), Q3 = on(200, 125, 95, 330), Q4 = on(200, 125, 95, 230);
   var D = {
     par: svg(400, 200, NOTE + '<line x1="30" y1="60" x2="370" y2="60" stroke="' + INK + '" stroke-width="2.5"/><line x1="30" y1="150" x2="370" y2="150" stroke="' + INK + '" stroke-width="2.5"/>' +
-      '<path d="M190 54l8 6-8 6M190 144l8 6-8 6" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
-      '<line x1="110" y1="190" x2="270" y2="20" stroke="' + INK + '" stroke-width="2.5"/>' + t(250, 82, '65°') + t(186, 140, x, { i: 1, c: M }).replace('<i>x</i>', 'x'),
-      'Two parallel lines cut by a third line'),
+      '<path d="M190 54l8 6-8 6M190 144l8 6-8 6" fill="none" stroke="' + INK + '" stroke-width="2"/><line x1="110" y1="190" x2="270" y2="20" stroke="' + INK + '" stroke-width="2.5"/>' +
+      t(250, 82, '65°') + t(186, 140, 'x', { i: 1, c: M }), 'Two parallel lines cut by a third line'),
+    ext: svg(400, 200, NOTE + '<path d="M40 170L260 170L120 40Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><line x1="260" y1="170" x2="380" y2="170" stroke="' + INK + '" stroke-width="2.5"/>' +
+      t(30, 186, 'A') + t(120, 32, 'B') + t(258, 190, 'C') + t(80, 162, '48°') + t(124, 72, '67°') + t(292, 160, 'x', { i: 1, c: M }), 'Triangle with an exterior angle at C'),
     mid: svg(400, 210, NOTE + '<path d="M200 25L40 185L360 185Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><line x1="120" y1="105" x2="280" y2="105" stroke="' + M + '" stroke-width="2.5"/>' +
-      dot(120, 105) + dot(280, 105) + t(200, 206, '14 cm') + t(200, 98, 'x', { i: 1, c: M }) +
+      dot(120, 105) + dot(280, 105) + t(200, 206, '14 cm') + t(200, 98, 'x', { i: 1, c: M }) + t(200, 20, 'A') + t(108, 104, 'D', { a: 'end' }) + t(292, 104, 'E', { a: 'start' }) +
       '<path d="M76 141l8 8M164 61l8 8M316 141l-8 8M236 61l-8 8" stroke="' + INK + '" stroke-width="2"/>', 'Triangle with the midpoints of two sides joined'),
     cent: svg(400, 240, NOTE + '<circle cx="200" cy="125" r="95" fill="none" stroke="' + INK + '" stroke-width="2.5"/>' + dot(200, 125) +
-      '<path d="M' + A + 'L200 125L' + B + 'M' + A + 'L' + P + 'L' + B + '" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
-      t(P[0] + 2, P[1] + 34, '35°') + t(200, 158, 'x', { i: 1, c: M }) + t(212, 120, 'O', { a: 'start' }).replace('font-size="16"', 'font-size="13"'), 'Circle with an angle at the centre and at the circle'),
+      '<path d="M' + A + 'L200 125L' + Bp + 'M' + A + 'L' + Pp + 'L' + Bp + '" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
+      t(Pp[0] + 2, Pp[1] + 34, 'x', { i: 1, c: M }) + t(200, 160, '110°') + '<text x="212" y="120" font-size="13" font-weight="600">O</text>', 'Circle with an angle at the centre and at the circle'),
     cyc: svg(400, 240, NOTE + '<circle cx="200" cy="125" r="95" fill="none" stroke="' + INK + '" stroke-width="2.5"/>' +
       '<path d="M' + Q1 + 'L' + Q2 + 'L' + Q3 + 'L' + Q4 + 'Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2"/>' +
-      t(Q1[0] + 26, Q1[1] + 14, '110°') + t(Q3[0] - 22, Q3[1] - 6, 'x', { i: 1, c: M }), 'Quadrilateral with all four corners on a circle'),
-    sim: svg(400, 170, '<path d="M30 150L150 150L60 70Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<path d="M200 150L380 150L245 30Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      t(Q1[0] + 22, Q1[1] + 14, '85°') + t(Q3[0] - 22, Q3[1] - 6, 'x', { i: 1, c: M }), 'Quadrilateral with all four corners on a circle'),
+    sim: svg(400, 170, '<path d="M30 150L150 150L60 70Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M200 150L380 150L245 30Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
       t(90, 168, '6') + t(118, 104, '8', { a: 'start' }) + t(290, 168, '9') + t(326, 84, 'x', { i: 1, c: M, a: 'start' }) +
       t(26, 150, 'A', { a: 'end' }) + t(156, 152, 'B', { a: 'start' }) + t(58, 64, 'C') + t(196, 150, 'D', { a: 'end' }) + t(386, 152, 'E', { a: 'start' }) + t(245, 24, 'F'), 'Two similar triangles')
   };
   KECheck({
-    id: 'euclidean-geometry', topicNo: 36, title: 'Euclidean geometry', low: 'Euclidean geometry', pad: 'numbers',
+    id: 'euclidean-geometry', topicNo: 36, title: 'Euclidean geometry', low: 'Euclidean geometry', pad: 'numbers', stopAfter: 3,
     h1: 'Find the step where geometry reasoning goes wrong',
-    tasksText: '4 to 5 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
+    tasksText: '6 to 8 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
     kbd: 'On a computer, just type: 180 - 65. Enter for a new line.',
-    rules: ['Look at the diagram, then write your working.', 'Write numbers only: leave out ° and cm.',
+    rules: ['Look at the diagram or read the facts, then write your working.', 'Type angles and lengths as numbers only: leave out ° and cm.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'props', can: 'Knows the properties of quadrilaterals', short: 'Quadrilaterals' },
-      { id: 'par', can: 'Uses angles with parallel lines', short: 'Parallel lines' },
-      { id: 'mid', can: 'Uses the midpoint theorem', short: 'Midpoint theorem' },
-      { id: 'cent', can: 'Uses the angle at the centre', short: 'Angle at the centre' },
-      { id: 'cyc', can: 'Uses cyclic quadrilaterals', short: 'Cyclic quadrilaterals' },
-      { id: 'tan', can: 'Uses tangents', short: 'Tangents' },
-      { id: 'sim', can: 'Uses similar triangles', short: 'Similar triangles' }],
+      { id: 'par', can: 'Uses angles with parallel lines', short: 'Parallel lines', book: B1 },
+      { id: 'tri', can: 'Uses angles in triangles', short: 'Angles in triangles', book: B1 },
+      { id: 'cong', can: 'Recognises congruent triangles', short: 'Congruence', book: B1 },
+      { id: 'quad', can: 'Uses the properties of quadrilaterals', short: 'Quadrilaterals', book: B1 },
+      { id: 'mid', can: 'Uses the midpoint theorem', short: 'Midpoint theorem', book: B1 },
+      { id: 'chord', can: 'Uses the perpendicular from the centre to a chord', short: 'Chords', book: B2 },
+      { id: 'cent', can: 'Uses the angle at the centre and in a semicircle', short: 'Angles at the centre', book: B2 },
+      { id: 'cyc', can: 'Uses cyclic quadrilaterals', short: 'Cyclic quadrilaterals', book: B2 },
+      { id: 'tan', can: 'Uses tangents', short: 'Tangents', book: B2 },
+      { id: 'prop', can: 'Uses ratio and the proportionality theorem', short: 'Proportionality', book: B3 },
+      { id: 'sim', can: 'Uses similar triangles', short: 'Similar triangles', book: B3 },
+      { id: 'area', can: 'Uses area ratios', short: 'Area ratios', book: B3 }],
     mis: {
-      PARADIAG: ['Mixes up a parallelogram with a rectangle', 'Parallelogram: opposite sides equal and parallel; only a rectangle has equal diagonals.'],
-      PARARHOMB: ['Mixes up a parallelogram with a rhombus', 'Parallelogram: only opposite sides are equal; a rhombus has all four equal.'],
-      PARAPERP: ['Thinks the diagonals of a parallelogram meet at 90°', 'Parallelogram: the diagonals bisect each other, but not at 90°.'],
-      COINTEQ: ['Thinks co-interior angles are equal', 'Parallel lines: co-interior angles add up to 180°.'],
-      ANG90: ['Uses 90° instead of 180°', 'Parallel lines: co-interior angles add up to 180°.'],
-      MIDEQ: ['Thinks the line joining the midpoints equals the third side', 'Midpoint theorem: the line is half the third side.'],
-      MIDDOUBLE: ['Doubles instead of halving', 'Midpoint theorem: the line is half the third side.'],
-      CENTEQ: ['Thinks the angle at the centre equals the angle at the circle', 'Circle geometry: the angle at the centre is twice the angle at the circle.'],
-      CENTHALF: ['Halves instead of doubling', 'Circle geometry: the angle at the centre is twice the angle at the circle.'],
-      CYCEQ: ['Thinks opposite angles of a cyclic quadrilateral are equal', 'Cyclic quadrilateral: opposite angles add up to 180°.'],
-      CYC360: ['Uses 360° for opposite angles', 'Cyclic quadrilateral: opposite angles add up to 180°.'],
-      TAN180: ['Thinks the tangent and radius form a straight line', 'Tangents: the radius meets the tangent at 90°.'],
-      TAN45: ['Guesses the angle between tangent and radius', 'Tangents: the radius meets the tangent at 90°.'],
-      SIMADD: ['Adds the difference instead of using the ratio', 'Similar triangles: corresponding sides are in the same ratio.'],
-      SIMFLIP: ['Uses the ratio upside down', 'Similar triangles: match the sides in the same order, DE : AB = 9 : 6.']
+      COINTEQ: ['Thinks co-interior angles are equal', 'Co-interior angles add up to 180°; these rules work only when the lines are parallel.'],
+      EXTNEXT: ['Uses the angle next to the exterior angle', 'The exterior angle equals the two angles opposite it, not the one next to it.'],
+      CONGSSA: ['Picks the wrong congruence condition', 'The angle must be between the two sides for SAS; SSA does not prove congruence.'],
+      PARAOPP: ['Thinks neighbouring angles of a parallelogram are equal', 'Opposite angles are equal; neighbouring angles add to 180°.'],
+      DIAGEQ: ['Thinks the diagonals of a rhombus are equal', 'Only rectangles and squares have equal diagonals.'],
+      MIDEQ: ['Thinks the line joining the midpoints equals the third side', 'The line joining the midpoints is half of the third side.'],
+      MIDDOUBLE: ['Doubles instead of halving', 'The line joining the midpoints is half of the third side, not double.'],
+      DIAGBIS: ['Doesn’t use that the diagonals bisect each other', 'The diagonals of a parallelogram bisect each other: AO = OC.'],
+      CHORDWHOLE: ['Uses the whole chord instead of half', 'Use half the chord, not the whole chord.'],
+      CENTDOUBLE: ['Doubles instead of halving', 'The angle at the centre is twice the angle at the circle, so the angle at the circle is half.'],
+      CENTEQ: ['Thinks the angle at the centre equals the angle at the circle', 'The angle at the centre is twice the angle at the circle.'],
+      SEMIC: ['Puts the right angle in the wrong place', 'The angle in a semicircle is 90°, at the point on the circle.'],
+      CYCEQ: ['Thinks opposite angles of a cyclic quadrilateral are equal', 'Opposite angles add to 180°; they are not equal.'],
+      EXTCYC: ['Uses the angle next to the exterior angle', 'The exterior angle of a cyclic quadrilateral equals the opposite interior angle.'],
+      TANISO: ['Forgets that the two tangents are equal', 'Tangents from the same point are equal, so the triangle is isosceles.'],
+      TANCHORD: ['Takes the angle from the wrong segment', 'Tan-chord: the equal angle is in the segment on the other side of the chord.'],
+      RATIOSIDE: ['Divides by one side of the ratio instead of the total parts', 'Divide by the total number of parts, not by one side of the ratio.'],
+      PROPFLIP: ['Writes the proportion the wrong way round', 'Keep the order the same on both sides: top part over bottom part.'],
+      PROPADD: ['Adds instead of using the ratio', 'Proportion multiplies lengths; it does not add the same amount.'],
+      SIMADD: ['Adds the difference instead of using the ratio', 'Similar shapes multiply lengths; they do not add the same amount.'],
+      PARTWHOLE: ['Uses part of a side instead of the whole side', 'Use the whole side AB, not DB, when comparing △ADE with △ABC.'],
+      AREALIN: ['Uses the side ratio for the areas', 'Square the side ratio for the areas of similar triangles.']
     },
     tasks: {
-      props: { st: 'props', kind: 'mc', q: 'Which is true for every parallelogram?', opts: [['The diagonals are equal', 'PARADIAG'], ['Opposite sides are equal', null], ['All four sides are equal', 'PARARHOMB'], ['The diagonals meet at 90°', 'PARAPERP']] },
-      par: { st: 'par', q: 'The two lines are parallel. Find ' + x + ', in degrees.', vis: D.par, ans: '115', wrong: [['65', 'COINTEQ'], ['25', 'ANG90']] },
-      mid: { st: 'mid', q: 'The marked points are midpoints. Find ' + x + ', in cm.', vis: D.mid, ans: '7', wrong: [['14', 'MIDEQ'], ['28', 'MIDDOUBLE']] },
-      cent: { st: 'cent', q: 'O is the centre of the circle. Find ' + x + ', in degrees.', vis: D.cent, ans: '70', wrong: [['35', 'CENTEQ'], ['35/2', 'CENTHALF']] },
-      cyc: { st: 'cyc', q: 'All four corners lie on the circle. Find ' + x + ', in degrees.', vis: D.cyc, ans: '70', wrong: [['110', 'CYCEQ'], ['250', 'CYC360']] },
-      tan: { st: 'tan', kind: 'mc', q: 'What is the angle between a tangent and the radius at the point where they meet?', opts: [['180°', 'TAN180'], ['90°', null], ['45°', 'TAN45']] },
-      sim: { st: 'sim', q: 'Triangle ABC is similar to triangle DEF. Find ' + x + ' (side EF).', vis: D.sim, ans: '12', wrong: [['11', 'SIMADD'], ['16/3', 'SIMFLIP']] }
+      par: { st: 'par', q: 'The two lines are parallel. Find ' + x + '.', vis: D.par, ans: '115', wrong: [['65', 'COINTEQ'], ['25', 'COINTEQ']] },
+      ext: { st: 'tri', q: 'In △ABC, Â = 48° and B̂ = 67°. Find the exterior angle ' + x + ' at C.', vis: D.ext, ans: '115', wrong: [['65', 'EXTNEXT'], ['132', 'EXTNEXT'], ['113', 'EXTNEXT']] },
+      cong: { st: 'cong', kind: 'mc', q: 'AB = DE, Â = D̂ and AC = DF. Which condition proves △ABC ≡ △DEF?', opts: [['SAS', null], ['SSS', 'CONGSSA'], ['RHS', 'CONGSSA']] },
+      para: { st: 'quad', q: 'ABCD is a parallelogram with Â = 70°. Find B̂.', ans: '110', wrong: [['70', 'PARAOPP']] },
+      rhom: { st: 'quad', q: 'The diagonals of rhombus ABCD meet at O. ∠ABO = 35°. Find ∠BAO.', ans: '55', wrong: [['35', 'DIAGEQ'], ['145', 'DIAGEQ']] },
+      mid: { st: 'mid', q: 'D and E are the midpoints of AB and AC. BC = 14 cm. Find DE (' + x + ').', vis: D.mid, ans: '7', wrong: [['14', 'MIDEQ'], ['28', 'MIDDOUBLE']] },
+      diag: { st: 'mid', mode: 'eq', q: 'ABCD is a parallelogram and its diagonals meet at O. AO = 2' + x + ' + 1 and OC = 3' + x + ' − 4. Find ' + x + '. Start with 2' + x + ' + 1 = 3' + x + ' − 4.', eq: '2x+1=3x−4',
+              wrong: [['−5', 'DIAGBIS'], ['3/5', 'DIAGBIS']] },
+      chord: { st: 'chord', q: 'A circle has radius 13 cm. A chord is 24 cm long. How far is the chord from the centre?', ans: '5', wrong: [['25', 'CHORDWHOLE'], ['11', 'CHORDWHOLE']] },
+      cent: { st: 'cent', q: 'O is the centre. The angle at the centre on arc AB is 110°. Find the angle ' + x + ' at the circle.', vis: D.cent, ans: '55', wrong: [['220', 'CENTDOUBLE'], ['110', 'CENTEQ']] },
+      semi: { st: 'cent', q: 'AB is a diameter, C is on the circle and ∠CAB = 34°. Find ∠ABC.', ans: '56', wrong: [['146', 'SEMIC'], ['34', 'SEMIC']] },
+      cyc: { st: 'cyc', q: 'ABCD is a cyclic quadrilateral with Â = 85°. Find Ĉ (' + x + ').', vis: D.cyc, ans: '95', wrong: [['85', 'CYCEQ'], ['275', 'CYCEQ']] },
+      cycx: { st: 'cyc', mode: 'eq', q: 'In quadrilateral ABCD, Â = 3' + x + ' and Ĉ = ' + x + ' + 20°. Find ' + x + ' so that ABCD is cyclic.', eq: '3x+x+20=180', wrong: [['10', 'CYCEQ']] },
+      extc: { st: 'cyc', q: 'ABCD is cyclic and DC is extended to E. ∠BCE = 78°. Find Â.', ans: '78', wrong: [['102', 'EXTCYC']] },
+      tan: { st: 'tan', q: 'PA and PB are tangents from P to a circle, and ∠APB = 50°. Find ∠PAB.', ans: '65', wrong: [['130', 'TANISO'], ['50', 'TANISO']] },
+      tch: { st: 'tan', q: 'The tangent at A makes 70° with chord AB. C is on the circle in the other segment. Find ∠ACB.', ans: '70', wrong: [['110', 'TANCHORD']] },
+      ratio: { st: 'prop', q: 'A 20 cm line is divided in the ratio 2 : 3. How long is the shorter part?', ans: '8', wrong: [['40/3', 'RATIOSIDE'], ['10', 'RATIOSIDE']] },
+      prop: { st: 'prop', q: 'In △ABC, DE ∥ BC with D on AB and E on AC. AD = 4, DB = 6 and AE = 6. Find EC.', ans: '9', wrong: [['4', 'PROPFLIP'], ['8', 'PROPADD']] },
+      sim: { st: 'sim', q: '△ABC is similar to △DEF. Find ' + x + ' (side EF).', vis: D.sim, ans: '12', wrong: [['11', 'SIMADD'], ['16/3', 'PROPFLIP']] },
+      whole: { st: 'sim', q: 'In △ABC, DE ∥ BC. AD = 4, AB = 10 and DE = 6. Find BC.', ans: '15', wrong: [['9', 'PARTWHOLE'], ['12', 'PROPADD']] },
+      area: { st: 'area', q: 'Two similar triangles have sides in the ratio 2 : 3. The smaller has area 20 cm². Find the area of the larger.', ans: '45', wrong: [['30', 'AREALIN'], ['67,5', 'AREALIN']] }
     },
     plan: function (g) {
-      if (g <= 10) return ['props', 'par', 'mid'];
-      if (g === 11) return ['par', 'mid', 'cent', 'cyc', 'tan'];
-      return ['cent', 'cyc', 'tan', 'sim'];
+      if (g <= 10) return ['par', 'ext', 'cong', 'para', 'rhom', 'mid', 'diag'];
+      if (g === 11) return ['chord', 'cent', 'semi', 'cyc', 'cycx', 'extc', 'tan', 'tch'];
+      return ['cent', 'cyc', 'tan', 'ratio', 'prop', 'sim', 'whole', 'area'];
     }
   });
 })();

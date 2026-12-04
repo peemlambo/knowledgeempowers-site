@@ -184,56 +184,67 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P;
+  var B = 'Finance, growth and decay';
   KECheck({
-    id: 'finance', topicNo: 33, title: 'Finance, growth and decay', pad: 'numbers',
+    id: 'finance', topicNo: 33, title: 'Finance, growth and decay', pad: 'numbers', stopAfter: 3,
     h1: 'Find the step where finance goes wrong',
     tasksText: '4 to 6 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
-    kbd: 'On a computer, just type: 2000 × 1,1^2. Enter for a new line, a comma for decimals.',
-    rules: ['Use a calculator for the sums if you like, but write each step here.', 'Write money as numbers only, without R. Use a comma for cents.',
+    kbd: 'On a computer, just type: 5000 × 1,08^3. Enter for a new line, a comma for decimals.',
+    rules: ['Use a calculator for the sums if you like, but write each step here.', 'Type amounts without the R and rates without %. Use a comma for cents.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'si', can: 'Works out simple interest', short: 'Simple interest' },
-      { id: 'ci', can: 'Works out compound interest', short: 'Compound interest' },
-      { id: 'period', can: 'Uses monthly compounding', short: 'Compounding periods' },
-      { id: 'dep', can: 'Works out depreciation', short: 'Depreciation' },
-      { id: 'eff', can: 'Understands effective rates', short: 'Effective rate' },
-      { id: 'ann', can: 'Chooses the right annuity formula', short: 'Annuities' }],
+      { id: 'si', can: 'Works out simple and compound interest', short: 'Simple and compound interest', book: B },
+      { id: 'hp', can: 'Works out hire purchase', short: 'Hire purchase', book: B },
+      { id: 'exch', can: 'Uses exchange rates', short: 'Exchange rates', book: B },
+      { id: 'dep', can: 'Works out depreciation', short: 'Depreciation', book: B },
+      { id: 'eff', can: 'Uses nominal and effective rates', short: 'Nominal and effective rates', book: B },
+      { id: 'nlog', can: 'Finds the time with logarithms', short: 'Finding the time', book: B },
+      { id: 'ann', can: 'Chooses the right annuity formula', short: 'Annuities', book: B }],
     mis: {
       SIINT: ['Gives only the interest, not the final amount', 'Final amount: add the interest to the amount invested.'],
-      SICOMP: ['Uses compound interest instead of simple interest', 'Simple interest: A = P(1 + in); interest is only on the first amount.'],
-      SIONE: ['Works out one year only', 'Simple interest: multiply the yearly interest by the number of years.'],
       CISIMPLE: ['Uses simple interest instead of compound interest', 'Compound interest: A = P(1 + i)ⁿ; interest earns interest.'],
       CIINT: ['Gives only the interest, not the final amount', 'Final amount: A = P(1 + i)ⁿ.'],
-      CIPERIOD: ['Uses the yearly rate for each month', 'Monthly compounding: divide the yearly rate by 12.'],
-      CIN: ['Uses years instead of months for n', 'Monthly compounding: n is the number of months.'],
-      DEPRBAL: ['Uses reducing balance instead of straight line', 'Straight-line depreciation: the same amount comes off every year: A = P(1 − in).'],
-      DEPRSTR: ['Uses straight line instead of reducing balance', 'Reducing balance: A = P(1 − i)ⁿ; each year’s loss is on the new value.'],
-      DEPRUP: ['Adds the percentage instead of taking it off', 'Depreciation: the value goes down, so use 1 − i.'],
+      PCTDEC: ['Uses the percentage as a whole number', 'Change the percentage to a decimal: 8% = 0,08.'],
+      HPFULL: ['Charges interest on the full price, not the balance', 'Hire-purchase interest is simple interest on the balance after the deposit.'],
+      HPNOINT: ['Leaves out the interest', 'Hire purchase: add the simple interest to the balance, then divide by the months.'],
+      EXCHDIV: ['Divides instead of multiplying to get rand', 'Multiply to get rand; divide to get the foreign currency.'],
+      DEPRSTR: ['Uses straight line instead of reducing balance', 'Reducing balance: A = P(1 − i)ⁿ.'],
+      DEPRUP: ['Adds the percentage instead of taking it off', 'Depreciation subtracts: use (1 − i), not (1 + i).'],
       EFFNOM: ['Thinks the effective rate equals the nominal rate', 'Effective rate: monthly compounding makes the yearly rate a bit higher.'],
-      EFFMONTH: ['Gives the monthly rate as the effective rate', 'Effective rate: (1 + i/12)¹² − 1, as a yearly rate.'],
+      EFFMONTH: ['Gives the monthly rate as the effective rate', 'Effective rate: (1 + i/12)¹² − 1, written as a yearly rate.'],
+      CIPERIOD: ['Uses the yearly rate for each month', 'Divide the rate and multiply the years by the same number m.'],
+      LOGNOT: ['Divides instead of using logs to find n', 'n is an exponent: divide by P first, then use logs.'],
+      LOGDIVP: ['Takes logs before dividing by P', 'Divide by P before you take logs.'],
       ANNYEAR: ['Uses the yearly rate in a monthly annuity', 'Annuities: with monthly payments, i is the yearly rate ÷ 12.'],
-      ANNN: ['Uses years instead of the number of payments', 'Annuities: n is the number of payments.'],
-      ANNPV: ['Uses the present value formula for savings', 'Saving towards a goal: use the future value formula.']
+      ANNN: ['Uses years instead of the number of payments', 'n is the number of payments, not the number of years.'],
+      ANNPV: ['Uses the wrong annuity formula', 'Saving towards a goal uses future value; loans use present value.']
     },
     tasks: {
-      si: { st: 'si', q: 'R5 000 is invested at 8% simple interest a year for 3 years. What is the final amount?', ans: '6200', wrong: [['1200', 'SIINT'], ['6298,56', 'SICOMP'], ['5400', 'SIONE']] },
-      ci: { st: 'ci', q: 'R2 000 is invested at 10% a year, compounded yearly, for 2 years. What is the final amount?', ans: '2420', wrong: [['2400', 'CISIMPLE'], ['420', 'CIINT']] },
-      period: { st: 'period', q: 'R1 000 is invested at 12% a year, compounded monthly. What is it worth after 2 months?', ans: '1020,1', wrong: [['1254,4', 'CIPERIOD'], ['1020', 'CISIMPLE'], ['1010', 'CIN']] },
-      depS: { st: 'dep', q: 'A R10 000 laptop loses value at 20% a year, straight line. What is it worth after 2 years?', ans: '6000', wrong: [['6400', 'DEPRBAL'], ['14000', 'DEPRUP']] },
-      depR: { st: 'dep', q: 'A R10 000 laptop loses value at 20% a year, reducing balance. What is it worth after 2 years?', ans: '6400', wrong: [['6000', 'DEPRSTR'], ['14400', 'DEPRUP']] },
-      eff: { st: 'eff', kind: 'mc', q: 'A loan charges 12% a year, compounded monthly. The effective yearly rate is:', opts: [['12%', 'EFFNOM'], ['1%', 'EFFMONTH'], ['about 12,68%', null]] },
-      ann: { st: 'ann', kind: 'mc', grid: 1, q: 'You save R500 a month for 2 years at 6% a year, compounded monthly. Which gives the future value?',
+      si: { st: 'si', q: 'R5 000 is invested at 8% p.a. simple interest for 3 years. What is the final amount?', ans: '6200', wrong: [['1200', 'SIINT'], ['6298,56', 'CISIMPLE'], ['125000', 'PCTDEC']] },
+      ci: { st: 'si', q: 'R5 000 is invested at 8% p.a. compounded annually for 3 years. What is the final amount?', ans: '6298,56', wrong: [['6200', 'CISIMPLE'], ['1298,56', 'CIINT']] },
+      hp: { st: 'hp', q: 'A TV costs R12 000. You pay a 10% deposit and the balance on hire purchase at 15% p.a. simple interest over 2 years. What is the monthly instalment?', ans: '585',
+            wrong: [['650', 'HPFULL'], ['450', 'HPNOINT'], ['500', 'HPNOINT']] },
+      exch: { st: 'exch', q: '$1 = R18,50. How many rand do you need for $250?', ans: '4625', wrong: [['500/37', 'EXCHDIV']] },
+      dep: { st: 'dep', q: 'A R200 000 car loses value at 15% p.a. on the reducing balance. What is it worth after 4 years?', ans: '104401,25',
+             wrong: [['80000', 'DEPRSTR'], ['349801,25', 'DEPRUP']] },
+      depS: { st: 'dep', q: 'A R10 000 laptop loses value at 20% a year, straight line. What is it worth after 2 years?', ans: '6000', wrong: [['6400', 'DEPRSTR'], ['14000', 'DEPRUP']] },
+      period: { st: 'eff', q: 'R1 000 is invested at 12% p.a., compounded monthly. What is it worth after 2 months?', ans: '1020,1', wrong: [['1254,4', 'CIPERIOD'], ['1020', 'CISIMPLE']] },
+      eff: { st: 'eff', kind: 'mc', q: 'What is the effective rate of 12% p.a. compounded monthly?', opts: [['12%', 'EFFNOM'], ['1%', 'EFFMONTH'], ['about 12,68%', null]] },
+      nlog: { st: 'nlog', kind: 'mc', grid: 1, q: 'R8 000 grows to R20 000 at 7% p.a. compounded annually. Which gives the number of years n?',
+              opts: [['n = ' + F('log(20 000 ÷ 8 000)', 'log 1,07'), null], ['n = ' + F('20 000 ÷ 8 000', '1,07'), 'LOGNOT'], ['n = ' + F('log 20 000', 'log 8 000'), 'LOGDIVP']] },
+      ann: { st: 'ann', kind: 'mc', grid: 1, q: 'You save R500 a month for 2 years at 6% p.a. compounded monthly. Which gives the future value?',
              opts: [['500 × ' + F(P('(1,06)', 24) + ' − 1', '0,06'), 'ANNYEAR'], ['500 × ' + F(P('(1,005)', 24) + ' − 1', '0,005'), null],
-                    ['500 × ' + F(P('(1,005)', 2) + ' − 1', '0,005'), 'ANNN'], ['500 × ' + F('1 − ' + P('(1,005)', '−24'), '0,005'), 'ANNPV']] }
+                    ['500 × ' + F(P('(1,005)', 2) + ' − 1', '0,005'), 'ANNN'], ['500 × ' + F('1 − ' + P('(1,005)', '−24'), '0,005'), 'ANNPV']] },
+      pv: { st: 'ann', kind: 'mc', q: 'You take a home loan and pay it back monthly. Which formula do you use to find the payment?', opts: [['The future value annuity formula', 'ANNPV'], ['The present value annuity formula', null], ['The compound interest formula', 'ANNPV']] }
     },
     plan: function (g) {
-      if (g <= 10) return ['si', 'ci', 'period', 'depS'];
-      if (g === 11) return ['si', 'ci', 'period', 'depS', 'depR', 'eff'];
-      return ['ci', 'period', 'depR', 'eff', 'ann'];
+      if (g <= 10) return ['si', 'ci', 'hp', 'exch'];
+      if (g === 11) return ['ci', 'dep', 'depS', 'period', 'eff'];
+      return ['ci', 'dep', 'eff', 'nlog', 'ann', 'pv'];
     }
   });
 })();

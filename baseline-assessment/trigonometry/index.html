@@ -184,70 +184,91 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
-  var h = KECheck.h, F = h.F, X = h.X;
-  var INK = '#222', M = '#7A0000', th = '<tspan font-style="italic">θ</tspan>';
+  var h = KECheck.h, F = h.F, X = h.X, P = h.P;
+  var INK = '#222', M = '#7A0000', th = '<tspan font-style="italic">θ</tspan>', TH = '<i>θ</i>', x = X('x');
+  var B1 = 'Trigonometry: ratios and identities', B2 = 'Trigonometric graphs', B3 = 'Sine, cosine and area rules';
   function t(xp, yp, s, o) { return '<text x="' + xp + '" y="' + yp + '" font-size="16" fill="' + ((o && o.c) || INK) + '" text-anchor="' + ((o && o.a) || 'middle') + '" font-weight="600">' + s + '</text>'; }
-  function tri(lab) {   // right angle at bottom right, angle at bottom left
+  function tri(lab) {   // right angle at bottom right, the marked angle at bottom left
     return '<svg class="vis" viewBox="0 0 400 220" style="width:400px" role="img" aria-label="Right-angled triangle">' +
       '<path d="M50 180L330 180L330 40Z" fill="#FBF6F6" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M316 180v-14h14" fill="none" stroke="' + INK + '" stroke-width="1.5"/>' +
       '<path d="M100 180A50 50 0 0 0 95 158" fill="none" stroke="' + M + '" stroke-width="2"/>' + t(118, 172, lab.a, { c: M }) +
-      t(190, 204, lab.b) + t(344, 116, lab.s, { a: 'start' }) + t(178, 98, lab.h, { a: 'end' }) + '</svg>';
+      t(190, 204, lab.b) + t(344, 116, lab.s, { a: 'start' }) + t(178, 98, lab.h, { a: 'end' }) +
+      (lab.A ? t(38, 196, lab.A) + t(342, 198, lab.B) + t(342, 36, lab.C) : '') + '</svg>';
   }
-  var sinT = 'sin ' + th, s = function (x) { return x; };
   KECheck({
-    id: 'trigonometry', topicNo: 34, title: 'Trigonometry', pad: 'numbers',
+    id: 'trigonometry', topicNo: 34, title: 'Trigonometry', pad: 'numbers', stopAfter: 3,
     h1: 'Find the step where trigonometry goes wrong',
-    tasksText: '4 to 8 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
-    kbd: 'On a computer, just type: 10 × 1/2. Enter for a new line.',
-    rules: ['Look at the diagram, then write your working.', 'Use the exact value given, like sin 30° = ' + F(1, 2) + '.',
+    tasksText: '6 to 8 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
+    kbd: 'On a computer, just type: 3/5 or 1/2 × 8 × 10 × 1/2. Enter for a new line.',
+    rules: ['Look at the diagram, then write your working.', 'Use exact values, like sin 30° = ' + F(1, 2) + '. Type angles without the ° sign.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'ratio', can: 'Knows sin, cos and tan as ratios', short: 'Trig ratios' },
-      { id: 'special', can: 'Knows the special-angle values', short: 'Special angles' },
-      { id: 'side', can: 'Finds a side with trigonometry', short: 'Finding a side' },
-      { id: 'solve', can: 'Finds an angle from a ratio', short: 'Finding an angle' },
-      { id: 'quad', can: 'Knows the signs in each quadrant', short: 'Quadrants' },
-      { id: 'red', can: 'Uses reduction formulas', short: 'Reduction formulas' },
-      { id: 'ident', can: 'Uses trig identities', short: 'Identities' },
-      { id: 'sine', can: 'Uses the sine rule', short: 'Sine rule' },
-      { id: 'area', can: 'Uses the area rule', short: 'Area rule' }],
+      { id: 'ratio', can: 'Knows sin, cos and tan in a right triangle', short: 'Trig ratios', book: B1 },
+      { id: 'special', can: 'Knows the special-angle values', short: 'Special angles', book: B1 },
+      { id: 'cart', can: 'Uses trig ratios on the Cartesian plane', short: 'Cartesian plane', book: B1 },
+      { id: 'graph', can: 'Reads the features of trig graphs', short: 'Trig graphs', book: B2 },
+      { id: 'red', can: 'Uses reduction formulas', short: 'Reduction formulas', book: B1 },
+      { id: 'ident', can: 'Uses trig identities', short: 'Identities', book: B1 },
+      { id: 'eqn', can: 'Solves trig equations', short: 'Trig equations', book: B1 },
+      { id: 'graph2', can: 'Reads period and shifts of trig graphs', short: 'Period and shifts', book: B2 },
+      { id: 'area', can: 'Uses the area rule', short: 'Area rule', book: B3 },
+      { id: 'rules', can: 'Chooses the sine or cosine rule', short: 'Sine and cosine rules', book: B3 },
+      { id: 'comp', can: 'Uses compound and double angles', short: 'Compound and double angles', book: B1 }],
     mis: {
       SINCOS: ['Mixes up sine and cosine', 'sin = opposite ÷ hypotenuse; cos = adjacent ÷ hypotenuse.'],
       SINTAN: ['Mixes up sine and tangent', 'sin = opposite ÷ hypotenuse; tan = opposite ÷ adjacent.'],
-      TRIGFLIP: ['Turns the ratio upside down', 'Trig ratios: the hypotenuse is always at the bottom for sin and cos.'],
+      TRIGFLIP: ['Turns the ratio upside down', 'The hypotenuse is always at the bottom for sin and cos.'],
+      OPPWRONG: ['Uses the side opposite the wrong angle', 'Opposite and adjacent depend on which angle you use; the hypotenuse never changes.'],
       SPECMIX: ['Mixes up the values for 30° and 60°', 'Special angles: sin 30° = cos 60° = ½.'],
-      SPEC45: ['Uses the value for 45°', 'Special angles: draw the 30°–60°–90° triangle to check.'],
-      TRIGDIV: ['Divides by the ratio instead of multiplying', 'Finding a side: opposite = hypotenuse × sin ' + th + '.'],
-      TRIGWRONGR: ['Uses the wrong ratio for the sides given', 'Finding a side: label opposite, adjacent and hypotenuse first.'],
-      RATIOANGLE: ['Gives the ratio as the angle', 'Finding an angle: use the inverse, like sin⁻¹(0,5) = 30°.'],
-      CASTSIGN: ['Mixes up which ratios are positive in each quadrant', 'Quadrants: all positive, then sin, then tan, then cos (going anticlockwise).'],
-      REDSIGN: ['Gets the sign wrong in a reduction formula', 'Reduction: sin(180° − ' + th + ') = sin ' + th + ', positive in the second quadrant.'],
-      COFUNC: ['Swaps sine and cosine in a reduction formula', 'Reduction: 180° ± ' + th + ' keeps the same ratio; 90° ± ' + th + ' swaps it.'],
-      IDENTSWAP: ['Mixes up sin² and cos² in the identity', 'Identities: 1 − cos²' + th + ' = sin²' + th + '.'],
-      IDENTONE: ['Cancels terms that can’t be cancelled', 'Identities: replace 1 − cos²' + th + ' first, then simplify.'],
-      SINEFLIP: ['Uses the sine rule upside down', 'Sine rule: b ÷ sin B = a ÷ sin A, so b = a sin B ÷ sin A.'],
-      SINEHALF: ['Leaves out dividing by sin A', 'Sine rule: b = a × sin B ÷ sin A.'],
+      CARTSIGN: ['Loses the sign from the coordinates', 'r is never negative; the signs come from x and y.'],
+      AMPNEG: ['Gives a negative amplitude', 'Amplitude is always positive: ' + X('y') + ' = −3 cos ' + x + ' has amplitude 3.'],
+      GRAPHQ: ['Forgets the shift q when finding the maximum', 'Maximum of a cos ' + x + ' + q is a + q (for a &gt; 0).'],
+      QSIGN: ['Adds q the wrong way', 'Maximum of 2 cos ' + x + ' − 1 is 2 − 1.'],
+      PERIODTAN: ['Gives tan the same period as sin and cos', 'tan ' + x + ' repeats every 180°.'],
+      PERIODK: ['Multiplies the period by k instead of dividing', 'k changes the period: y = sin k' + x + ' has period 360° ÷ k.'],
+      SHIFTDIR: ['Shifts the graph the wrong way', x + ' + p moves the graph left; ' + x + ' − 30° moves it right.'],
+      REDSIGN: ['Gets the sign wrong in a reduction formula', 'In the third quadrant, sine is negative: sin(180° + ' + TH + ') = −sin ' + TH + '.'],
+      COFUNC: ['Swaps sine and cosine in a reduction formula', '180° ± ' + TH + ' keeps the same ratio; 90° ± ' + TH + ' swaps it.'],
+      IDTANCOS: ['Simplifies tan x cos x wrongly', 'tan ' + x + ' = sin ' + x + ' ÷ cos ' + x + ', so tan ' + x + ' cos ' + x + ' = sin ' + x + '.'],
+      IDDROP: ['Doesn’t use sin² x + cos² x = 1', 'Identities: sin² ' + x + ' + cos² ' + x + ' = 1.'],
+      TRIGONE: ['Finds only one solution', 'Use the positive value to find the reference angle, then decide the quadrants.'],
+      TRIGQUAD: ['Uses the wrong quadrant for the second solution', 'Sine is positive in the first and second quadrants: 30° and 180° − 30°.'],
       AREAPART: ['Leaves out part of the area rule (the ½ or sin C)', 'Area rule: area = ½ ab sin C.'],
-      AREASIDES: ['Multiplies the two sides only', 'Area rule: area = ½ ab sin C.']
+      AREASIDES: ['Multiplies the two sides only', 'Area rule: area = ½ ab sin C; the angle must be between the two sides.'],
+      RULECHOICE: ['Chooses the sine rule when the cosine rule is needed', 'Two sides and the angle between them: use the cosine rule.'],
+      PYTHNO: ['Uses Pythagoras in a triangle without a right angle', 'Do not use Pythagoras unless the triangle has a right angle.'],
+      AMBIG: ['Misses the ambiguous case', 'A side shorter than the other given side is the warning sign for two triangles.'],
+      COMPSPLIT: ['Splits cos(A − B) into cos A − cos B', 'sin(A + B) is not sin A + sin B; use the compound angle formula.'],
+      COMPSIGN: ['Uses the wrong sign in the compound angle formula', 'cos(A − B) = cos A cos B + sin A sin B.'],
+      DOUBLE2: ['Writes sin 2θ as 2 sin θ', 'sin 2' + TH + ' is not 2 sin ' + TH + '; sin 2' + TH + ' = 2 sin ' + TH + ' cos ' + TH + '.'],
+      DOUBLEHALF: ['Forgets the 2 in sin 2θ = 2 sin θ cos θ', 'sin 2' + TH + ' = 2 sin ' + TH + ' cos ' + TH + '.']
     },
     tasks: {
-      ratio: { st: 'ratio', kind: 'mc', q: 'What is ' + sinT + '?', vis: tri({ a: th, b: '4', s: '3', h: '5' }),
-               opts: [[F(4, 5), 'SINCOS'], [F(3, 5), null], [F(3, 4), 'SINTAN'], [F(5, 3), 'TRIGFLIP']] },
-      special: { st: 'special', kind: 'mc', q: 'What is cos 60°?', opts: [[F('√3', 2), 'SPECMIX'], [F(1, 2), null], [F(1, '√2'), 'SPEC45']] },
-      side: { st: 'side', q: 'Find ' + X('x') + '. Use sin 30° = ' + F(1, 2) + '.', vis: tri({ a: '30°', b: '', s: '<tspan font-style="italic" fill="#7A0000">x</tspan>', h: '10' }), ans: '5', wrong: [['20', 'TRIGDIV'], ['10', 'TRIGWRONGR']] },
-      solve: { st: 'solve', kind: 'mc', q: 'sin ' + th + ' = 0,5 and ' + th + ' is acute. What is ' + th + '?', opts: [['60°', 'SPECMIX'], ['30°', null], ['0,5°', 'RATIOANGLE']] },
-      quad: { st: 'quad', kind: 'mc', q: 'In which quadrant is sin ' + th + ' negative and cos ' + th + ' positive?', opts: [['Second', 'CASTSIGN'], ['Third', 'CASTSIGN'], ['Fourth', null]] },
-      red: { st: 'red', kind: 'mc', q: 'Simplify sin(180° − ' + th + ').', opts: [['−sin ' + th, 'REDSIGN'], ['sin ' + th, null], ['cos ' + th, 'COFUNC']] },
-      ident: { st: 'ident', kind: 'mc', q: 'Simplify (1 − cos²' + th + ') ÷ sin ' + th + '.', opts: [['cos ' + th, 'IDENTSWAP'], ['sin ' + th, null], ['1', 'IDENTONE']] },
-      sine: { st: 'sine', q: 'In triangle ABC, a = 10, sin A = ' + F(1, 2) + ' and sin B = ' + F(3, 4) + '. Use the sine rule to find b.', ans: '15', wrong: [['20/3', 'SINEFLIP'], ['7,5', 'SINEHALF']] },
-      area: { st: 'area', q: 'A triangle has sides 8 cm and 6 cm with 30° between them. Find its area in cm². Use sin 30° = ' + F(1, 2) + '.', ans: '12', wrong: [['24', 'AREAPART'], ['48', 'AREASIDES']] }
+      ratio: { st: 'ratio', q: 'In △ABC, B̂ = 90°, AB = 5, BC = 12 and AC = 13. Write down sin A.', vis: tri({ a: '', b: '5', s: '12', h: '13', A: 'A', B: 'B', C: 'C' }),
+               ans: '12/13', wrong: [['5/13', 'SINCOS'], ['12/5', 'SINTAN'], ['13/12', 'TRIGFLIP'], ['5/12', 'OPPWRONG']] },
+      special: { st: 'special', kind: 'mc', q: 'Without a calculator, find sin 30° + cos 60°.', opts: [['√3', 'SPECMIX'], ['1', null], [F('1 + √3', 2), 'SPECMIX']] },
+      cart: { st: 'cart', q: 'P(−3; 4) is on the terminal arm of ' + TH + '. Find cos ' + TH + '.', ans: '-3/5', wrong: [['3/5', 'CARTSIGN'], ['4/5', 'SINCOS'], ['−3/4', 'SINTAN']] },
+      amp: { st: 'graph', q: 'What is the amplitude of ' + X('y') + ' = −3 cos ' + x + '?', ans: '3', wrong: [['−3', 'AMPNEG']] },
+      maxq: { st: 'graph', q: 'What is the maximum value of ' + X('y') + ' = 2 cos ' + x + ' − 1?', ans: '1', wrong: [['2', 'GRAPHQ'], ['3', 'QSIGN']] },
+      tanper: { st: 'graph', kind: 'mc', q: 'What is the period of ' + X('y') + ' = tan ' + x + '?', opts: [['360°', 'PERIODTAN'], ['180°', null], ['90°', 'PERIODTAN']] },
+      red: { st: 'red', kind: 'mc', q: 'Simplify sin(180° + ' + TH + ').', opts: [['sin ' + TH, 'REDSIGN'], ['−sin ' + TH, null], ['−cos ' + TH, 'COFUNC']] },
+      ident: { st: 'ident', kind: 'mc', q: 'Simplify sin² ' + x + ' + cos² ' + x + ' + tan ' + x + ' cos ' + x + '.', opts: [['1 + cos ' + x, 'IDTANCOS'], ['1 + sin ' + x, null], ['sin ' + x + ' + cos ' + x, 'IDDROP']] },
+      eqn: { st: 'eqn', kind: 'mc', q: 'Solve sin ' + x + ' = 0,5 for 0° ≤ ' + x + ' ≤ 360°.', opts: [['30° only', 'TRIGONE'], ['30° and 150°', null], ['30° and 210°', 'TRIGQUAD'], ['30° and 330°', 'TRIGQUAD']] },
+      per2: { st: 'graph2', kind: 'mc', q: 'What is the period of ' + X('y') + ' = sin 2' + x + '?', opts: [['720°', 'PERIODK'], ['180°', null], ['360°', 'PERIODK']] },
+      shift: { st: 'graph2', q: 'Where is the first maximum of ' + X('y') + ' = cos(' + x + ' − 30°) for ' + x + ' ≥ 0°? Type the angle without °.', ans: '30', wrong: [['−30', 'SHIFTDIR'], ['330', 'SHIFTDIR']] },
+      area: { st: 'area', q: 'Find the area of △ABC with a = 8, b = 10 and Ĉ = 30°. Use sin 30° = ' + F(1, 2) + '.', ans: '20', wrong: [['40', 'AREAPART'], ['80', 'AREASIDES']] },
+      rule: { st: 'rules', kind: 'mc', q: 'You know two sides of a triangle and the angle between them. Which rule gives the third side?', opts: [['The sine rule', 'RULECHOICE'], ['The cosine rule', null], ['Pythagoras', 'PYTHNO']] },
+      ambig: { st: 'rules', kind: 'mc', q: 'Â = 30°, a = 7 and b = 10. How many different triangles are possible?', opts: [['One', 'AMBIG'], ['Two', null], ['None', 'AMBIG']] },
+      comp: { st: 'comp', kind: 'mc', q: 'Use cos(45° − 30°) to find cos 15° exactly.', opts: [[F('√2 − √3', 2), 'COMPSPLIT'], [F('√6 + √2', 4), null], [F('√6 − √2', 4), 'COMPSIGN']] },
+      dbl: { st: 'comp', q: 'sin ' + TH + ' = ' + F(3, 5) + ' and ' + TH + ' is acute. Find sin 2' + TH + '.', ans: '24/25', wrong: [['6/5', 'DOUBLE2'], ['12/25', 'DOUBLEHALF']] }
     },
     plan: function (g) {
-      if (g <= 10) return ['ratio', 'special', 'side', 'solve'];
-      return ['ratio', 'special', 'side', 'quad', 'red', 'ident', 'sine', 'area'];
+      if (g <= 10) return ['ratio', 'special', 'cart', 'amp', 'maxq', 'tanper'];
+      if (g === 11) return ['cart', 'red', 'ident', 'eqn', 'per2', 'shift', 'area', 'rule', 'ambig'];
+      return ['red', 'ident', 'eqn', 'area', 'rule', 'comp', 'dbl'];
     }
   });
 })();

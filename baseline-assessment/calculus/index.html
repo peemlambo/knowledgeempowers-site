@@ -184,56 +184,69 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P, X = h.X, x = X('x'), y = X('y'), f = X('f');
+  var B = 'Differential calculus';
   var lim = '<span class="nw">lim<sub style="font-size:.6em">' + X('h') + '→0</sub></span> ';
   KECheck({
-    id: 'calculus', topicNo: 40, title: 'Differential calculus', pad: 'algebra',
+    id: 'calculus', topicNo: 40, title: 'Differential calculus', pad: 'algebra2', stopAfter: 3,
     h1: 'Find the step where calculus goes wrong',
-    tasksText: '6 short tasks', gradesText: 'Grade 12', grades: [12],
-    kbd: 'On a computer, just type: 12x^3 - 4x. ^ for a power, Enter for a new line.',
-    rules: ['Tap <b><i>x</i></b> for the letter x, a<sup>n</sup> for a power and <b>=</b> in equations.', 'Write negative powers with the power key, like ' + P(x, '−2') + '.',
+    tasksText: '9 short tasks', gradesText: 'Grade 12', grades: [12],
+    kbd: 'On a computer, just type: 6x^2 - 6. ^ for a power, Enter for a new line.',
+    rules: ['Tap <b><i>x</i></b> for the letter x, a<sup>n</sup> for a power and <b>=</b> in equations.', 'Write negative powers with the power key, like ' + P(x, '−3') + '.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'fp', can: 'Knows the first-principles definition', short: 'First principles' },
-      { id: 'rule', can: 'Differentiates with the power rule', short: 'Power rule' },
-      { id: 'neg', can: 'Differentiates negative powers', short: 'Negative powers' },
-      { id: 'gradpt', can: 'Finds the gradient at a point', short: 'Gradient at a point' },
-      { id: 'tang', can: 'Finds the equation of a tangent', short: 'Tangents' },
-      { id: 'turn', can: 'Finds turning points', short: 'Turning points' }],
+      { id: 'avg', can: 'Finds the average gradient', short: 'Average gradient', book: B },
+      { id: 'lim', can: 'Works out limits', short: 'Limits', book: B },
+      { id: 'fp', can: 'Knows the first-principles definition', short: 'First principles', book: B },
+      { id: 'rule', can: 'Differentiates with the rules', short: 'Rules for differentiating', book: B },
+      { id: 'neg', can: 'Rewrites before differentiating', short: 'Rewriting first', book: B },
+      { id: 'gradpt', can: 'Finds the gradient at a point', short: 'Gradient at a point', book: B },
+      { id: 'tang', can: 'Finds the equation of a tangent', short: 'Tangents', book: B },
+      { id: 'turn', can: 'Finds stationary points', short: 'Stationary points', book: B },
+      { id: 'infl', can: 'Finds the point of inflection', short: 'Cubic graphs', book: B }],
     mis: {
       NOTDONE: ['Stops before simplifying fully', 'Simplifying: collect like terms so each power of ' + x + ' appears once.'],
-      FPNOLIM: ['Leaves out the limit', 'First principles: the limit as ' + X('h') + ' → 0 is part of the definition.'],
+      AVGNODIV: ['Forgets to divide by the change in x', 'Average gradient: change in ' + y + ' ÷ change in ' + x + '.'],
+      AVGFLIP: ['Divides the change in x by the change in y', 'Subtract in the same order on top and below, with the change in ' + y + ' on top.'],
+      LIMZERO: ['Puts x = 3 in before cancelling', 'Factorise and cancel first; never divide by 0.'],
+      FPNOLIM: ['Leaves out the limit', 'Keep “lim” until the last step.'],
       FPDIVX: ['Divides by ' + x + ' instead of ' + X('h'), 'First principles: divide the change in ' + f + ' by ' + X('h') + '.'],
-      FPPLUS: ['Writes ' + f + '(' + x + ') + ' + X('h') + ' instead of ' + f + '(' + x + ' + ' + X('h') + ')', 'First principles: replace every ' + x + ' with ' + x + ' + ' + X('h') + '.'],
-      DCONST: ['Keeps the constant when differentiating', 'Power rule: a constant on its own differentiates to 0.'],
-      DNOMULT: ['Lowers the power but forgets to multiply by it', 'Power rule: bring the power down in front, then lower it by 1.'],
-      DNOLOWER: ['Multiplies by the power but doesn’t lower it', 'Power rule: after multiplying, lower the power by 1.'],
-      DADD: ['Raises the power instead of lowering it', 'Power rule: the new power is one less.'],
-      DNEGPOW: ['Lowers a negative power the wrong way', 'Negative powers: −2 − 1 = −3.'],
-      DNEGCOEF: ['Loses the minus sign from the power', 'Negative powers: bring the −2 down in front.'],
-      GRADFVAL: ['Works out ' + f + '(4) instead of ' + f + '′(4)', 'Gradient at a point: differentiate first, then substitute.'],
-      TANC: ['Leaves out c in the tangent', 'Tangent: find c by putting the point into ' + y + ' = m' + x + ' + c.'],
-      TANSIGN: ['Gets the sign of c wrong', 'Tangent: substitute the point and solve carefully for c.'],
-      TANCURVE: ['Gives the curve instead of the tangent', 'Tangent: it is a straight line, ' + y + ' = m' + x + ' + c.'],
-      TURNF0: ['Sets ' + f + '(' + x + ') = 0 instead of ' + f + '′(' + x + ') = 0', 'Turning points: the gradient is 0, so solve ' + f + '′(' + x + ') = 0.'],
-      SIGNSOLVE: ['Gets the sign wrong when solving', 'Solving: 2' + x + ' − 6 = 0 gives 2' + x + ' = 6.']
+      FPSQ: ['Writes ' + P('(' + x + ' + ' + X('h') + ')', 2) + ' as ' + P(x, 2) + ' + ' + P(X('h'), 2), P('(' + x + ' + ' + X('h') + ')', 2) + ' = ' + P(x, 2) + ' + 2' + x + X('h') + ' + ' + P(X('h'), 2) + '.'],
+      DCONST: ['Keeps the constant when differentiating', 'A constant on its own differentiates to 0.'],
+      DNOMULT: ['Lowers the power but forgets to multiply by it', 'Multiply by the power, then lower the power by one.'],
+      DNOLOWER: ['Multiplies by the power but doesn’t lower it', 'Multiply by the power, then lower the power by one.'],
+      DNEGPOW: ['Lowers a negative power the wrong way', 'Lowering a negative power makes it more negative: −2 − 1 = −3.'],
+      DNEGCOEF: ['Loses the minus sign from the power', 'Bring the −2 down in front: 3' + P(x, '−2') + ' gives −6' + P(x, '−3') + '.'],
+      DIVFIRST: ['Differentiates the top and bottom separately', 'Divide each term by ' + x + ' first, then differentiate.'],
+      GRADFVAL: ['Works out ' + f + '(2) instead of ' + f + '′(2)', 'Use ' + f + '′(a) for the gradient and ' + f + '(a) for the point.'],
+      TANC: ['Leaves out c in the tangent', 'Find c by putting the point into ' + y + ' = m' + x + ' + c.'],
+      TANSIGN: ['Gets the sign of c wrong', 'Substitute the point and solve carefully for c.'],
+      TANCURVE: ['Gives the curve instead of the tangent', 'A tangent is a straight line, ' + y + ' = m' + x + ' + c.'],
+      TURNF0: ['Sets ' + f + '(' + x + ') = 0 instead of ' + f + '′(' + x + ') = 0', 'Set the derivative, not the function, equal to 0.'],
+      SIGNSOLVE: ['Gets the sign wrong when solving', 'Solving: 2' + x + ' − 6 = 0 gives 2' + x + ' = 6.'],
+      INFLF1: ['Uses ' + f + '′(' + x + ') = 0 for the point of inflection', 'The point of inflection comes from ' + f + '″(' + x + ') = 0, not ' + f + '′(' + x + ') = 0.']
     },
     tasks: {
+      avg: { st: 'avg', q: 'Find the average gradient of ' + f + '(' + x + ') = ' + P(x, 2) + ' between ' + x + ' = 2 and ' + x + ' = 5.', ans: '7', wrong: [['21', 'AVGNODIV'], ['1/7', 'AVGFLIP']] },
+      lim: { st: 'lim', q: 'Work out ' + '<span class="nw">lim<sub style="font-size:.6em">' + x + '→3</sub></span> ' + F(P(x, 2) + ' − 9', x + ' − 3') + '.', ans: '6', wrong: [['0', 'LIMZERO'], ['3', 'LIMZERO']] },
       fp: { st: 'fp', kind: 'mc', grid: 1, q: 'Which is the first-principles definition of ' + f + '′(' + x + ')?',
             opts: [[F(f + '(' + x + ' + ' + X('h') + ') − ' + f + '(' + x + ')', X('h')), 'FPNOLIM'], [lim + F(f + '(' + x + ' + ' + X('h') + ') − ' + f + '(' + x + ')', X('h')), null],
-                   [lim + F(f + '(' + x + ' + ' + X('h') + ') − ' + f + '(' + x + ')', x), 'FPDIVX'], [lim + F(f + '(' + x + ') + ' + X('h') + ' − ' + f + '(' + x + ')', X('h')), 'FPPLUS']] },
-      rule: { st: 'rule', mode: 'expr', form: 'collect', q: 'Differentiate ' + f + '(' + x + ') = 3' + P(x, 4) + ' − 2' + P(x, 2) + ' + 5.', ans: '12x^3−4x',
-              wrong: [['12x^3−4x+5', 'DCONST'], ['3x^3−2x', 'DNOMULT'], ['12x^4−4x^2', 'DNOLOWER'], ['12x^5−4x^3', 'DADD'], ['3x^3−2x+5', 'DNOMULT']] },
-      neg: { st: 'neg', mode: 'expr', form: 'power', q: 'Differentiate ' + y + ' = ' + P(x, '−2') + '.', ans: '−2x^−3', wrong: [['−2x^−1', 'DNEGPOW'], ['2x^−3', 'DNEGCOEF'], ['x^−3', 'DNOMULT']] },
-      gradpt: { st: 'gradpt', q: 'Find the gradient of ' + f + '(' + x + ') = ' + P(x, 2) + ' − 3' + x + ' at ' + x + ' = 4.', ans: '5', wrong: [['4', 'GRADFVAL'], ['13', 'DADD']] },
+                   [lim + F(f + '(' + x + ' + ' + X('h') + ') − ' + f + '(' + x + ')', x), 'FPDIVX'], [lim + F(f + '(' + x + ') + ' + X('h') + ' − ' + f + '(' + x + ')', X('h')), 'FPSQ']] },
+      rule: { st: 'rule', mode: 'expr', form: 'collect', q: 'Differentiate ' + f + '(' + x + ') = 2' + P(x, 3) + ' − 6' + x + ' + 1.', ans: '6x^2−6',
+              wrong: [['6x^2−6+1', 'DCONST'], ['6x^2−5', 'DCONST'], ['6x^3−6x', 'DNOLOWER'], ['2x^2−6', 'DNOMULT'], ['2x^2−6+1', 'DNOMULT']] },
+      neg: { st: 'neg', mode: 'expr', form: 'power', q: 'Differentiate ' + y + ' = ' + F(3, P(x, 2)) + '. Rewrite it as 3' + P(x, '−2') + ' first.', ans: '−6x^−3', wrong: [['−6x^−1', 'DNEGPOW'], ['6x^−3', 'DNEGCOEF'], ['3x^−3', 'DNOMULT']] },
+      div: { st: 'neg', mode: 'expr', q: 'Differentiate ' + y + ' = ' + F(P(x, 2) + ' + 3' + x, x) + '. Divide by ' + x + ' first.', ans: '1', wrong: [['2x+3', 'DIVFIRST']] },
+      gradpt: { st: 'gradpt', q: f + '(' + x + ') = ' + P(x, 3) + ' − 2' + x + '. Find ' + f + '′(2).', ans: '10', wrong: [['4', 'GRADFVAL'], ['12', 'DNOMULT']] },
       tang: { st: 'tang', kind: 'mc', q: 'What is the equation of the tangent to ' + f + '(' + x + ') = ' + P(x, 2) + ' at ' + x + ' = 1?',
               opts: [[y + ' = 2' + x, 'TANC'], [y + ' = 2' + x + ' − 1', null], [y + ' = 2' + x + ' + 1', 'TANSIGN'], [y + ' = ' + P(x, 2) + ' − 1', 'TANCURVE']] },
-      turn: { st: 'turn', mode: 'eq', q: f + '(' + x + ') = ' + P(x, 2) + ' − 6' + x + ' + 1. Find the ' + x + '-value of the turning point. Start with ' + f + '′(' + x + ') = 0.', eq: '2x−6=0', wrong: [['-3', 'SIGNSOLVE'], ['6', 'DNOMULT']] }
+      turn: { st: 'turn', mode: 'eq', q: f + '(' + x + ') = ' + P(x, 2) + ' − 6' + x + ' + 1. Find the ' + x + '-value of the stationary point. Start with ' + f + '′(' + x + ') = 0.', eq: '2x−6=0',
+              wrong: [['−3', 'SIGNSOLVE'], ['6', 'DNOMULT']] },
+      infl: { st: 'infl', kind: 'mc', q: 'How do you find the x-value of the point of inflection of a cubic graph?', opts: [['Solve ' + f + '′(' + x + ') = 0', 'INFLF1'], ['Solve ' + f + '″(' + x + ') = 0', null], ['Solve ' + f + '(' + x + ') = 0', 'TURNF0']] }
     },
-    plan: function () { return ['fp', 'rule', 'neg', 'gradpt', 'tang', 'turn']; }
+    plan: function () { return ['avg', 'lim', 'fp', 'rule', 'neg', 'div', 'gradpt', 'tang', 'turn', 'infl']; }
   });
 })();
 

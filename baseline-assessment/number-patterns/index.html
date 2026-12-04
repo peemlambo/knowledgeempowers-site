@@ -184,57 +184,68 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=4"></script>
+<script src="/assets/check.js?v=5"></script>
 <script>
 (function () {
-  var h = KECheck.h, X = h.X, n = X('n'), T = function (s) { return X('T') + '<sub>' + s + '</sub>'; };
-  var sig = '<span class="nw" style="display:inline-flex;align-items:center;gap:.15em"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1"><small>10</small><span style="font-size:1.5em">Σ</span><small>' + X('k') + ' = 3</small></span>(2' + X('k') + ' + 1)</span>';
+  var h = KECheck.h, X = h.X, P = h.P, F = h.F, n = X('n'), T = function (s) { return X('T') + '<sub>' + s + '</sub>'; };
+  var B = 'Number patterns, sequences and series';
+  function sig(top, bot, body) { return '<span class="nw" style="display:inline-flex;align-items:center;gap:.15em"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1"><small>' + top + '</small><span style="font-size:1.5em">Σ</span><small>' + bot + '</small></span>' + body + '</span>'; }
   KECheck({
-    id: 'number-patterns', topicNo: 31, title: 'Number patterns, sequences and series', pad: 'numbers',
+    id: 'number-patterns', topicNo: 31, title: 'Number patterns, sequences and series', pad: 'algebra2', var: 'n', stopAfter: 3,
     h1: 'Find the step where number patterns go wrong',
-    tasksText: '4 to 5 short tasks', gradesText: 'Grades 8 to 12', grades: [8, 9, 10, 11, 12],
-    kbd: 'On a computer, just type: 5 + 19 × 3. ^ for a power, Enter for a new line.',
-    rules: ['Write your working, one step per line.', 'Tap a<sup>n</sup> for a power, like 2<sup>5</sup>.',
+    tasksText: '3 to 8 short tasks', gradesText: 'Grades 8 to 12', grades: [8, 9, 10, 11, 12],
+    kbd: 'On a computer, just type: 3n + 2, or 4 + 19 × 5. ^ for a power, Enter for a new line.',
+    rules: ['Tap <b><i>n</i></b> for the letter n, like 3' + n + ' + 2. Tap a<sup>n</sup> for a power.', 'Terms are separated by semicolons: 5; 8; 11; …',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'next', can: 'Continues a pattern', short: 'Continuing patterns' },
-      { id: 'arith', can: 'Finds a term of an arithmetic sequence', short: 'Arithmetic sequences' },
-      { id: 'gen', can: 'Writes the general term', short: 'General term' },
-      { id: 'quad', can: 'Works with quadratic patterns', short: 'Quadratic patterns' },
-      { id: 'geom', can: 'Works with geometric sequences', short: 'Geometric sequences' },
-      { id: 'series', can: 'Adds up a series', short: 'Series' },
-      { id: 'sigma', can: 'Reads sigma notation', short: 'Sigma notation' }],
+      { id: 'lin', can: 'Finds the general term of a linear pattern', short: 'Linear patterns', book: B },
+      { id: 'quad', can: 'Works with quadratic patterns', short: 'Quadratic patterns', book: B },
+      { id: 'arith', can: 'Works with arithmetic sequences', short: 'Arithmetic sequences', book: B },
+      { id: 'geom', can: 'Works with geometric sequences', short: 'Geometric sequences', book: B },
+      { id: 'sigma', can: 'Reads sigma notation', short: 'Sigma notation', book: B },
+      { id: 'aser', can: 'Adds an arithmetic series', short: 'Arithmetic series', book: B },
+      { id: 'gser', can: 'Adds a geometric series', short: 'Geometric series', book: B },
+      { id: 'sinf', can: 'Finds the sum to infinity', short: 'Sum to infinity', book: B },
+      { id: 'prob', can: 'Solves problems with sequences', short: 'Sequence problems', book: B }],
     mis: {
-      NEXTDOUBLE: ['Doubles the last term instead of finding the rule', 'Patterns: find what is added (or multiplied) each time.'],
-      NEXTGAP: ['Gives the gap, not the next term', 'Patterns: add the gap to the last term.'],
-      NTERMN: ['Uses ' + n + ' instead of ' + n + ' − 1 in the formula', 'Arithmetic: ' + T('n') + ' = a + (' + n + ' − 1)d.'],
-      NTERMNOA: ['Forgets the first term', 'Arithmetic: ' + T('n') + ' = a + (' + n + ' − 1)d starts from a.'],
-      GENA: ['Uses the first term as the constant', 'General term: ' + T('n') + ' = d' + n + ' + (a − d).'],
-      GENSWAP: ['Swaps the difference and the first term', 'General term: the number in front of ' + n + ' is the difference.'],
-      QUADA: ['Forgets to halve the second difference', 'Quadratic patterns: 2a = second difference.'],
-      QUADFIRST: ['Uses the first difference instead of the second', 'Quadratic patterns: find the differences of the differences.'],
-      GEOMN: ['Uses ' + n + ' instead of ' + n + ' − 1 as the power', 'Geometric: ' + T('n') + ' = a' + 'r<sup>' + n + ' − 1</sup>.'],
-      GEOMARITH: ['Treats a geometric sequence as arithmetic', 'Geometric: each term is multiplied by the same ratio.'],
-      SUMNOHALF: ['Forgets to halve in the series formula', 'Arithmetic series: S = ' + n + '/2 [2a + (' + n + ' − 1)d].'],
-      SUMN: ['Uses ' + n + ' instead of ' + n + ' − 1 in the series formula', 'Arithmetic series: S = ' + n + '/2 [2a + (' + n + ' − 1)d].'],
-      SUMTERM: ['Gives the last term instead of the sum', 'Series: the sum adds all the terms together.'],
-      SIGMACOUNT: ['Subtracts the limits without adding 1', 'Sigma: number of terms = top − bottom + 1.'],
-      SIGMATOP: ['Uses the top number as the number of terms', 'Sigma: the count starts at the bottom number.']
+      DIFFFIRST: ['Uses the first term as the number in front of ' + n, 'The difference is the number in front of ' + n + ', not the first term.'],
+      CONSTA: ['Uses the first term as the constant', 'Linear patterns: ' + T('n') + ' = d' + n + ' + (a − d).'],
+      NTERMN: ['Uses ' + n + ' instead of ' + n + ' − 1', 'Use (' + n + ' − 1), not ' + n + ': the first term has no d added.'],
+      NTERMNOA: ['Forgets the first term', T('n') + ' = a + (' + n + ' − 1)d starts from a.'],
+      QUADA: ['Uses the second difference as a', 'a is half of the second difference, not the second difference itself.'],
+      GEOMAR: ['Raises a × r to the power instead of only r', 'Geometric: raise only r to the power: 3 × ' + P(2, 7) + ', not ' + P(6, 7) + '.'],
+      GEOMN: ['Uses ' + n + ' instead of ' + n + ' − 1 as the power', 'Geometric: ' + T('n') + ' = a' + P('r', n + ' − 1') + '.'],
+      SIGLAST: ['Works out only the last term instead of adding them all', 'Sigma: substitute each value of k and add the terms.'],
+      SIGCOUNT: ['Miscounts the terms in sigma notation', 'Sigma: the number of terms is top − bottom + 1.'],
+      SUMNOHALF: ['Forgets to halve in the series formula', 'Arithmetic series: ' + X('S') + '<sub>' + n + '</sub> = ' + F(n, 2) + '[2a + (' + n + ' − 1)d].'],
+      SUMN: ['Uses ' + n + ' instead of ' + n + ' − 1 in the series formula', 'Arithmetic series: the bracket is 2a + (' + n + ' − 1)d.'],
+      SUMTERM: ['Gives the last term instead of the sum', 'Find ' + n + ' first. It is the number of terms, not the last term.'],
+      GEOSUMEXP: ['Uses ' + n + ' − 1 as the power in the sum formula', 'The exponent in ' + X('S') + '<sub>' + n + '</sub> is ' + n + ', not ' + n + ' − 1.'],
+      SINFSIGN: ['Uses 1 + r instead of 1 − r', 'Sum to infinity: ' + X('S') + '<sub>∞</sub> = ' + F('a', '1 − r') + ', for −1 &lt; r &lt; 1.'],
+      SINFNO: ['Uses the sum to infinity when r is not between −1 and 1', 'Check −1 &lt; r &lt; 1 before you use ' + X('S') + '<sub>∞</sub>.'],
+      DIFFSTEPS: ['Forgets to divide by the number of steps between the terms', 'From ' + T(3) + ' to ' + T(7) + ' there are 4 differences.']
     },
     tasks: {
-      next: { st: 'next', q: 'What is the next term? 4, 9, 14, 19, …', ans: '24', wrong: [['38', 'NEXTDOUBLE'], ['5', 'NEXTGAP']] },
-      arith: { st: 'arith', q: 'Find the 20th term of 5, 8, 11, …', ans: '62', wrong: [['65', 'NTERMN'], ['57', 'NTERMNOA'], ['60', 'NTERMNOA']] },
-      gen: { st: 'gen', kind: 'mc', q: 'Which is the general term of 7, 11, 15, …?', opts: [[T('n') + ' = 4' + n + ' + 7', 'GENA'], [T('n') + ' = 4' + n + ' + 3', null], [T('n') + ' = 7' + n + ' + 4', 'GENSWAP']] },
-      quad: { st: 'quad', q: 'The pattern 3, 7, 13, 21, … has ' + T('n') + ' = a' + n + '<sup>2</sup> + b' + n + ' + c. Find a.', ans: '1', wrong: [['2', 'QUADA'], ['4', 'QUADFIRST']] },
-      geom: { st: 'geom', q: 'Find the 6th term of 3, 6, 12, …', ans: '96', wrong: [['192', 'GEOMN'], ['18', 'GEOMARITH']] },
-      series: { st: 'series', q: 'Find the sum of the first 10 terms of 2 + 5 + 8 + …', ans: '155', wrong: [['310', 'SUMNOHALF'], ['170', 'SUMN'], ['29', 'SUMTERM']] },
-      sigma: { st: 'sigma', kind: 'mc', q: 'How many terms are in ' + sig + '?', opts: [['7', 'SIGMACOUNT'], ['10', 'SIGMATOP'], ['8', null]] }
+      next: { st: 'lin', q: 'What is the next term? 4; 9; 14; 19; …', ans: '24', wrong: [['38', 'SIGLAST'], ['5', 'NTERMNOA']] },
+      gen1: { st: 'lin', mode: 'expr', q: 'Find the general term ' + T('n') + ' of 5; 8; 11; 14; … Write only the right-hand side, like 2' + n + ' + 7.', ans: '3x+2',
+              wrong: [['5x+3', 'DIFFFIRST'], ['3x+5', 'CONSTA'], ['5x−2', 'DIFFFIRST']] },
+      t20: { st: 'arith', q: 'For 4; 9; 14; …, find ' + T(20) + '.', ans: '99', wrong: [['104', 'NTERMN'], ['95', 'NTERMNOA'], ['100', 'NTERMNOA']] },
+      which: { st: 'lin', mode: 'eq', q: 'Which term of 5; 8; 11; … is 65? Start with 3' + n + ' + 2 = 65.', eq: '3x+2=65', wrong: [['20', 'NTERMN'], ['22', 'NTERMN']] },
+      quad1: { st: 'quad', mode: 'expr', q: 'Find ' + T('n') + ' of 3; 6; 11; 18; 27; … Write only the right-hand side.', ans: 'x^2+2', wrong: [['2x^2−3x+4', 'QUADA'], ['2x^2+1', 'QUADA']] },
+      geom1: { st: 'geom', q: 'For 3; 6; 12; …, find ' + T(8) + '.', ans: '384', wrong: [['279936', 'GEOMAR'], ['768', 'GEOMN']] },
+      sig1: { st: 'sigma', q: 'Calculate ' + sig(4, X('k') + ' = 1', '(2' + X('k') + ' + 1)') + '.', ans: '24', wrong: [['9', 'SIGLAST'], ['15', 'SIGCOUNT'], ['35', 'SIGCOUNT']] },
+      sigc: { st: 'sigma', kind: 'mc', q: 'How many terms are in ' + sig(20, X('k') + ' = 3', X('k')) + '?', opts: [['17', 'SIGCOUNT'], ['18', null], ['20', 'SIGCOUNT']] },
+      aser1: { st: 'aser', q: 'Find the sum of the first 20 terms of 2; 5; 8; …', ans: '610', wrong: [['1220', 'SUMNOHALF'], ['640', 'SUMN'], ['59', 'SUMTERM']] },
+      gser1: { st: 'gser', q: 'Find the sum of the first 6 terms of 2; 6; 18; …', ans: '728', wrong: [['242', 'GEOSUMEXP'], ['486', 'SUMTERM']] },
+      sinf1: { st: 'sinf', q: 'Find the sum to infinity of 12 + 6 + 3 + …', ans: '24', wrong: [['8', 'SINFSIGN'], ['21', 'SUMTERM']] },
+      sinf2: { st: 'sinf', kind: 'mc', q: 'Does 3 + 6 + 12 + … have a sum to infinity?', opts: [['Yes, it is −3', 'SINFNO'], ['No, because r = 2', null], ['Yes, it is infinite', 'SINFNO']] },
+      prob1: { st: 'prob', q: 'An arithmetic sequence has ' + T(3) + ' = 11 and ' + T(7) + ' = 27. Find d.', ans: '4', wrong: [['16', 'DIFFSTEPS'], ['16/5', 'DIFFSTEPS']] }
     },
     plan: function (g) {
-      if (g <= 9) return ['next', 'arith', 'gen'];
-      if (g === 10) return ['next', 'arith', 'gen'];
-      if (g === 11) return ['arith', 'gen', 'quad'];
-      return ['arith', 'gen', 'geom', 'series', 'sigma'];
+      if (g <= 9) return ['next', 'gen1', 'which'];
+      if (g === 10) return ['next', 'gen1', 'which', 't20'];
+      if (g === 11) return ['gen1', 'which', 'quad1', 't20'];
+      return ['t20', 'geom1', 'sig1', 'sigc', 'aser1', 'gser1', 'sinf1', 'sinf2', 'prob1'];
     }
   });
 })();

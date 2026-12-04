@@ -207,7 +207,7 @@
       else if (t.t === 'op') h += (k === 0 || prev.t === 'op' || prev.t === '(' || prev.t === '=') && t.v === '−' ? '−' : ' ' + t.v + ' ';
       else if (t.t === 'pow') h += '<sup>' + sl(t.v, 'e') + '</sup>';
       else if (t.t === 'sf') h += ' × 10<sup>' + sl(t.v, 'e') + '</sup>';
-      else if (t.t === 'x') h += '<i>x</i>';
+      else if (t.t === 'x') h += '<i>' + VAR + '</i>';
       else if (t.t === '=') h += ' = ';
       else if (t.t === 'or') h += ' <span class="orw">or</span> ';
       else h += t.t;
@@ -262,13 +262,15 @@
     algebra: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', 'next', '+', 'nl'],
     algebra2: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', '√', '+', 'or', 'next', ',', 'nl']
   };
+  var VAR = 'x';   // the letter a check shows: x, n for patterns, π for measurement
   function padHtml(name) {
-    return PADS[name].map(function (k) { var d = KEYS[k] || [k]; return '<button type="button" data-k="' + d[0] + '" class="' + (d[1] || '') + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
+    return PADS[name].map(function (k) { var d = KEYS[k] || [k]; if (k === 'x') d = ['x', 'op', '<i>' + VAR + '</i>', 'Letter ' + VAR]; return '<button type="button" data-k="' + d[0] + '" class="' + (d[1] || '') + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
   }
 
   /* ---------- the check ---------- */
   window.KECheck = function (C) {
     var app = document.getElementById('app');
+    VAR = C.var || 'x';
     var MIS = C.mis, STAGES = C.stages, T = C.tasks;
     var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                   set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -539,7 +541,8 @@
       var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
       var alg = C.pad === 'algebra' || C.pad === 'algebra2';
-      if (k === 'x') k = alg ? 'x' : '×';
+      if (k === 'x') k = alg && VAR === 'x' ? 'x' : '×';
+      if (VAR !== 'x' && (k === VAR || (VAR === 'π' && k === 'p'))) k = 'x';
       if (k === '|' && C.pad === 'algebra2') k = 'or';
       if (map[k]) k = map[k];
       if (/^[\d,+−×÷()\/ =%√]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x' || k === 'or') {
