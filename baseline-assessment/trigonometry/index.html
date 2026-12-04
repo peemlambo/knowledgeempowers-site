@@ -182,7 +182,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=1"></script>
+<script src="/assets/check.js?v=2"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, X = h.X;
@@ -198,7 +198,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   KECheck({
     id: 'trigonometry', topicNo: 34, title: 'Trigonometry', pad: 'numbers',
     h1: 'Find the step where trigonometry goes wrong',
-    tasksText: '4 to 6 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
+    tasksText: '4 to 8 short tasks', gradesText: 'Grades 10 to 12', grades: [10, 11, 12],
     kbd: 'On a computer, just type: 10 × 1/2. Enter for a new line.',
     rules: ['Look at the diagram, then write your working.', 'Use the exact value given, like sin 30° = ' + F(1, 2) + '.',
             'Tap <b>New line</b> after each step.', 'Each line should still equal the answer you are finding.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
@@ -209,6 +209,8 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       { id: 'solve', can: 'Finds an angle from a ratio', short: 'Finding an angle' },
       { id: 'quad', can: 'Knows the signs in each quadrant', short: 'Quadrants' },
       { id: 'red', can: 'Uses reduction formulas', short: 'Reduction formulas' },
+      { id: 'ident', can: 'Uses trig identities', short: 'Identities' },
+      { id: 'sine', can: 'Uses the sine rule', short: 'Sine rule' },
       { id: 'area', can: 'Uses the area rule', short: 'Area rule' }],
     mis: {
       SINCOS: ['Mixes up sine and cosine', 'sin = opposite ÷ hypotenuse; cos = adjacent ÷ hypotenuse.'],
@@ -222,6 +224,10 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       CASTSIGN: ['Mixes up which ratios are positive in each quadrant', 'Quadrants: all positive, then sin, then tan, then cos (going anticlockwise).'],
       REDSIGN: ['Gets the sign wrong in a reduction formula', 'Reduction: sin(180° − ' + th + ') = sin ' + th + ', positive in the second quadrant.'],
       COFUNC: ['Swaps sine and cosine in a reduction formula', 'Reduction: 180° ± ' + th + ' keeps the same ratio; 90° ± ' + th + ' swaps it.'],
+      IDENTSWAP: ['Mixes up sin² and cos² in the identity', 'Identities: 1 − cos²' + th + ' = sin²' + th + '.'],
+      IDENTONE: ['Cancels terms that can’t be cancelled', 'Identities: replace 1 − cos²' + th + ' first, then simplify.'],
+      SINEFLIP: ['Uses the sine rule upside down', 'Sine rule: b ÷ sin B = a ÷ sin A, so b = a sin B ÷ sin A.'],
+      SINEHALF: ['Leaves out dividing by sin A', 'Sine rule: b = a × sin B ÷ sin A.'],
       AREAPART: ['Leaves out part of the area rule (the ½ or sin C)', 'Area rule: area = ½ ab sin C.'],
       AREASIDES: ['Multiplies the two sides only', 'Area rule: area = ½ ab sin C.']
     },
@@ -233,11 +239,13 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       solve: { st: 'solve', kind: 'mc', q: 'sin ' + th + ' = 0,5 and ' + th + ' is acute. What is ' + th + '?', opts: [['60°', 'SPECMIX'], ['30°', null], ['0,5°', 'RATIOANGLE']] },
       quad: { st: 'quad', kind: 'mc', q: 'In which quadrant is sin ' + th + ' negative and cos ' + th + ' positive?', opts: [['Second', 'CASTSIGN'], ['Third', 'CASTSIGN'], ['Fourth', null]] },
       red: { st: 'red', kind: 'mc', q: 'Simplify sin(180° − ' + th + ').', opts: [['−sin ' + th, 'REDSIGN'], ['sin ' + th, null], ['cos ' + th, 'COFUNC']] },
+      ident: { st: 'ident', kind: 'mc', q: 'Simplify (1 − cos²' + th + ') ÷ sin ' + th + '.', opts: [['cos ' + th, 'IDENTSWAP'], ['sin ' + th, null], ['1', 'IDENTONE']] },
+      sine: { st: 'sine', q: 'In triangle ABC, a = 10, sin A = ' + F(1, 2) + ' and sin B = ' + F(3, 4) + '. Use the sine rule to find b.', ans: '15', wrong: [['20/3', 'SINEFLIP'], ['7,5', 'SINEHALF']] },
       area: { st: 'area', q: 'A triangle has sides 8 cm and 6 cm with 30° between them. Find its area in cm². Use sin 30° = ' + F(1, 2) + '.', ans: '12', wrong: [['24', 'AREAPART'], ['48', 'AREASIDES']] }
     },
     plan: function (g) {
       if (g <= 10) return ['ratio', 'special', 'side', 'solve'];
-      return ['ratio', 'special', 'side', 'quad', 'red', 'area'];
+      return ['ratio', 'special', 'side', 'quad', 'red', 'ident', 'sine', 'area'];
     }
   });
 })();

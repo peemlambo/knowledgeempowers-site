@@ -182,7 +182,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=1"></script>
+<script src="/assets/check.js?v=2"></script>
 <script>
 (function () {
   var h = KECheck.h, X = h.X, P = h.P, x = X('x');
@@ -202,7 +202,8 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       { id: 'fact', can: 'Factorises', short: 'Factorising' },
       { id: 'lin', can: 'Solves linear equations', short: 'Solving equations' },
       { id: 'pow', can: 'Uses the exponent laws', short: 'Exponent laws' },
-      { id: 'quad', can: 'Solves equations with ' + P(x, 2), short: 'Square roots in equations' }],
+      { id: 'quad', can: 'Solves quadratic equations', short: 'Quadratic equations' },
+      { id: 'ineq', can: 'Solves inequalities', short: 'Inequalities' }],
     mis: {
       NOTDONE: ['Stops before simplifying fully', 'Simplifying: collect like terms until each kind appears once.'],
       JOIN: ['Reads 3' + x + ' as the digits 3 and 4 side by side', 'Substituting: 3' + x + ' means 3 × ' + x + '.'],
@@ -228,7 +229,13 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       ADDEXPPOW: ['Adds the exponents in a power of a power', 'Exponent laws: a power of a power multiplies the exponents.'],
       NEGROOT: ['Forgets the negative square root', 'Square roots: ' + P(x, 2) + ' = 16 gives ' + x + ' = 4 or ' + x + ' = −4.'],
       HALVE: ['Halves instead of taking the square root', 'Square roots: which number times itself gives 16?'],
-      SQUARE: ['Squares instead of taking the square root', 'Solving: take the square root of both sides.']
+      SQUARE: ['Squares instead of taking the square root', 'Solving: take the square root of both sides.'],
+      QSIGN: ['Takes the signs from the brackets instead of solving each one', 'Solving: (' + x + ' − 2)(' + x + ' − 3) = 0 gives ' + x + ' = 2 or ' + x + ' = 3.'],
+      QONE: ['Finds only one solution', 'Quadratic equations: a factorised quadratic usually gives two solutions.'],
+      INEQFLIP: ['Forgets to flip the sign when dividing by a negative', 'Inequalities: dividing by a negative number flips the sign.'],
+      INEQSIGN: ['Loses the minus sign when dividing', 'Inequalities: 6 ÷ (−2) = −3.'],
+      EXPDIV: ['Divides by the base instead of finding the power', 'Exponential equations: write 32 as a power of 2.'],
+      EXPMUL: ['Multiplies the base by the answer', 'Exponential equations: 2 to which power gives 32?']
     },
     tasks: {
       subs: { st: 'subs', q: 'Find the value of 3' + x + ' + 2 when ' + x + ' = 4.', ans: '14', wrong: [['36', 'JOIN'], ['9', 'ADDCOEF'], ['18', 'ADDFIRST']] },
@@ -243,12 +250,16 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       lin2: { st: 'lin', mode: 'eq', q: 'Solve 5' + x + ' + 3 = 2' + x + ' + 12.', eq: '5x+3=2x+12', wrong: [['9/7', 'MOVESIGN'], ['5', 'MOVESIGN'], ['15/7', 'MOVESIGN'], ['9', 'STOPDIV'], ['27', 'MULNOTDIV']] },
       pow: { st: 'pow', mode: 'expr', form: 'power', q: 'Simplify ' + P(x, 3) + ' × ' + P(x, 4) + '.', ans: 'x^7', wrong: [['x^12', 'MULTEXP'], ['2x^7', 'ADDBASE'], ['2x^12', 'MULTEXP']] },
       pow2: { st: 'pow', mode: 'expr', form: 'power', q: 'Simplify ' + P('(2' + P(x, 3) + ')', 2) + '.', ans: '4x^6', wrong: [['2x^6', 'POWCOEF'], ['4x^5', 'ADDEXPPOW'], ['2x^5', 'ADDEXPPOW']] },
+      qmc: { st: 'quad', kind: 'mc', q: 'Solve ' + P(x, 2) + ' − 5' + x + ' + 6 = 0.', opts: [[x + ' = −2 or ' + x + ' = −3', 'QSIGN'], [x + ' = 2 or ' + x + ' = 3', null], [x + ' = 1 or ' + x + ' = 6', 'FACTWRONG'], [x + ' = 3', 'QONE']] },
+      ineq: { st: 'ineq', kind: 'mc', q: 'Solve −2' + x + ' &gt; 6.', opts: [[x + ' &gt; −3', 'INEQFLIP'], [x + ' &lt; −3', null], [x + ' &gt; 3', 'INEQSIGN'], [x + ' &lt; 3', 'INEQSIGN']] },
+      expeq: { st: 'pow', q: 'Solve ' + P(2, x) + ' = 32. Write the value of ' + x + '.', ans: '5', wrong: [['16', 'EXPDIV'], ['64', 'EXPMUL']] },
       quad: { st: 'quad', kind: 'mc', q: 'Solve ' + P(x, 2) + ' = 16.', opts: [[x + ' = 4', 'NEGROOT'], [x + ' = 8', 'HALVE'], [x + ' = ±4', null], [x + ' = 256', 'SQUARE']] }
     },
     plan: function (g) {
       if (g <= 7) return ['subs', 'like', 'exp', 'lin'];
       if (g <= 9) return ['subs', 'like', 'exp2', 'fact9', 'lin', 'lin2', 'pow'];
-      return ['exp2', 'fact', 'lin2', 'pow', 'pow2', 'quad'];
+      if (g === 10) return ['exp2', 'fact', 'lin2', 'ineq', 'pow', 'pow2', 'expeq'];
+      return ['fact', 'lin2', 'qmc', 'quad', 'ineq', 'pow2', 'expeq'];
     }
   });
 })();

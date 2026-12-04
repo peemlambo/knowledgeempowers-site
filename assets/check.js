@@ -200,14 +200,15 @@
       for (var i = 0; i < parts; i++) h += '<rect x="' + (2 + i * w) + '" y="2" width="' + w + '" height="56" fill="' + (i < shaded ? '#C98A8A' : '#fff') + '" stroke="#222" stroke-width="1.5"/>';
       return h + '</svg>';
     },
-    graph: function (fn, marks, small, R) {   // axes from −R to R (5 by default); fn(x) gives y; marks: [[x, y, label, dx, dy]]
+    graph: function (fn, marks, small, R, asy) {   // axes from −R to R (5 by default); fn(x) gives y; marks: [[x, y, label, dx, dy]]
       R = R || 5;
       var S = small ? 150 : 240, u = S / (2 * R + 2), o = S / 2, fs = small ? 11 : 13, h = '<svg class="vis' + (small ? ' sm' : '') + '" viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="Graph">';
       for (var k = -R; k <= R; k++) { var p = o + k * u; h += '<line x1="' + p + '" y1="' + u + '" x2="' + p + '" y2="' + (S - u) + '" stroke="#EEE6E6"/><line x1="' + u + '" y1="' + p + '" x2="' + (S - u) + '" y2="' + p + '" stroke="#EEE6E6"/>'; }
       h += '<line x1="' + (u * .4) + '" y1="' + o + '" x2="' + (S - u * .4) + '" y2="' + o + '" stroke="#222" stroke-width="1.5"/><line x1="' + o + '" y1="' + (S - u * .4) + '" x2="' + o + '" y2="' + (u * .4) + '" stroke="#222" stroke-width="1.5"/>' +
         '<text x="' + (S - 2) + '" y="' + (o + fs + 2) + '" font-size="' + fs + '" text-anchor="end" font-style="italic">x</text><text x="' + (o - 5) + '" y="' + (fs) + '" font-size="' + fs + '" font-style="italic" text-anchor="end">y</text>';
-      var d = '', first = true;
-      for (var x = -R; x <= R + 0.001; x += R / 200) { var yv = fn(x); if (yv < -R || yv > R) { first = true; continue; } d += (first ? 'M' : 'L') + (o + x * u).toFixed(1) + ' ' + (o - yv * u).toFixed(1); first = false; }
+      if (asy) { if (asy.h != null) h += '<line x1="' + u + '" y1="' + (o - asy.h * u) + '" x2="' + (S - u) + '" y2="' + (o - asy.h * u) + '" stroke="#8A8080" stroke-dasharray="4 3"/>'; if (asy.v != null) h += '<line x1="' + (o + asy.v * u) + '" y1="' + u + '" x2="' + (o + asy.v * u) + '" y2="' + (S - u) + '" stroke="#8A8080" stroke-dasharray="4 3"/>'; }
+      var d = '', first = true, prev = null;
+      for (var x = -R; x <= R + 0.001; x += R / 200) { var yv = fn(x); if (!isFinite(yv) || yv < -R || yv > R || (prev !== null && Math.abs(yv - prev) > R)) { first = true; prev = isFinite(yv) ? yv : null; continue; } prev = yv; d += (first ? 'M' : 'L') + (o + x * u).toFixed(1) + ' ' + (o - yv * u).toFixed(1); first = false; }
       h += '<path d="' + d + '" fill="none" stroke="#7A0000" stroke-width="' + (small ? 2 : 2.5) + '"/>';
       (marks || []).forEach(function (m) {
         var mx = o + m[0] * u, my = o - m[1] * u;
@@ -548,7 +549,7 @@
       var fixes = [], seen = {};
       issues.concat().sort(function (a, b) { return RANK[b.r.r] - RANK[a.r.r] || S.list.indexOf(a.id) - S.list.indexOf(b.id); })
         .forEach(function (x) { var f = mis(x.r.code)[1]; if (!seen[f]) { seen[f] = 1; fixes.push(f); } });
-      var firstGap = gaps[0] || issues[0], low = C.title.toLowerCase();
+      var firstGap = gaps[0] || issues[0], low = C.low || C.title.toLowerCase();
       var date = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
 
       var h = '<div class="rh"><div class="kick">Free ' + esc(low) + ' check · Grade ' + S.grade + '</div><h1>' + nm + '’s ' + esc(low) + ' check</h1>' +
