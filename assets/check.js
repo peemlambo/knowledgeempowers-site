@@ -260,8 +260,10 @@
     fractions: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'sf', '0', ',', 'next', '+', 'nl'],
     numbers: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', '%', '0', ',', 'next', '+', 'nl'],
     algebra: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', 'next', '+', 'nl'],
-    algebra2: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', '√', '+', 'or', 'next', ',', 'nl']
+    algebra2: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', '√', '+', 'or', 'next', ',', 'nl'],
+    cols: ['7', '8', '9', 'left', 'next', '4', '5', '6', 'up', 'down', '1', '2', '3', '0', 'del']   // column method: digits and moving between boxes
   };
+  KEYS.left = ['left', 'op', '←', 'Box to the left']; KEYS.up = ['up', 'op', '↑', 'Box above']; KEYS.down = ['down', 'op', '↓', 'Box below'];
   var VAR = 'x';   // the letter a check shows: x, n for patterns, π for measurement
   function padHtml(name) {
     return PADS[name].map(function (k) { var d = KEYS[k] || [k]; if (k === 'x') d = ['x', 'op', '<i>' + VAR + '</i>', 'Letter ' + VAR]; return '<button type="button" data-k="' + d[0] + '" class="' + (d[1] || '') + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
@@ -352,6 +354,90 @@
       }
     }
 
+    /* ---- column method: + − × ÷ set out in columns, like on paper ---- */
+    function lay(t) {   // the rows of the sum; e = boxes to fill, sm = small carry/borrow boxes, d = the question's digits
+      var c = t.col, a = c.a, b = c.b, op = c.op, rows, N;
+      if (op === '÷') { N = a.length; rows = [{ k: 'r', e: 1 }, { rule: 1, roof: 1 }, { k: 'c', e: 1, sm: 1, bx: 1 }, { k: 'a', d: a, sign: b, bx: 1 }]; }
+      else if (op === '×' && b.length > 1) { N = a.length + b.length + 1; rows = [{ k: 'c', e: 1, sm: 1 }, { k: 'a', d: a }, { k: 'b', d: b, sign: '×' }, { rule: 1 }, { k: 'p1', e: 1 }, { k: 'p2', e: 1, sign: '+' }, { rule: 1 }, { k: 'r', e: 1 }]; }
+      else { N = Math.max(a.length, b.length) + (op === '−' ? 0 : 2); rows = [{ k: 'c', e: 1, sm: 1 }, { k: 'a', d: a }, { k: 'b', d: b, sign: op }, { rule: 1 }, { k: 'r', e: 1 }]; }
+      return { N: N, rows: rows, ltr: op === '÷', ed: rows.filter(function (r) { return r.e; }) };
+    }
+    var ROWNAME = { c: 'carry', r: 'answer', p1: 'first row', p2: 'second row' };
+    function colHtml(t, cells, o) {
+      var L = lay(t), N = L.N, h = '<div class="cg" style="--n:' + N + '">';
+      L.rows.forEach(function (r) {
+        if (r.rule) { h += '<div class="cr rule' + (r.roof ? ' roof' : '') + '"><span class="cs"></span><span class="cl" style="grid-column:2/span ' + N + '"></span></div>'; return; }
+        if (!o.edit && r.e && r.k !== 'r' && !colDigs(L, cells, r.k).trim()) return;   // the report leaves out rows the learner didn't use
+        var badRow = o.bad && o.bad.k === r.k;
+        h += '<div class="cr' + (r.sm ? ' sm' : '') + (r.bx ? ' bx' : '') + (badRow && o.bad.i == null ? ' badrow' : '') + '"><span class="cs">' + (r.sign ? esc(r.sign) : '') + '</span>';
+        for (var i = 0; i < N; i++) {
+          if (r.d) {
+            var off = L.ltr ? 0 : N - r.d.length, ch = i >= off && i - off < r.d.length ? r.d.charAt(i - off) : '';
+            h += '<span class="cc fx' + (r.k === 'a' && t.col.op === '−' && cells['c-' + i] ? ' st' : '') + '">' + ch + '</span>';
+            continue;
+          }
+          var key = r.k + '-' + i, v = cells[key] || '';
+          var cls = 'cc in' + (o.sel === key ? ' on' : '') + (badRow && o.bad.i === i ? ' bad' : '');
+          h += o.edit ? '<button type="button" class="' + cls + '" data-c="' + key + '" aria-label="' + ROWNAME[r.k] + ' box ' + (i + 1) + '">' + v + '</button>'
+                      : '<span class="' + cls + '">' + v + '</span>';
+        }
+        if (badRow) h += '<span class="tag">goes wrong here</span>';
+        h += '</div>';
+      });
+      return h + '</div>';
+    }
+    function colDigs(L, c, k) { var s = ''; for (var i = 0; i < L.N; i++) s += c[k + '-' + i] || ' '; return s; }
+    function colVal(L, c, k) {   // read a row by place value; blanks on the left are fine, a gap between digits is not
+      var s = colDigs(L, c, k), u = s.replace(/ +$/, '');
+      if (!s.trim()) return null;
+      if (/\d +\d/.test(u)) return NaN;
+      return +s.replace(/ /g, '0');
+    }
+    function noCarry(a, b, f) {   // the answer when nothing is carried: each column on its own, the last column written in full
+      var A = String(a), B = String(b), n = Math.max(A.length, B.length), out = '';
+      for (var i = 0; i < n; i++) {
+        var x = +(A.charAt(A.length - 1 - i) || 0), y = +(B.charAt(B.length - 1 - i) || 0), v = f(x, y);
+        out = (i === n - 1 ? String(v) : String(v % 10)) + out;
+      }
+      return +out;
+    }
+    function noCarryMul(a, d) { return noCarry(a, 0, function (x) { return x * d; }); }   // each digit times d, nothing carried
+    function colDiag(t, c) {
+      var L = lay(t), N = L.N, op = t.col.op, A = +t.ans, a = +t.col.a, b = +t.col.b, r = colVal(L, c, 'r');
+      var wl = function (v) { for (var j = 0; j < (t.wrong || []).length; j++) if (+t.wrong[j][0] === v) return t.wrong[j][1]; return null; };
+      var firstBad = function (k, want) {   // the first column that differs, in the order the working goes
+        var s = colDigs(L, c, k).replace(/ /g, '0'), w = String(want);
+        while (w.length < N) w = '0' + w;
+        for (var q = 0; q < N; q++) { var i = L.ltr ? q : N - 1 - q; if (s.charAt(i) !== w.charAt(i)) return i; }
+        return L.ltr ? 0 : N - 1;
+      };
+      if (r === A) return { r: 's' };
+      if (op === '×' && t.col.b.length > 1) {
+        var bu = b % 10, bt = Math.floor(b / 10), good = [a * bu, a * bt * 10], p = [['p1', colVal(L, c, 'p1')], ['p2', colVal(L, c, 'p2')]];
+        for (var q = 0; q < 2; q++) {
+          var k = p[q][0], v = p[q][1];
+          if (v == null || good.indexOf(v) >= 0) continue;
+          if (v === a * bt) return { r: 'g', code: 'PVMUL', cbad: { k: k } };
+          if (v === noCarryMul(a, bu) || v === noCarryMul(a, bt) * 10) return { r: 'g', code: 'NOCARRYMUL', cbad: { k: k } };
+          return { r: 'g', code: 'SLIP', cbad: { k: k } };
+        }
+        var p1 = p[0][1], p2 = p[1][1];
+        if (p1 != null && p2 != null && p1 !== p2 && r !== p1 + p2)
+          return { r: 'g', code: r === noCarry(p1, p2, function (x, y) { return x + y; }) ? 'NOCARRY' : 'SLIP', cbad: { k: 'r', i: firstBad('r', p1 + p2) } };
+        return { r: 'g', code: wl(r) || 'SLIP', cbad: { k: 'r', i: firstBad('r', A) } };
+      }
+      var i0 = firstBad('r', A), code = wl(r);
+      if (!code) {
+        var aD = +(t.col.a.charAt(t.col.a.length - (N - i0)) || 0), bD = +(t.col.b.charAt(t.col.b.length - (N - i0)) || 0), got = +(c['r-' + i0] || 0);
+        if (op === '+' && r === noCarry(a, b, function (x, y) { return x + y; })) code = 'NOCARRY';
+        else if (op === '+' && got === (aD + bD) % 10) code = 'NOCARRY';
+        else if (op === '−' && aD < bD && got === bD - aD) code = 'SMALLBIG';
+        else if (op === '×' && r === noCarryMul(a, b)) code = 'NOCARRYMUL';
+        else if (op === '×' && got === (aD * b) % 10) code = 'NOCARRYMUL';
+      }
+      return { r: 'g', code: code || 'SLIP', cbad: { k: 'r', i: i0 } };
+    }
+
     /* ---- state and screens ---- */
     var S;
     function reset() { S = { name: '', grade: 0, list: [], i: 0, res: {}, lines: [], cur: [], slot: null, brk: false, pick: null, startedAt: 0, stopped: false }; }
@@ -404,20 +490,64 @@
     function ask() {
       var t = task();
       document.body.classList.add('task');
-      S.lines = []; S.cur = []; S.slot = null; S.brk = false; S.pick = null;
+      S.lines = []; S.cur = []; S.slot = null; S.brk = false; S.pick = null; S.cells = {}; S.sel = null; S.cm = false;
       if (t.kind === 'mc') return askMc(t);
       app.innerHTML = head() + '<div class="tw wk"><div class="qt">' + t.q + '</div>' + (t.vis || '') +
+        (t.col ? '<div class="seg" role="group" aria-label="How to show the working"><button type="button" data-m="col">In columns</button><button type="button" data-m="lines">In lines</button></div>' : '') +
         (t.mode === 'eq' ? '<p class="hint eqh">Write each line as an equation, with one = sign.</p>' : '') +
-        '<div class="work" id="work"></div><p class="tip" id="tip" aria-live="polite"></p>' +
-        '<div class="side"><p class="hint kbd">' + C.kbd + '</p>' +
-        '<div class="pad" id="pad">' + padHtml(C.pad) + '</div></div>' +
+        '<div class="work" id="work"></div><div class="colw" id="colw" hidden></div><p class="tip" id="tip" aria-live="polite"></p>' +
+        '<div class="side"><p class="hint kbd" id="kbd"></p>' +
+        '<div class="pad" id="pad"></div></div>' +
         '<div class="acts"><button class="btn" id="done">Done</button></div>' +
         '<button class="idk" id="idk">I haven’t learnt this yet</button></div>';
-      paint();
-      Array.prototype.forEach.call(app.querySelectorAll('#pad [data-k]'), function (b) { b.onclick = function () { key(b.getAttribute('data-k')); }; });
+      Array.prototype.forEach.call(app.querySelectorAll('.seg [data-m]'), function (b) { b.onclick = function () { S.pref = b.getAttribute('data-m'); setMode(S.pref === 'col'); }; });
+      setMode(!!t.col && S.pref !== 'lines');
       document.getElementById('done').onclick = done;
       document.getElementById('idk').onclick = function () { record({ r: 'n' }); };
       window.scrollTo(0, 0);
+    }
+    function setMode(cm) {   // lines or columns: each keeps its own working while the learner switches
+      var t = task(); S.cm = cm;
+      Array.prototype.forEach.call(app.querySelectorAll('.seg [data-m]'), function (b) { var on = (b.getAttribute('data-m') === 'col') === cm; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      document.getElementById('work').hidden = cm; document.getElementById('colw').hidden = !cm;
+      var pad = document.getElementById('pad');
+      pad.className = 'pad' + (cm ? ' cp' : ''); pad.innerHTML = padHtml(cm ? 'cols' : C.pad);
+      Array.prototype.forEach.call(pad.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { key(b.getAttribute('data-k')); }; });
+      document.getElementById('kbd').innerHTML = cm ? 'On a computer, just type the digits. The arrow keys move between boxes.' : C.kbd;
+      if (cm) { if (!S.sel) { var L = lay(t), first = L.ed.filter(function (r) { return !r.sm; })[0]; S.sel = first.k + '-' + (L.ltr ? 0 : L.N - 1); } paintCol(); }
+      else paint();
+    }
+    function paintCol(msg) {
+      var w = document.getElementById('colw'); if (!w) return;
+      w.innerHTML = colHtml(task(), S.cells, { edit: true, sel: S.sel });
+      Array.prototype.forEach.call(w.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { S.sel = b.getAttribute('data-c'); paintCol(); }; });
+      document.getElementById('tip').textContent = msg || '';
+    }
+    function colKey(k) {
+      var L = lay(task()), p = S.sel.split('-'), rk = p[0], i = +p[1], keys = L.ed.map(function (r) { return r.k; }), ri = keys.indexOf(rk), row = L.ed[ri];
+      var step = L.ltr ? 1 : -1, msg = '', j;   // the working goes right to left (left to right when dividing)
+      if (/^\d$/.test(k)) {
+        if (row.sm) S.cells[S.sel] = ((S.cells[S.sel] || '') + k).slice(-2);   // a borrow can be two digits, like 13
+        else { S.cells[S.sel] = k; j = i + step; if (j >= 0 && j < L.N) S.sel = rk + '-' + j; }
+      } else if (k === 'del') {
+        if (S.cells[S.sel]) S.cells[S.sel] = row.sm ? S.cells[S.sel].slice(0, -1) : '';
+        else if (!row.sm) { j = i - step; if (j >= 0 && j < L.N) { S.sel = rk + '-' + j; S.cells[S.sel] = ''; } }
+      } else if (k === 'left' || k === 'next') { j = i + (k === 'left' ? -1 : 1); if (j >= 0 && j < L.N) S.sel = rk + '-' + j; }
+      else if (k === 'up' || k === 'down' || k === 'nl') { j = ri + (k === 'up' ? -1 : 1); if (j >= 0 && j < keys.length) S.sel = keys[j] + '-' + i; }
+      else msg = 'In columns, type one digit in each box.';
+      paintCol(msg);
+    }
+    function colDone() {
+      var t = task(), L = lay(t), c = S.cells, msg = '';
+      var bad = L.ed.filter(function (r) { return !r.sm && isNaN(colVal(L, c, r.k)) && colVal(L, c, r.k) !== null; })[0];
+      if (colVal(L, c, 'r') === null) msg = t.col.op === '÷' ? 'Write your answer above the line.' : 'Write your answer in the bottom row.';
+      else if (bad) msg = 'Leave no gaps between the digits in a row.';
+      else if (!c['r-' + (L.N - 1)]) msg = 'Fill the last box of the answer too.';
+      if (msg) return paintCol(msg);
+      var d = colDiag(t, c), copy = {};
+      for (var q in c) if (c[q]) copy[q] = c[q];
+      d.col = copy;
+      record(d);
     }
     function eqMode() { var t = task(); return t && t.mode === 'eq'; }
     function paint(msg) {
@@ -436,6 +566,7 @@
     function lastTok() { return S.cur[S.cur.length - 1]; }
     function closes(L) { return L && (L.t === 'fr' || L.t === ')' || L.t === 'pow' || L.t === 'sf' || L.t === 'x' || L.t === '%'); }
     function key(k) {
+      if (S.cm) return colKey(k);
       var L = lastTok(), msg = '';
       if (S.slot === 'd' && L && L.t === 'fr' && L.d === '' && (k === '(' || k === 'x' || k === '√')) {   // 7/(2x): a bracket or letter at the bottom means ÷
         S.cur.pop(); S.cur.push({ t: 'num', v: L.n }); S.cur.push({ t: 'op', v: '÷' }); S.slot = null; L = lastTok();
@@ -530,6 +661,7 @@
       paint();
     }
     function done() {
+      if (S.cm) return colDone();
       if (S.cur.length) { var m = check(task(), S.cur); if (m) return paint(m); S.lines.push(S.cur); S.cur = []; S.slot = null; }
       if (!S.lines.length) return paint('Show your working first, or tap “I haven’t learnt this yet”.');
       var d = diagnose(task(), S.lines);
@@ -540,6 +672,8 @@
       if (!document.getElementById('pad') || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
+      if (S.cm) { var cmap = { Backspace: 'del', Delete: 'del', ArrowLeft: 'left', ArrowRight: 'next', ArrowUp: 'up', ArrowDown: 'down', Enter: 'down' };
+        if (cmap[k] || /^\d$/.test(k)) { e.preventDefault(); colKey(cmap[k] || k); } return; }
       var alg = C.pad === 'algebra' || C.pad === 'algebra2';
       if (k === 'x') k = alg && VAR === 'x' ? 'x' : '×';
       if (VAR !== 'x' && (k === VAR || (VAR === 'π' && k === 'p'))) k = 'x';
@@ -621,6 +755,7 @@
           h += '<div class="gap"><p class="nm">' + mis(r.code)[0] + '</p><p class="q">' + stage(t.st).short + ' · ' + t.q + '</p>';
           if (r.lines) h += '<div class="lines">' + r.lines.map(function (l, k) {
             return '<div class="wl' + (k === r.bad ? ' bad' : '') + '"><span class="eq">' + pre(k) + '</span><span>' + show(l) + '</span>' + (k === r.bad ? '<span class="tag">' + (r.r === 'p' ? 'stops here' : 'goes wrong here') + '</span>' : '') + '</div>'; }).join('') + '</div>';
+          else if (r.col) h += '<div class="lines colr">' + colHtml(t, r.col, { bad: r.cbad }) + '</div>';
           else if (r.chose) h += '<div class="lines"><div class="wl bad chose"><span>Chose</span><span>' + r.chose + '</span></div></div>';
           h += '</div>';
         });
@@ -668,7 +803,7 @@
         }, dev);
       } catch (e) {}
     }
-    window.__fc = { parse: parse, diagnose: diagnose, T: T, tok: tok, check: check, S: function () { return S; }, key: function (k) { key(k); } };
+    window.__fc = { colDiag: colDiag, lay: lay, parse: parse, diagnose: diagnose, T: T, tok: tok, check: check, S: function () { return S; }, key: function (k) { key(k); } };
     start();
   };
 

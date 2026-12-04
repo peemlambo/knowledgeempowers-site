@@ -134,6 +134,29 @@ body.rep{background:#FFFCFC}
 .cert ul{list-style:none;padding:0;margin:1rem auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
 .cert li{border:1px solid var(--line-strong);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;white-space:nowrap}
 body.task .kh-wa{display:none!important}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line-strong);border-radius:999px;margin:0 0 .8rem;background:#fff;justify-self:start}
+.seg button{border:0;background:none;border-radius:999px;padding:0 1rem;min-height:40px;font-size:.92rem;color:var(--soft);white-space:nowrap}
+.seg button.on{background:var(--maroon);color:#fff;font-weight:600}
+.colw{border:1px solid var(--line);border-radius:16px;padding:.8rem 1rem;background:#fff;overflow-x:auto}
+.cg{display:inline-grid}
+.cr{display:grid;grid-template-columns:1.5em repeat(var(--n),2.1em) auto;align-items:center}
+.cs{text-align:center;font-size:1.45rem;line-height:1}
+.cc{height:2.4rem;margin:2px;display:grid;place-items:center;padding:0;border:0;background:none;font:inherit;font-size:1.45rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cc.in{border:1.5px dashed var(--line-strong);border-radius:7px;background:#fff;cursor:pointer}
+.cc.in.on{border:2px solid var(--maroon);background:var(--panel)}
+.cr.sm .cc{height:1.55rem;font-size:.9rem;color:var(--maroon)}
+.cr.sm .cc.in{border-style:dotted}
+.cc.st{text-decoration:line-through;text-decoration-thickness:2px;color:var(--soft)}
+.cr.rule .cl{border-top:2px solid var(--ink);margin:3px 2px}
+.cr.bx .cs{border-right:2px solid var(--ink);align-self:stretch;display:grid;place-items:center}
+.cr.roof .cl{margin:3px 2px 0 -1px}
+.cr.bx.sm .cs{margin-top:-2px}
+.cr .tag{margin-left:.6rem;font-size:.8rem;font-weight:600;color:var(--bad);white-space:nowrap}
+.pad.cp{grid-template-columns:repeat(5,1fr)}
+.lines.colr{padding:.7rem 1rem}
+.lines .cc.in{border:0;background:none;cursor:default}
+.lines .cc.in.bad{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:7px}
+.lines .cr.badrow .cc.in{color:var(--bad);font-weight:700}
 .eqh{margin:-.4rem 0 .8rem}
 @media (min-width:1000px){
   html{font-size:20px}
@@ -150,7 +173,7 @@ body.task .kh-wa{display:none!important}
   .choice{min-height:56px;min-width:64px;font-size:1.15rem}
   .vis{zoom:1.25}
   /* question on top; working on the left, keypad on the right */
-  .tw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto repeat(6,auto) 1fr;column-gap:3rem;align-items:start}
+  .tw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto repeat(9,auto) 1fr;column-gap:3rem;align-items:start}
   .tw>*{grid-column:1}
   .tw>.qt{grid-column:1/-1}
   .tw>.acts,.tw>.idk{justify-self:start}
@@ -220,7 +243,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=6"></script>
+<script src="/assets/check.js?v=7"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P, X = h.X, x = X('x'), y = X('y'), f = X('f');
