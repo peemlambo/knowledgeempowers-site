@@ -157,6 +157,13 @@ body.task .kh-wa{display:none!important}
 .lines .cc.in{border:0;background:none;cursor:default}
 .lines .cc.in.bad{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:7px}
 .lines .cr.badrow .cc.in{color:var(--bad);font-weight:700}
+.wb .wbrow{display:grid;gap:.6rem;justify-items:start;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.wb .wbrow:first-of-type{border-top:1px solid var(--line)}
+.wb{container-type:inline-size}
+.wb .wbrow b{display:block;font-size:min(.95rem,4.9cqi)}
+.wb .wbrow span{display:block;color:var(--soft);font-size:.9rem;white-space:nowrap}
+.btn.sm{min-height:44px;padding:0 1.2rem;font-size:.95rem;flex:none}
+.wb .small{margin:.8rem 0 0}
 .eqh{margin:-.4rem 0 .8rem}
 @media (min-width:1000px){
   html{font-size:20px}
@@ -243,7 +250,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=7"></script>
+<script src="/assets/check.js?v=8"></script>
 <script>
 (function () {
   KECheck({
@@ -254,14 +261,14 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     rules: ['Write one step on each line, like 23 × 10 = 230 then 23 × 4 = 92.', 'Tap <b>New line</b> after each step.',
             'Each line should still equal the question. Side sums can go on paper.', 'For + − × ÷ you can work <b>In columns</b>, like on paper.', 'Not learnt it yet? Tap <i>I haven’t learnt this yet</i>.'],
     stages: [
-      { id: 'pv', can: 'Reads place value', short: 'Place value' },
-      { id: 'round', can: 'Rounds numbers', short: 'Rounding' },
-      { id: 'add', can: 'Adds with carrying', short: 'Adding' },
-      { id: 'sub', can: 'Subtracts with borrowing', short: 'Subtracting' },
-      { id: 'mul', can: 'Multiplies', short: 'Multiplying' },
-      { id: 'div', can: 'Divides', short: 'Dividing' },
-      { id: 'ord', can: 'Uses the order of operations', short: 'Order of operations' },
-      { id: 'dec', can: 'Calculates with decimals', short: 'Decimals' }],
+      { id: 'pv', can: 'Reads place value', short: 'Place value', book: 'Whole numbers and place value' },
+      { id: 'round', can: 'Rounds numbers', short: 'Rounding', book: 'Whole numbers and place value' },
+      { id: 'add', can: 'Adds with carrying', short: 'Adding', book: 'Calculating with whole numbers' },
+      { id: 'sub', can: 'Subtracts with borrowing', short: 'Subtracting', book: 'Calculating with whole numbers' },
+      { id: 'mul', can: 'Multiplies', short: 'Multiplying', book: 'Calculating with whole numbers' },
+      { id: 'div', can: 'Divides', short: 'Dividing', book: 'Calculating with whole numbers' },
+      { id: 'ord', can: 'Uses the order of operations', short: 'Order of operations', book: 'Calculating with whole numbers' },
+      { id: 'dec', can: 'Calculates with decimals', short: 'Decimals', book: 'Decimals' }],
     mis: {
       PVDIGIT: ['Reads the digit, not its value', 'Place value: the 7 in 37 452 is in the thousands place, so it is worth 7 000.'],
       PVEND: ['Counts place value from the wrong end', 'Place value: count places from the right: ones, tens, hundreds, thousands.'],

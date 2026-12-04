@@ -157,6 +157,13 @@ body.task .kh-wa{display:none!important}
 .lines .cc.in{border:0;background:none;cursor:default}
 .lines .cc.in.bad{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:7px}
 .lines .cr.badrow .cc.in{color:var(--bad);font-weight:700}
+.wb .wbrow{display:grid;gap:.6rem;justify-items:start;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.wb .wbrow:first-of-type{border-top:1px solid var(--line)}
+.wb{container-type:inline-size}
+.wb .wbrow b{display:block;font-size:min(.95rem,4.9cqi)}
+.wb .wbrow span{display:block;color:var(--soft);font-size:.9rem;white-space:nowrap}
+.btn.sm{min-height:44px;padding:0 1.2rem;font-size:.95rem;flex:none}
+.wb .small{margin:.8rem 0 0}
 .eqh{margin:-.4rem 0 .8rem}
 @media (min-width:1000px){
   html{font-size:20px}

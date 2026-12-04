@@ -157,6 +157,13 @@ body.task .kh-wa{display:none!important}
 .lines .cc.in{border:0;background:none;cursor:default}
 .lines .cc.in.bad{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:7px}
 .lines .cr.badrow .cc.in{color:var(--bad);font-weight:700}
+.wb .wbrow{display:grid;gap:.6rem;justify-items:start;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.wb .wbrow:first-of-type{border-top:1px solid var(--line)}
+.wb{container-type:inline-size}
+.wb .wbrow b{display:block;font-size:min(.95rem,4.9cqi)}
+.wb .wbrow span{display:block;color:var(--soft);font-size:.9rem;white-space:nowrap}
+.btn.sm{min-height:44px;padding:0 1.2rem;font-size:.95rem;flex:none}
+.wb .small{margin:.8rem 0 0}
 .eqh{margin:-.4rem 0 .8rem}
 @media (min-width:1000px){
   html{font-size:20px}
@@ -243,7 +250,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=7"></script>
+<script src="/assets/check.js?v=8"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F;
@@ -279,14 +286,14 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       { id: 'pind', can: 'Works with independent events', short: 'Independent events', book: 'Probability' },
       { id: 'ptree', can: 'Uses tree diagrams', short: 'Tree diagrams', book: 'Probability' },
       { id: 'pcount', can: 'Uses the counting principle', short: 'Counting', book: 'Probability' },
-      { id: 'graph', can: 'Reads a bar graph', short: 'Reading graphs' },
-      { id: 'mode', can: 'Finds the mode', short: 'Mode' },
-      { id: 'mean', can: 'Finds the mean', short: 'Mean' },
-      { id: 'median', can: 'Finds the median', short: 'Median' },
-      { id: 'spread', can: 'Finds the range and spread', short: 'Range and spread' },
-      { id: 'prob', can: 'Works out simple probability', short: 'Probability' },
-      { id: 'comp', can: 'Uses the probability of an event not happening', short: 'Complementary events' },
-      { id: 'two', can: 'Combines two events', short: 'Combined events' }],
+      { id: 'graph', can: 'Reads a bar graph', short: 'Reading graphs', book: 'Data handling' },
+      { id: 'mode', can: 'Finds the mode', short: 'Mode', book: 'Data handling' },
+      { id: 'mean', can: 'Finds the mean', short: 'Mean', book: 'Data handling' },
+      { id: 'median', can: 'Finds the median', short: 'Median', book: 'Data handling' },
+      { id: 'spread', can: 'Finds the range and spread', short: 'Range and spread', book: 'Data handling' },
+      { id: 'prob', can: 'Works out simple probability', short: 'Probability', book: 'Probability' },
+      { id: 'comp', can: 'Uses the probability of an event not happening', short: 'Complementary events', book: 'Probability' },
+      { id: 'two', can: 'Combines two events', short: 'Combined events', book: 'Probability' }],
     mis: {
       IQRADD: ['Adds the quartiles instead of subtracting', 'Interquartile range: IQR = Q3 − Q1.'],
       SKEWNAME: ['Names the skewness after the bigger box section', 'Skewness is named after the longer tail, not the bigger box section on the left.'],

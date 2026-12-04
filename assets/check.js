@@ -769,9 +769,27 @@
       if (todo.length) h += '<div class="sec"><h2>What to practise first</h2>' + todo.map(function (f, k) {
         var p = f.split(': '), r = p.slice(1).join(': '); r = r.charAt(0).toUpperCase() + r.slice(1);
         return '<div class="pick"><span class="k">' + (k + 1) + '</span><span><b>' + p[0] + '</b>' + r + '</span></div>'; }).join('') + '</div>';
+      var bookOf = function (id) { var st = stage(id); return S.grade <= 9 && st.jbook ? st.jbook : st.book; };
       var books = [];   // the workbooks that teach the parts that went wrong, in order
-      sr.forEach(function (x) { var b = stage(x.id).book; if (b && x.r !== 's' && books.indexOf(b) < 0) books.push(b); });
-      if (books.length) h += '<div class="sec"><h2>The workbook for this</h2><ul class="can bk">' + books.slice(0, 3).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>';
+      sr.forEach(function (x) { var b = bookOf(x.id); if (b && x.r !== 's' && books.indexOf(b) < 0) books.push(b); });
+      var allBooks = [];   // when nothing went wrong: the book this check mostly comes from, to go further
+      sr.forEach(function (x) { var b = bookOf(x.id); if (b) allBooks.push(b); });
+      if (!books.length && allBooks.length) books = [allBooks.sort(function (a, b) { return allBooks.filter(function (v) { return v === b; }).length - allBooks.filter(function (v) { return v === a; }).length; })[0]];
+      books = books.slice(0, 3);
+      if (books.length) {
+        var who = ' For ' + S.name + ', Grade ' + S.grade + ', after the free ' + low + ' check.';
+        var series = function (b) { var j = JUNIOR.indexOf(b) >= 0, sn = SENIOR.indexOf(b) >= 0; return j && (!sn || S.grade <= 9) ? 'Grades 4–9' : 'Grades 10–12'; };
+        var ord = function (t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hi KnowledgeEmpowers, I would like to buy: ' + t + who); };
+        var on = S.grade <= 9 ? ['Grades 4–9', PRICE.online49] : ['Grades 10–12', PRICE.online1012];
+        h += '<div class="sec wb noprint"><h2>' + (strong ? 'Go further with the workbook' : 'Get the workbook') + '</h2>' +
+          books.map(function (b) {
+            return '<div class="wbrow"><div><b>' + esc(b) + '</b><span>Printed book · R' + PRICE.book + ' plus delivery</span></div>' +
+              '<a class="btn sm" data-ord="book" target="_blank" rel="noopener" href="' + ord('Printed topic workbook, full topic book (R' + PRICE.book + ', members R' + PRICE.bookM + '). Topic: ' + b + ' (' + series(b) + ').') + '">Order</a></div>';
+          }).join('') +
+          '<div class="wbrow"><div><b>Every topic online</b><span>' + on[0] + ' · one year · R' + on[1] + '</span></div>' +
+          '<a class="btn sm ghost" data-ord="online" target="_blank" rel="noopener" href="' + ord('Online workbooks, all topics, ' + on[0] + ', 1 year (R' + on[1] + ').') + '">Order</a></div>' +
+          '<p class="small"><a href="/shop/">See all prices and options</a></p></div>';
+      }
       var txt = 'Hi KnowledgeEmpowers. ' + S.name + ' (Grade ' + S.grade + ') did the free ' + low + ' check.' +
         (can.length ? '\nCan do: ' + can.map(function (x) { return stage(x.id).short.toLowerCase(); }).join(', ') + '.' : '') +
         (issues.length ? '\nGoes wrong: ' + issues.map(function (x) { return plain(mis(x.r.code)[0]).toLowerCase(); }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join('; ') + '.' : '') +
@@ -791,6 +809,7 @@
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
       app.innerHTML = h;
       document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
+      Array.prototype.forEach.call(app.querySelectorAll('[data-ord]'), function (b) { b.onclick = function () { if (LIVE) try { gtag('event', 'workbook_order_click', { topic: C.id, kind: b.getAttribute('data-ord'), grade: String(S.grade) }); } catch (e) {} }; });
       document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
       window.scrollTo(0, 0);
       if (!LIVE) return;   // test copies: no tracking, nothing saved
@@ -807,6 +826,15 @@
     start();
   };
 
+  // the workbooks and prices, as in the shop (/shop/): keep these the same when the shop changes
+  var PRICE = { book: 199, bookM: 169, online49: 149, online1012: 199 };
+  var JUNIOR = ['Whole numbers and place value', 'Calculating with whole numbers', 'Multiples, factors and prime numbers', 'Integers', 'Exponents, squares and roots',
+    'Number patterns and sequences', 'Functions and relationships', 'Algebraic expressions', 'Equations and inequalities', 'Lines and angles', 'Constructions', '2D shapes',
+    'Congruence and similarity', 'Fractions', 'Decimals', 'Percentages', 'Ratio, rate and proportion', 'Financial maths', 'Graphs', 'Theorem of Pythagoras', 'Measurement and time',
+    'Perimeter and area', 'Surface area and volume', 'Transformations, symmetry and position', '3D objects', 'Data handling', 'Probability'];
+  var SENIOR = ['Algebraic expressions and factorisation', 'Exponents and surds', 'Equations and inequalities', 'Number patterns, sequences and series', 'Functions and graphs',
+    'Inverse functions and logarithms', 'Trigonometry: ratios and identities', 'Trigonometric graphs', 'Sine, cosine and area rules', 'Analytical geometry', 'Finance, growth and decay',
+    'Euclidean geometry', 'Circle geometry', 'Similarity and proportion', 'Measurement', 'Statistics', 'Probability', 'Polynomials', 'Differential calculus'];
   var COMMON = {
     SLIP: ['A step changes the value', 'Checking each step: every line should still equal the question.'],
     NOTDONE: ['Stops before working out a final answer', 'Finishing: work the answer out to one number.'],
