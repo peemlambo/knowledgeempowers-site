@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!--seo--><title>Log in to your online workbooks · KnowledgeEmpowers</title><meta name="description" content="Log in with your personal code to open your maths workbooks."><meta name="robots" content="noindex"><!--/seo--><script>window.KE_API="https://script.google.com/macros/s/AKfycbx5ehslilcnulpvrMXSjk9ec-Uy74RjMN4BPMdbtfjGalDXtpTQcSYrqzGl417OGcAO/exec";</script><link rel="stylesheet" href="/assets/app.css?v=4"><script src="/assets/app.js?v=4"></script><script src="/assets/gas.js"></script>
+<head><!--seo--><title>Log in to your online workbooks · KnowledgeEmpowers</title><meta name="description" content="Log in with your personal code to open your maths workbooks."><meta name="robots" content="noindex"><!--/seo--><script>window.KE_API="https://script.google.com/macros/s/AKfycbx5ehslilcnulpvrMXSjk9ec-Uy74RjMN4BPMdbtfjGalDXtpTQcSYrqzGl417OGcAO/exec";</script><link rel="stylesheet" href="/assets/app.css?v=5"><script src="/assets/app.js?v=4"></script><script src="/assets/gas.js"></script>
 <!--
   KnowledgeEmpowers · code screen + topic shelf
   No workbook content is in this file. After the code is checked (Code.gs → signIn), the learner
@@ -381,6 +381,7 @@ html{padding-top:72px!important}
     function pctOf(list) { return Math.round(100 * W.doneCount(list) / list.length); }
     var diagLeft = D.diag.some(function (n) { return !qs(n).status; }) && !S.diagDone;
     var nextC = D.concepts.filter(function (c) { return c.stages.some(function (s) { return s.qs.some(function (n) { return !qs(n).status; }); }); })[0];
+    if (W.provedBy) nextC = D.concepts.filter(function (c) { return !W.provedBy(c.no); })[0] || nextC;   // Engine2: carry on with the first concept not yet secure
     var now = diagLeft ? 'diag' : nextC ? 'c' + nextC.no : 'final';
     var all = Object.keys(D.q).map(Number), doneAll = W.doneCount(all), overall = Math.round(100 * doneAll / all.length);
     var finMarks = D.final.reduce(function (a, n) { return a + (D.q[n].marks || 0); }, 0);
@@ -396,7 +397,11 @@ html{padding-top:72px!important}
       row('build', 'B', 'Build', 'Skills you need first · ' + D.build.length + ' questions', state(D.build), show(D.build), "go('build')") +
       '<li class="kw-grp">Concepts</li>' +
       D.concepts.map(function (c) { var list = c.stages.reduce(function (a, s) { return a.concat(s.qs); }, []), my = S.my[c.no];
-        return row('c' + c.no, c.no, c.title, c.route + ', ' + c.grades + (my ? ' · ' + my : ''), state(list), show(list), "go('c" + c.no + "'," + c.no + "," + (S.stage['c' + c.no] || 0) + ")"); }).join('') +
+        if (W.conceptOpen && !W.conceptOpen(c.no))   // building blocks (Engine2): a concept opens when the one before is secure
+          return '<li class="lock"><button type="button" onclick="go(\'c' + c.no + '\',' + c.no + ',0)"><span class="kw-dot">' + c.no + '</span><span class="kw-t">' + c.title + '</span>' +
+            '<span class="kw-m">Opens after Concept ' + W.firstLocked(c.no) + '</span><span class="kw-s">Locked</span></button></li>';
+        var sec = W.provedBy && W.provedBy(c.no);
+        return row('c' + c.no, c.no, c.title, c.route + ', ' + c.grades + (sec ? ' · Secure' : my ? ' · ' + my : ''), state(list), show(list), "go('c" + c.no + "'," + c.no + "," + (S.stage['c' + c.no] || 0) + ")"); }).join('') +
       '<li class="kw-grp">Finish</li>' +
       row('final', '★', 'Final assessment', finMarks + ' marks, ' + W.SETTINGS.testMinutes + ' minutes', S.final.submitted ? 'done' : '', S.final.submitted ? W.finalScore() + ' / ' + finMarks : '', "go('final')") +
       row('next', '→', 'Your next step', 'Checklist, reflection and a summary to print', '', '', "go('next')");
