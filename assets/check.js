@@ -27,6 +27,7 @@
   function div(a, b) { if (b.n === 0) throw 'zero'; return R(a.n * b.d, a.d * b.n); }
   function pw(a, e) { if (e < 0 && a.n === 0) throw 'zero'; var r = R(1, 1), b = e < 0 ? R(a.d, a.n) : a; for (var i = 0; i < Math.abs(e); i++) r = mul(r, b); return r; }
   function same(a, b) { return a.n === b.n && a.d === b.d; }
+  function sqrtR(a) { if (a.n < 0) throw 'neg'; var sn = Math.round(Math.sqrt(a.n)), sd = Math.round(Math.sqrt(a.d)); if (sn * sn !== a.n || sd * sd !== a.d) throw 'surd'; return R(sn, sd); }
   function numR(v) {
     var p = v.replace('.', ',').split(','), f = p[1] || '';
     if (p[0] === '' && f === '') throw 'empty';
@@ -44,7 +45,8 @@
       if (c === '^') { m = /^\^(−?\d+)/.exec(s.slice(i)); T.push({ t: 'pow', v: m[1] }); i += m[0].length; continue; }
       if (c === 'x') { T.push({ t: 'x' }); i++; continue; }
       if ('+−×÷'.indexOf(c) >= 0) { T.push({ t: 'op', v: c }); i++; continue; }
-      if ('()=%'.indexOf(c) >= 0) { T.push({ t: c }); i++; continue; }
+      if ('()=%√'.indexOf(c) >= 0) { T.push({ t: c }); i++; continue; }
+      if (s.slice(i, i + 2) === 'or') { T.push({ t: 'or' }); i += 2; continue; }
       throw 'bad text ' + s;
     }
     return T;
@@ -53,12 +55,12 @@
   /* ---------- reading one line ---------- */
   var MSG = { empty: 'Fill in the empty box first.', zero: 'You can’t divide by 0.', br: 'Check the brackets.',
               miss: 'Something is missing after the sign.', sign: 'Put a sign (+ − × ÷) between the numbers.', none: 'Write something on this line first.',
-              x: 'Put the number in place of x on this line.', eq: 'Write one = sign on each line.', noeq: 'No = needed: each new line already starts with =.' };
+              x: 'Put the number in place of x on this line.', surd: 'Work this square root out first; it must come out exactly.', neg: 'There is no square root of a negative number.', or: 'Write = on each side of “or”, like x = 2 or x = 3.', eq: 'Write one = sign on each line.', noeq: 'No = needed: each new line already starts with =.' };
   function parse(toks, xv) {
     var i = 0;
     if (!toks.length) throw 'none';
     function peek() { return toks[i]; }
-    function starts(t) { return t && (t.t === 'x' || t.t === '('); }
+    function starts(t) { return t && (t.t === 'x' || t.t === '(' || t.t === '√'); }
     function expr() {
       var v = term();
       while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '−')) { var o = toks[i++].v, r = term(); v = o === '+' ? add(v, r) : sub(v, r); }
@@ -78,6 +80,7 @@
       var p = peek();
       if (!p) throw 'miss';
       if (p.t === 'op' && p.v === '−') { i++; var f = factor(); return R(-f.n, f.d); }
+      if (p.t === '√') { i++; return sqrtR(factor()); }
       var v = atom();
       for (;;) {
         var q = peek();
@@ -111,7 +114,10 @@
   function vec(toks) { return XS.map(function (x) { return parse(toks, x); }); }   // the value at several x
   function sameV(a, b) { for (var i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false; return true; }
   function split(toks) { var k = -1; toks.forEach(function (t, i) { if (t.t === '=') k = i; }); return k < 0 ? null : [toks.slice(0, k), toks.slice(k + 1)]; }
-  function eqVec(toks) { var s = split(toks); var L = vec(s[0]), Rr = vec(s[1]); return L.map(function (v, i) { return sub(v, Rr[i]); }); }
+  function parts(toks) { var out = [[]]; toks.forEach(function (t) { if (t.t === 'or') out.push([]); else out[out.length - 1].push(t); }); return out; }
+  function eqVec1(toks) { var s = split(toks); var L = vec(s[0]), Rr = vec(s[1]); return L.map(function (v, i) { return sub(v, Rr[i]); }); }
+  function eqVec(toks) { var P = parts(toks).map(eqVec1); return P[0].map(function (v, i) { var r = v; for (var k = 1; k < P.length; k++) r = mul(r, P[k][i]); return r; }); }
+  function rootsVec(s) { var rs = s.split('|').map(function (r) { return parse(tok(r), null); }); return XS.map(function (xv) { var r = R(1, 1); rs.forEach(function (q) { r = mul(r, sub(xv, q)); }); return r; }); }
   function equiv(f, g) {   // f = k·g with k not 0
     var k = null;
     for (var i = 0; i < g.length; i++) if (g[i].n !== 0) { k = div(f[i], g[i]); break; }
@@ -138,7 +144,8 @@
     if (t.length === 2 && +f.n >= +f.d) return false;
     return true;
   }
-  function solved(toks) {   // x = 5
+  function solved(toks) { return parts(toks).every(solved1); }
+  function solved1(toks) {   // x = 5
     var s = split(toks); if (!s) return false;
     return (s[0].length === 1 && s[0][0].t === 'x' && !hasX(s[1]) && single(s[1])) || (s[1].length === 1 && s[1][0].t === 'x' && !hasX(s[0]) && single(s[0]));
   }
@@ -165,6 +172,8 @@
     }
     if (form === 'factor') return T.length === 1 && T[0].br;
     if (form === 'power') return T.length === 1 && T[0].n === 1 && !T[0].br;
+    if (form === 'single') return T.length === 1;
+    if (form === 'csq') return T.length <= 2 && toks.some(function (t, i) { return t.t === ')' && toks[i + 1] && toks[i + 1].t === 'pow' && toks[i + 1].v === '2'; });
     return true;
   }
   function show(toks, act, slot) {
@@ -180,6 +189,7 @@
       else if (t.t === 'sf') h += ' × 10<sup>' + sl(t.v, 'e') + '</sup>';
       else if (t.t === 'x') h += '<i>x</i>';
       else if (t.t === '=') h += ' = ';
+      else if (t.t === 'or') h += ' <span class="orw">or</span> ';
       else h += t.t;
     });
     if (act && !slot) h += '<i class="caret"></i>';
@@ -223,13 +233,14 @@
   var KEYS = {
     fr: ['fr', 'op', KB, 'Fraction'], del: ['del', 'op', '⌫', 'Delete'], pow: ['pow', 'op fn', 'a<sup>n</sup>', 'Power'],
     sf: ['sf', 'op fn', '×10<sup>n</sup>', 'Times ten to a power'], next: ['next', 'op', '→', 'Next box'], nl: ['nl', 'nl w2', 'New line', 'New line'],
-    x: ['x', 'op', '<i>x</i>', 'Letter x'], '=': ['=', 'op', '=', 'Equals'], '%': ['%', 'op', '%', 'Percent'], ',': [','], '(': ['('], ')': [')'],
+    x: ['x', 'op', '<i>x</i>', 'Letter x'], '√': ['√', 'op', '√', 'Square root'], or: ['or', 'op fn', 'or', 'or (two answers)'], '=': ['=', 'op', '=', 'Equals'], '%': ['%', 'op', '%', 'Percent'], ',': [','], '(': ['('], ')': [')'],
     '÷': ['÷', 'op'], '×': ['×', 'op'], '−': ['−', 'op'], '+': ['+', 'op']
   };
   var PADS = {
     fractions: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'sf', '0', ',', 'next', '+', 'nl'],
     numbers: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', '%', '0', ',', 'next', '+', 'nl'],
-    algebra: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', 'next', '+', 'nl']
+    algebra: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', 'next', '+', 'nl'],
+    algebra2: ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'fr', 'del', '1', '2', '3', '−', 'pow', 'x', '0', '=', '√', '+', 'or', 'next', ',', 'nl']
   };
   function padHtml(name) {
     return PADS[name].map(function (k) { var d = KEYS[k] || [k]; return '<button type="button" data-k="' + d[0] + '" class="' + (d[1] || '') + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
@@ -297,14 +308,15 @@
       var ok = function (k) { return equiv(fs[k], g); };
       if (ok(last)) return solved(lines[last]) ? { r: 's' } : { r: 'p', code: task.notdone || 'NOTSOLVED', bad: last };
       for (i = 0; i < fs.length; i++) if (!ok(i)) { dep = i; break; }
-      var mq = function (k) { var r0 = root(fs[k]); if (!r0) return null; for (var j = 0; j < task.wrong.length; j++) if (same(r0, parse(tok(task.wrong[j][0]), null))) return task.wrong[j][1]; return null; };
+      var mq = function (k) { for (var j = 0; j < task.wrong.length; j++) if (equiv(fs[k], rootsVec(task.wrong[j][0]))) return task.wrong[j][1]; return null; };
       code = mq(dep) || (last !== dep ? mq(last) : null);
       return { r: 'g', code: code || 'SLIP', bad: dep };
     }
     function check(task, toks) {
       try {
         var mode = task.mode || 'value';
-        if (mode === 'eq') { var s = split(toks); if (!s || toks.filter(function (t) { return t.t === '='; }).length !== 1) throw 'eq'; if (!s[0].length || !s[1].length) throw 'miss'; eqVec(toks); }
+        if (mode === 'eq') { var ps = parts(toks); ps.forEach(function (q) { var s = split(q); if (!s || q.filter(function (t) { return t.t === '='; }).length !== 1) throw ps.length > 1 ? 'or' : 'eq'; if (!s[0].length || !s[1].length) throw 'miss'; }); eqVec(toks); }
+        else if (toks.some(function (t) { return t.t === 'or'; })) throw 'noeq';
         else if (toks.some(function (t) { return t.t === '='; })) throw 'noeq';
         else if (mode === 'expr') vec(toks);
         else parse(toks, null);
@@ -403,6 +415,9 @@
     function closes(L) { return L && (L.t === 'fr' || L.t === ')' || L.t === 'pow' || L.t === 'sf' || L.t === 'x' || L.t === '%'); }
     function key(k) {
       var L = lastTok(), msg = '';
+      if (S.slot === 'd' && L && L.t === 'fr' && L.d === '' && (k === '(' || k === 'x' || k === '√')) {   // 7/(2x): a bracket or letter at the bottom means ÷
+        S.cur.pop(); S.cur.push({ t: 'num', v: L.n }); S.cur.push({ t: 'op', v: '÷' }); S.slot = null; L = lastTok();
+      }
       if (/^\d$/.test(k)) {
         if (S.slot === 'n') L.n = (L.n + k).slice(0, 6);
         else if (S.slot === 'd') L.d = (L.d + k).slice(0, 6);
@@ -428,6 +443,8 @@
         if (closes(L)) msg = MSG.sign;
         else if (L && L.t === 'num' && !/^\d+$/.test(L.v)) msg = MSG.sign;
         else { S.cur.push({ t: 'fr', n: '', d: '' }); S.slot = 'n'; }
+      } else if (k === '/' && !S.slot && L && (L.t === ')' || L.t === 'x' || L.t === 'pow' || L.t === '%')) {
+        S.cur.push({ t: 'op', v: '÷' }); S.brk = false;
       } else if (k === '/') {
         if (!S.slot && L && L.t === 'num' && /^\d+$/.test(L.v)) { S.cur.pop(); S.cur.push({ t: 'fr', n: L.v, d: '' }); S.slot = 'd'; }
         else if (!S.slot) return key('fr');
@@ -444,10 +461,17 @@
         S.slot = null; S.brk = false;
         if (L && (L.t === 'fr' || L.t === '%' || L.t === 'sf')) msg = MSG.sign;
         else S.cur.push({ t: 'x' });
+      } else if (k === '√') {
+        S.slot = null; S.brk = false;
+        if (closes(L) && L.t !== 'x') msg = MSG.sign; else S.cur.push({ t: '√' });
+      } else if (k === 'or') {
+        S.slot = null; S.brk = false;
+        if (!L || L.t === 'op' || L.t === '=' || L.t === 'or') msg = 'Finish the first answer first.'; else S.cur.push({ t: 'or' });
       } else if (k === '=') {
         S.slot = null; S.brk = false;
-        if (S.cur.some(function (t) { return t.t === '='; })) msg = 'One = sign per line.';
-        else if (!L || L.t === 'op') msg = 'Write the left side first.';
+        var lastPart = parts(S.cur).pop();
+        if (lastPart.some(function (t) { return t.t === '='; })) msg = 'One = sign on each side of “or”.';
+        else if (!L || L.t === 'op' || L.t === 'or') msg = 'Write the left side first.';
         else S.cur.push({ t: '=' });
       } else if (k === '%') {
         S.slot = null; S.brk = false;
@@ -494,10 +518,12 @@
       if (!document.getElementById('pad') || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
-      if (k === 'x') k = C.pad === 'algebra' ? 'x' : '×';
+      var alg = C.pad === 'algebra' || C.pad === 'algebra2';
+      if (k === 'x') k = alg ? 'x' : '×';
+      if (k === '|' && C.pad === 'algebra2') k = 'or';
       if (map[k]) k = map[k];
-      if (/^[\d,+−×÷()\/ =%]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x') {
-        if ((k === '=' || k === 'x') && C.pad !== 'algebra') return;
+      if (/^[\d,+−×÷()\/ =%√]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x' || k === 'or') {
+        if ((k === '=' || k === 'x') && !alg) return;
         if (k === '%' && C.pad !== 'numbers') return;
         e.preventDefault(); key(k);
       }
