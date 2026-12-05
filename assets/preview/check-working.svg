@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Public Sans, Arial, sans-serif">
+  <rect width="800" height="600" fill="#F4EDE6"/>
+  <circle cx="700" cy="96" r="130" fill="none" stroke="#B08D57" stroke-opacity=".35"/>
+  <!-- the child's working -->
+  <g transform="translate(96 58)">
+    <rect x="10" y="14" width="608" height="214" fill="#3C140A" opacity=".08"/>
+    <rect width="608" height="214" fill="#fff"/>
+    <text x="34" y="44" font-size="17" fill="#5F5352">Fractions · Work out</text>
+    <g font-size="30" fill="#1E1414">
+      <text x="34" y="112">Thabo’s working:</text>
+      <text x="300" y="96" text-anchor="middle">2</text><line x1="286" y1="106" x2="314" y2="106" stroke="#1E1414" stroke-width="2.4"/><text x="300" y="138" text-anchor="middle">3</text>
+      <text x="337" y="118" text-anchor="middle">+</text>
+      <text x="374" y="96" text-anchor="middle">1</text><line x1="360" y1="106" x2="388" y2="106" stroke="#1E1414" stroke-width="2.4"/><text x="374" y="138" text-anchor="middle">4</text>
+      <text x="412" y="118" text-anchor="middle">=</text>
+    </g>
+    <rect x="432" y="66" width="52" height="84" fill="#7A0000" opacity=".1"/>
+    <g font-size="30" fill="#7A0000" font-weight="700"><text x="458" y="96" text-anchor="middle">3</text><line x1="444" y1="106" x2="472" y2="106" stroke="#7A0000" stroke-width="2.6"/><text x="458" y="138" text-anchor="middle">7</text></g>
+    <text x="500" y="114" font-size="17" font-weight="700" fill="#7A0000">goes wrong here</text>
+    <line x1="34" y1="166" x2="574" y2="166" stroke="#E6DCD6"/>
+    <text x="34" y="198" font-size="18" font-weight="700" fill="#7A0000">Adds the bottom numbers</text>
+  </g>
+  <!-- the right way -->
+  <g transform="translate(150 300)">
+    <rect x="10" y="14" width="560" height="236" fill="#3C140A" opacity=".08"/>
+    <rect width="560" height="236" fill="#F8EEEC"/>
+    <text x="30" y="42" font-family="Bitter, Georgia, serif" font-size="22" font-weight="600" fill="#1E1414">The right way</text>
+    <g font-size="21" fill="#1E1414">
+      <circle cx="44" cy="92" r="14" fill="#fff" stroke="#C9BDB8"/><text x="44" y="98" text-anchor="middle" font-size="14" fill="#5F5352">1</text>
+      <text x="72" y="99">Make the bottoms the same: 12</text>
+      <circle cx="44" cy="148" r="14" fill="#fff" stroke="#C9BDB8"/><text x="44" y="154" text-anchor="middle" font-size="14" fill="#5F5352">2</text>
+      <text x="82" y="140" text-anchor="middle">8</text><line x1="70" y1="147" x2="94" y2="147" stroke="#1E1414" stroke-width="2"/><text x="82" y="168" text-anchor="middle">12</text>
+      <text x="112" y="155" text-anchor="middle">+</text>
+      <text x="142" y="140" text-anchor="middle">3</text><line x1="130" y1="147" x2="154" y2="147" stroke="#1E1414" stroke-width="2"/><text x="142" y="168" text-anchor="middle">12</text>
+      <circle cx="44" cy="204" r="14" fill="#7A0000"/><text x="44" y="210" text-anchor="middle" font-size="14" fill="#fff">3</text>
+      <g font-weight="700"><text x="72" y="212">=</text><text x="108" y="196" text-anchor="middle">11</text><line x1="94" y1="203" x2="122" y2="203" stroke="#1E1414" stroke-width="2.4"/><text x="108" y="224" text-anchor="middle">12</text></g>
+    </g>
+  </g>
+</svg>
