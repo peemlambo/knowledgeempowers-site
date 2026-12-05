@@ -735,7 +735,7 @@ function wkKey(k){
   const closes = x => x && (x.t==='fr' || x.t===')' || x.t==='pow' || x.t==='%' || x.t==='v');
   const vars = wkVarsOf(DATA.q[WK.n]);
   if(vars.indexOf(k)>=0){
-    if(WK.slot==='e' && !/\d$/.test(L.v)) L.v = (L.v+k).slice(0,4);   // a letter power: 2ˣ
+    if(WK.slot==='e' && (L.open || !/\d$/.test(L.v))) L.v = (L.v+k).slice(0,6);   // a letter power: 2ˣ, or 4⁽ⁿ⁻¹⁾
     else if(WK.slot==='e'){ WK.slot = null; C.push({t:'v', v:k}); }      // x²y: a letter after the power number goes on the line
     else { WK.slot = null; if(L && L.t==='fr') msg = WKMSG.sign; else C.push({t:'v', v:k}); }
     WK.brk = false; save(); return wkPaint(msg);
@@ -744,7 +744,7 @@ function wkKey(k){
   if(/^\d$/.test(k)){
     if(WK.slot==='n') L.n = (L.n+k).slice(0,6);
     else if(WK.slot==='d') L.d = (L.d+k).slice(0,6);
-    else if(WK.slot==='e') L.v = (L.v+k).slice(0,4);
+    else if(WK.slot==='e') L.v = (L.v+k).slice(0, L.open ? 6 : 4);
     else if(L && L.t==='num' && !WK.brk) L.v = (L.v+k).slice(0,9);
     else if(closes(L)) msg = WKMSG.sign;
     else C.push({t:'num', v:k});
@@ -754,6 +754,7 @@ function wkKey(k){
     else if(!WK.slot && (!L || L.t==='op' || L.t==='(' || L.t==='=')) C.push({t:'num', v:'0,'});
   } else if(k==='+' || k==='−' || k==='×' || k==='÷'){
     if(WK.slot==='e' && k==='−' && L.v==='') L.v = '−';
+    else if(WK.slot==='e' && L.open && (k==='+' || k==='−') && L.v!=='' && !/[+−]$/.test(L.v)) L.v = (L.v+k).slice(0,6);   // a power in brackets: n − 1
     else { WK.slot = null; WK.brk = false;
       if((!L || L.t==='=' || L.t==='(') && k!=='−') msg = 'Start with a number.';
       else if(L && L.t==='op' && k!=='−') L.v = k;
@@ -769,11 +770,13 @@ function wkKey(k){
     else if(!WK.slot) return wkKey('fr');
     else if(WK.slot==='n') WK.slot = 'd';
   } else if(k===' '){ if(L && L.t==='num' && !WK.slot) WK.brk = true; }
-  else if(k==='next'){ WK.slot = WK.slot==='n' ? 'd' : null; }
+  else if(k==='next'){ if(WK.slot==='e' && L) L.open = false; WK.slot = WK.slot==='n' ? 'd' : null; }
   else if(k==='pow'){ WK.slot = null; WK.brk = false;
     if(!L || L.t==='op' || L.t==='(' || L.t==='=' || L.t==='pow' || L.t==='√') msg = 'Write the number first.'; else { C.push({t:'pow', v:''}); WK.slot = 'e'; } }
   else if(k==='%'){ WK.slot = null; WK.brk = false; if(!L || !(L.t==='num' || L.t===')')) msg = 'Write the number first.'; else C.push({t:'%'}); }
   else if(k==='='){ WK.slot = null; WK.brk = false; if(C.some(t=>t.t==='=')) msg = WKMSG.eq; else if(!L || L.t==='op') msg = 'Write the left side first.'; else C.push({t:'='}); }
+  else if(WK.slot==='e' && k==='(' && L.v===''){ L.open = true; }                       // 4^(n − 1): the bracket keeps the power open
+  else if(WK.slot==='e' && k===')' && L.open){ L.open = false; WK.slot = null; }
   else if(k==='(' || k===')'){ WK.slot = null; WK.brk = false; if(k==='(' && L && L.t==='%') msg = WKMSG.sign; else C.push({t:k}); }
   else if(k==='del') return wkDel();
   else if(k==='nl') return wkNewLine();
