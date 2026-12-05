@@ -774,7 +774,11 @@
             return '<div class="wl' + (k === r.bad ? ' bad' : '') + '"><span class="eq">' + pre(k) + '</span><span>' + show(l) + '</span>' + (k === r.bad ? '<span class="tag">' + (r.r === 'p' ? 'stops here' : 'goes wrong here') + '</span>' : '') + '</div>'; }).join('') + '</div>';
           else if (r.col) h += '<div class="lines colr">' + colHtml(t, r.col, { bad: r.cbad }) + '</div>';
           else if (r.chose) h += '<div class="lines"><div class="wl bad chose"><span>Chose</span><span>' + r.chose + '</span></div></div>';
-          h += '<p class="fix"><span>Practise</span>' + fx.charAt(0).toUpperCase() + fx.slice(1) + '</p></article>';
+          var so = C.sols && C.sols[x.id];   // the right way: the rule, then every step, the answer marked
+          if (!so) h += '<p class="fix"><span>Practise</span>' + fx.charAt(0).toUpperCase() + fx.slice(1) + '</p>';
+          else h += '<div class="rw"><p class="rwt">The right way</p><div class="ex-rule"><span class="ex-tag">Rule · ' + so[0].charAt(0).toLowerCase() + so[0].slice(1) + '</span>' + so[1] + '</div>' +
+            '<ol class="ex-steps">' + so[2].map(function (l, k) { return '<li class="ex-row' + (k === so[2].length - 1 ? ' ex-ans' : '') + '"><span class="ex-n">' + (k + 1) + '</span><span class="ex-t">' + l + '</span></li>'; }).join('') + '</ol></div>';
+          h += '</article>';
         });
       } else if (notyet.length) {
         h += '<h2>Not learnt yet</h2><p class="small">' + nm + ' tapped “I haven’t learnt this yet” for these parts. Learn them from the start.</p>' +

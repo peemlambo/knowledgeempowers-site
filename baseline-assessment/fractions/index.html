@@ -271,6 +271,18 @@ body.task .kh-wa{display:none!important}
 .plan .go{flex:none;background:#1F7A4D;color:#fff;font-weight:700;font-size:.92rem;border-radius:999px;padding:.6rem 1.1rem;white-space:nowrap}
 .plan:hover .go{background:#17603C}
 @media (max-width:640px){.plan .go{width:100%;text-align:center}}
+/* report: the right way, under each mistake (rule first, every step, the answer marked) */
+.rw{background:#F8EEEC;border-radius:12px;padding:1rem 1.15rem 1.1rem;margin-top:1rem}
+.rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
+.rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
+.rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
+.rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
+.rw .ex-t{min-width:0}
+.rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.rw .ex-ans .ex-t{font-weight:600}
+@media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
 </style>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHMHQ9V039"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHMHQ9V039');gtag('config','AW-18188773962');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(/wa\.me|whatsapp\.com/i.test(h))gtag('event','whatsapp_click',{link_url:h,page_path:location.pathname});else if(/^tel:/i.test(h))gtag('event','phone_click',{page_path:location.pathname});else if(/^mailto:/i.test(h))gtag('event','email_click',{page_path:location.pathname});});if(/^\/shop\//.test(location.pathname))gtag('event','shop_visit');</script><script src="/assets/mp.js" defer></script><style id="kehdr-css">
@@ -305,7 +317,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=11"></script>
+<script src="/assets/check.js?v=12"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, M = h.M;
@@ -366,6 +378,46 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       mul: { st: 'mul', q: 'Work out ' + F(2, 3) + ' × ' + F(3, 5) + '.', ans: '2/5', fr: [[2, 3], [3, 5]], wrong: [['10/9', 'CROSS'], ['6', 'COMMON_X'], ['6/5', 'MULT_TOPONLY'], ['2', 'MULT_TOPONLY']] },
       div: { st: 'div', q: 'Work out ' + F(2, 3) + ' ÷ ' + F(4, 5) + '.', ans: '5/6', fr: [[2, 3], [4, 5]], wrong: [['8/15', 'NOFLIP'], ['6/5', 'FLIPFIRST'], ['15/8', 'FLIPBOTH']] },
       divmc: { st: 'div', kind: 'mc', q: 'What is 6 ÷ ' + F(1, 2) + '?', opts: [['3', 'DIVHALF'], ['12', null], [F(1, 12), 'FLIPFIRST']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      eqmc: ['Equal fractions', 'Multiply the top and the bottom by the same number.',
+             [F(2, 3) + ' = ' + F('2 × 2', '3 × 2'), '= ' + F(4, 6)]],
+      simp: ['Simplest form', 'Divide the top and the bottom by the biggest number that goes into both (the HCF).',
+             ['Factors of 12: 1, 2, 3, 4, 6, 12', 'Factors of 18: 1, 2, 3, 6, 9, 18', 'The biggest common factor is 6.',
+              F(12, 18) + ' = ' + F('12 ÷ 6', '18 ÷ 6'), '= ' + F(2, 3)]],
+      simp4: ['Simplest form', 'Divide the top and the bottom by the biggest number that goes into both (the HCF).',
+             ['Factors of 6: 1, 2, 3, 6', 'Factors of 8: 1, 2, 4, 8', 'The biggest common factor is 2.',
+              F(6, 8) + ' = ' + F('6 ÷ 2', '8 ÷ 2'), '= ' + F(3, 4)]],
+      cmp4: ['Comparing fractions', 'Write both fractions with the same bottom number, then compare the top numbers.',
+             ['5 and 3 both go into 15.', F(1, 5) + ' = ' + F('1 × 3', '5 × 3') + ' = ' + F(3, 15), F(1, 3) + ' = ' + F('1 × 5', '3 × 5') + ' = ' + F(5, 15),
+              '5 is bigger than 3, so ' + F(5, 15) + ' is bigger than ' + F(3, 15) + '.', F(1, 3) + ' is bigger.']],
+      cmp6: ['Comparing fractions', 'Write both fractions with the same bottom number, then compare the top numbers.',
+             ['5 and 3 both go into 15.', F(3, 5) + ' = ' + F('3 × 3', '5 × 3') + ' = ' + F(9, 15), F(2, 3) + ' = ' + F('2 × 5', '3 × 5') + ' = ' + F(10, 15),
+              '10 is bigger than 9, so ' + F(10, 15) + ' is bigger than ' + F(9, 15) + '.', F(2, 3) + ' is bigger.']],
+      same: ['Adding fractions', 'When the bottom numbers are the same, add the top numbers. The bottom number stays the same.',
+             [F(2, 7) + ' + ' + F(3, 7) + ' = ' + F('2 + 3', 7), '= ' + F(5, 7)]],
+      add5: ['Adding fractions', 'Make the bottom numbers the same, then add the top numbers.',
+             ['2 goes into 8, so make both bottoms 8.', F(1, 2) + ' = ' + F('1 × 4', '2 × 4') + ' = ' + F(4, 8),
+              F(1, 2) + ' + ' + F(3, 8) + ' = ' + F(4, 8) + ' + ' + F(3, 8), '= ' + F('4 + 3', 8), '= ' + F(7, 8)]],
+      add: ['Adding fractions', 'Make the bottom numbers the same, then add the top numbers.',
+             ['Multiples of 3: 3, 6, 9, 12', 'Multiples of 4: 4, 8, 12', 'The smallest common multiple is 12.',
+              F(2, 3) + ' = ' + F('2 × 4', '3 × 4') + ' = ' + F(8, 12), F(1, 4) + ' = ' + F('1 × 3', '4 × 3') + ' = ' + F(3, 12),
+              F(2, 3) + ' + ' + F(1, 4) + ' = ' + F(8, 12) + ' + ' + F(3, 12), '= ' + F('8 + 3', 12), '= ' + F(11, 12)]],
+      mix: ['Adding mixed numbers', 'Add the whole numbers. Then add the fractions, with the same bottom number.',
+             ['Whole numbers: 2 + 1 = 3', 'Fractions: 3 and 2 both go into 6.', F(1, 3) + ' = ' + F('1 × 2', '3 × 2') + ' = ' + F(2, 6),
+              F(1, 2) + ' = ' + F('1 × 3', '2 × 3') + ' = ' + F(3, 6), F(2, 6) + ' + ' + F(3, 6) + ' = ' + F('2 + 3', 6) + ' = ' + F(5, 6),
+              '3 + ' + F(5, 6) + ' = ' + M(3, 5, 6) + '  (the same as ' + F(23, 6) + ')']],
+      of: ['A fraction of an amount', 'Divide by the bottom number to find one part. Then multiply by the top number.',
+             ['One quarter of 20: 20 ÷ 4 = 5', 'Three quarters: 5 × 3 = 15', F(3, 4) + ' of 20 = 15']],
+      mul: ['Multiplying fractions', 'Multiply the top numbers, multiply the bottom numbers, then simplify.',
+             [F(2, 3) + ' × ' + F(3, 5) + ' = ' + F('2 × 3', '3 × 5'), '= ' + F(6, 15), 'The biggest number that goes into 6 and 15 is 3.',
+              F(6, 15) + ' = ' + F('6 ÷ 3', '15 ÷ 3'), '= ' + F(2, 5)]],
+      div: ['Dividing fractions', 'Keep the first fraction, change ÷ to ×, and flip the second fraction. Then multiply.',
+             [F(2, 3) + ' ÷ ' + F(4, 5) + ' = ' + F(2, 3) + ' × ' + F(5, 4), '= ' + F('2 × 5', '3 × 4'), '= ' + F(10, 12),
+              'The biggest number that goes into 10 and 12 is 2.', F(10, 12) + ' = ' + F('10 ÷ 2', '12 ÷ 2'), '= ' + F(5, 6)]],
+      divmc: ['Dividing by a fraction', 'Dividing by a fraction: flip the fraction and multiply.',
+             ['6 ÷ ' + F(1, 2) + ' asks: how many halves fit into 6?', 'There are 2 halves in each whole.', '6 ÷ ' + F(1, 2) + ' = 6 × ' + F(2, 1), '= 6 × 2', '= 12']]
     },
     plan: function (g) {
       if (g <= 4) return ['eqmc', 'simp4', 'cmp4', 'same', 'of'];
