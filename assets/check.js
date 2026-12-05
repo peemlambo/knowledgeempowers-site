@@ -761,7 +761,7 @@
           return '<li class="m-' + x.r + (x.id === firstPart && !strong ? ' first' : '') + '"><i aria-hidden="true">' + ICON[x.r] + '</i>' + stage(x.id).short + '<span class="vh">: ' + WORD[x.r] + '</span></li>'; }).join('') + '</ol>' +
         (function () { var ks = ['s', 'p', 'g', 'n', 'x'].filter(function (k) { return parts.some(function (x) { return x.r === k; }); });   // the key, when there is more than one kind
           return ks.length < 2 ? '' : '<p class="key" aria-hidden="true">' + ks.map(function (k) { return '<span class="m-' + k + '"><i>' + ICON[k] + '</i>' + WORD[k] + '</span>'; }).join('') + '</p>'; })() +
-        (S.stopped ? '<p class="small stop">We stopped early: that’s enough to see where to start.</p>' : '') + '</section>';
+        (S.stopped ? '<p class="small stop">We stopped early: that’s enough to see where to start.</p>' : '') + '</section>%%PLAN%%';
 
       h += '<div class="rmain"><div class="rl">';
       if (issues.length) {
@@ -823,6 +823,10 @@
       h += '<p class="note">This check finds the gap. A tutor or teacher does the teaching.</p>' +
         '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
+      // the same WhatsApp message, offered near the top as a free practice plan
+      h = h.replace('%%PLAN%%', '<a class="plan noprint" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">' +
+        '<span><b>' + (strong ? 'What comes next for ' + nm + '?' : 'Free practice plan for ' + nm) + '</b>Send this result on WhatsApp. We reply with what to practise first.</span>' +
+        '<span class="go">Send on WhatsApp</span></a>');
       app.innerHTML = h;
       var ld = app.querySelector('.rsum .lead'), em = ld && ld.querySelector('em');   // keep the topic name on one line: shrink it a little if it's too long
       if (em) for (var fs = parseFloat(getComputedStyle(ld).fontSize); em.offsetWidth > ld.clientWidth && fs > 15; fs -= 1) ld.style.fontSize = fs + 'px';

@@ -264,7 +264,15 @@ body.task .kh-wa{display:none!important}
   .wl{font-size:1.2rem}
 }
 @media print{#kehdr,.kh-wa,.noprint{display:none!important}html{padding-top:0!important}body.rep{background:#fff}.gap,.cert,.iss,.next{break-inside:avoid}.next{border-color:var(--line)}}
+/* report: the free practice plan on WhatsApp, offered near the top */
+.plan{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:1.4rem 0 .4rem;padding:1rem 1.15rem;border-radius:12px;background:#EAF4EE;color:var(--ink);text-decoration:none;border:1px solid #CFE5D8}
+.plan b{display:block;font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.05rem;color:#17603C;margin-bottom:.15rem}
+.plan > span:first-child{font-size:.95rem;line-height:1.45;flex:1 1 16rem}
+.plan .go{flex:none;background:#1F7A4D;color:#fff;font-weight:700;font-size:.92rem;border-radius:999px;padding:.6rem 1.1rem;white-space:nowrap}
+.plan:hover .go{background:#17603C}
+@media (max-width:640px){.plan .go{width:100%;text-align:center}}
 </style>
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHMHQ9V039"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHMHQ9V039');gtag('config','AW-18188773962');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(/wa\.me|whatsapp\.com/i.test(h))gtag('event','whatsapp_click',{link_url:h,page_path:location.pathname});else if(/^tel:/i.test(h))gtag('event','phone_click',{page_path:location.pathname});else if(/^mailto:/i.test(h))gtag('event','email_click',{page_path:location.pathname});});if(/^\/shop\//.test(location.pathname))gtag('event','shop_visit');</script><script src="/assets/mp.js" defer></script><style id="kehdr-css">
 html{padding-top:72px!important}
 #kehdr{position:fixed;top:0;left:0;right:0;z-index:9999;height:72px;background:rgba(251,248,244,.97);backdrop-filter:blur(6px);border-bottom:1px solid #E6DCD6;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -405,7 +413,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 
   /* ---------- state ---------- */
   var S = { name: '', grade: 0, list: [], i: 0, ans: [], pick: null, startedAt: 0 };
-  var qp = {}; try { var u = new URLSearchParams(location.search); qp.grade = +u.get('grade') || 0; } catch (e) {}
+  var qp = {}; try { var u = new URLSearchParams(location.search); qp.grade = +u.get('grade') || 0; qp.start = u.get('start') === '1'; } catch (e) {}
 
   function deepLink(no) { var d = DEEP[no]; return d.url + '?grade=' + S.grade + (S.name ? '&name=' + encodeURIComponent(S.name) : ''); }
 
@@ -510,7 +518,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     if (later.length) h += '<div class="sec"><h2>Not learnt yet</h2><p>' + later.map(function (x) { return esc(x.topic); }).join(', ') + '</p></div>';
     if (fine.length) h += '<div class="sec"><h2>Looks fine</h2><p>' + fine.map(function (x) { return esc(x.topic); }).join(', ') + '</p></div>';
     if (deepMore.length) h += '<p class="note" style="border-color:var(--line-strong)">To see the exact step, also try: ' + deepMore.map(function (no) { return '<a href="' + deepLink(no) + '">' + DEEP[no].name + ' check</a>'; }).join(' · ') + '</p>';
-    if (!first || DEEP[first.no]) h += '<div class="cta noprint"><p><b>Want help with this?</b><br>Send this result to us on WhatsApp. We’ll reply with a plan.</p><a class="btn wa" id="wa" target="_blank" rel="noopener" href="' + wa + '">Send on WhatsApp</a></div>';
+    if (!first || DEEP[first.no]) h += '<div class="cta noprint"><p><b>Free practice plan for ' + nm + '</b><br>Send this result on WhatsApp. We’ll reply with what to practise first.</p><a class="btn wa" id="wa" target="_blank" rel="noopener" href="' + wa + '">Send on WhatsApp</a></div>';
     h += '<p class="note">This quick check finds where to start. A tutor or teacher does the teaching.</p>' +
       '<div class="links noprint"><a href="#" id="print">Print</a><a href="#" id="again">Check another learner</a><a href="#" id="home">Back to the maths check</a></div>' +
       '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
@@ -532,7 +540,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   }
 
   window.__ws = { Q: Q, S: function () { return S; } };
-  if (qp.grade) start(); else front();   // from the home page grade picker: straight to the quick check
+  if (qp.grade || qp.start) start(); else front();   // from the home page grade picker or a social link: straight to the quick check
 })();
 </script>
 </body>

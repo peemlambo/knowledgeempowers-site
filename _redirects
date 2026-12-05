@@ -1,9 +1,11 @@
 /home                                                   /                       301
 /baseline-assessment/grade-5-10-baseline-assessment     /baseline-assessment/   301
-/check      /baseline-assessment/?utm_source=social&utm_medium=post   302
-/fb         /?utm_source=facebook&utm_medium=bio   302
-/tt         /?utm_source=tiktok&utm_medium=bio   302
-/ig         /?utm_source=instagram&utm_medium=bio   302
+/check      /baseline-assessment/?start=1&utm_source=social&utm_medium=post   302
+/fb         /baseline-assessment/?start=1&utm_source=facebook&utm_medium=bio   302
+/tt         /baseline-assessment/?start=1&utm_source=tiktok&utm_medium=bio   302
+/tiktok     /baseline-assessment/?start=1&utm_source=tiktok&utm_medium=bio   302
+/ig         /baseline-assessment/?start=1&utm_source=instagram&utm_medium=bio   302
+/yt         /baseline-assessment/?start=1&utm_source=youtube&utm_medium=bio   302
 /mathematics/geometry/*                          /workbooks/                     301
 /mathematics/data-handling                       /workbooks/                     301
 /mathematics/fractions-decimals-and-percentages/*  /workbooks/                   301

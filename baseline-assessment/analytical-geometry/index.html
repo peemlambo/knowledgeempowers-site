@@ -264,7 +264,15 @@ body.task .kh-wa{display:none!important}
   .wl{font-size:1.2rem}
 }
 @media print{#kehdr,.kh-wa,.noprint{display:none!important}html{padding-top:0!important}body.rep{background:#fff}.gap,.cert,.iss,.next{break-inside:avoid}.next{border-color:var(--line)}}
+/* report: the free practice plan on WhatsApp, offered near the top */
+.plan{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:1.4rem 0 .4rem;padding:1rem 1.15rem;border-radius:12px;background:#EAF4EE;color:var(--ink);text-decoration:none;border:1px solid #CFE5D8}
+.plan b{display:block;font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.05rem;color:#17603C;margin-bottom:.15rem}
+.plan > span:first-child{font-size:.95rem;line-height:1.45;flex:1 1 16rem}
+.plan .go{flex:none;background:#1F7A4D;color:#fff;font-weight:700;font-size:.92rem;border-radius:999px;padding:.6rem 1.1rem;white-space:nowrap}
+.plan:hover .go{background:#17603C}
+@media (max-width:640px){.plan .go{width:100%;text-align:center}}
 </style>
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHMHQ9V039"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHMHQ9V039');gtag('config','AW-18188773962');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(/wa\.me|whatsapp\.com/i.test(h))gtag('event','whatsapp_click',{link_url:h,page_path:location.pathname});else if(/^tel:/i.test(h))gtag('event','phone_click',{page_path:location.pathname});else if(/^mailto:/i.test(h))gtag('event','email_click',{page_path:location.pathname});});if(/^\/shop\//.test(location.pathname))gtag('event','shop_visit');</script><script src="/assets/mp.js" defer></script><style id="kehdr-css">
 html{padding-top:72px!important}
 #kehdr{position:fixed;top:0;left:0;right:0;z-index:9999;height:72px;background:rgba(251,248,244,.97);backdrop-filter:blur(6px);border-bottom:1px solid #E6DCD6;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -297,7 +305,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=10"></script>
+<script src="/assets/check.js?v=11"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P, x = h.X('x'), y = h.X('y');

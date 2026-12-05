@@ -361,3 +361,10 @@ footer small{opacity:.6;border-top:1px solid rgba(255,255,255,.12);padding-top:2
   .lead{font-size:1.04rem}
 }
 @media (min-width:701px) and (max-width:1180px){html{font-size:18px}}
+/* home on a phone: the free check is on the first screen */
+@media (max-width:700px){
+  body.home .brand-hero .wrap{min-height:0;padding-block:28px 40px;gap:22px}
+  body.home .brand-hero .txt{gap:14px}
+  body.home .brand-hero .rule,body.home .brand-hero .lead,body.home .hero-links{display:none}
+  body.home .start{padding:22px 20px;gap:12px}
+}
