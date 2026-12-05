@@ -865,6 +865,148 @@ function wkMistake(A, bv){
   }
   return '';
 }
+/* ---- algebra mistakes: line A worked out with a known wrong rule; if that gives line B, the rule is named ---- */
+// A line as a polynomial: [{c, m:{x:2}}]. mode = one wrong rule, or '' for the right working. Throws when it is not a polynomial.
+function wkMk(m){ return Object.keys(m).filter(v=>m[v]!==0).sort().map(v=>v+'^'+m[v]).join('*'); }
+function wkPn(a){ const o = {}; a.forEach(t=>{ const k = wkMk(t.m); if(!o[k]) o[k] = {c:0, m:Object.assign({}, t.m)}; o[k].c += t.c; });
+  return Object.keys(o).map(k=>o[k]).filter(t=>Math.abs(t.c) > 1e-9); }
+function wkPadd(a,b){ return wkPn(a.concat(b)); }
+function wkPneg(a){ return a.map(t=>({c:-t.c, m:t.m})); }
+function wkPconst(v){ return wkPn([{c:v, m:{}}]); }
+function wkLetters(t){ return Object.keys(t.m).some(v=>t.m[v]!==0); }
+function wkTmul(s, t, mode){
+  const m = Object.assign({}, s.m); let c = s.c*t.c, shared = false;
+  for(const v in t.m){ const a = m[v]||0, b = t.m[v]; if(a && b) shared = true;
+    m[v] = (mode==='mulExpMul' && a>=2 && b>=2) ? a*b : (mode==='mulKeep' && a && b) ? Math.max(a,b) : a+b; }
+  return {c, m, shared};
+}
+function wkPmul(a, b, mode){ const out = []; a.forEach(s=>b.forEach(t=>out.push(wkTmul(s,t,mode)))); return wkPn(out); }
+function wkPdiv(a, b, mode){
+  if(b.length!==1) throw 'np'; const d = b[0];
+  return wkPn(a.map(s=>{ const m = Object.assign({}, s.m);
+    for(const v in d.m){ const x = m[v]||0, y = d.m[v]; m[v] = (mode==='divExpDiv' && y>=2 && x && x%y===0) ? x/y : x-y; }
+    return {c:s.c/d.c, m}; })); }
+function wkPpow(p, k, mode, br){
+  if(!Number.isInteger(k)) throw 'np';
+  if(p.length===0) return k>0 ? [] : (()=>{ throw 'np'; })();
+  if(p.length===1){ const t = p[0], m = {};
+    for(const v in t.m) m[v] = (mode==='powAdd' && br && k>=2 && t.m[v]>=1) ? t.m[v]+k : t.m[v]*k;
+    return [{c: (mode==='powNoCoef' && br && Math.abs(t.c)!==1) ? t.c : Math.pow(t.c,k), m}]; }
+  if(k<1 || k>4) throw 'np';
+  if(mode==='sqNoMid' && br) return wkPn(p.map(t=>wkPpow([t], k, '', false)[0]));
+  let r = p; for(let j=1;j<k;j++) r = wkPmul(r, p, ''); return r;
+}
+function wkP(toks, mode){
+  let i = 0; const peek = () => toks[i];
+  if(!toks.length) throw 'none';
+  function expr(){ const parts = [];
+    let v = term(); parts.push(v);
+    while(peek() && peek().t==='op' && (peek().v==='+' || peek().v==='−')){ const o = toks[i++].v, r = term();
+      if(o==='−' && mode==='negFirst' && r.br && r.parts) v = wkPadd(v, wkPadd(wkPneg(r.parts[0]), r.parts.slice(1).reduce(wkPadd, [])));
+      else if(mode==='likePow' && v.length===1 && r.length===1 && wkLetters(v[0]) && wkMk(v[0].m)===wkMk(r[0].m) && parts.length===1){
+        const m = {}; for(const x in v[0].m) m[x] = 2*v[0].m[x]; v = [{c: o==='+' ? v[0].c+r[0].c : v[0].c-r[0].c, m}]; }
+      else v = o==='+' ? wkPadd(v,r) : wkPadd(v, wkPneg(r));
+      parts.push(o==='+' ? r : wkPneg(r)); }
+    if(parts.length>1){ v = v.slice(); v.parts = parts; }
+    return v; }
+  function spread(one, br){ return wkPadd(wkPmul(one, br.parts[0], mode), br.parts.slice(1).reduce(wkPadd, [])); }
+  function times(v, f){
+    if(mode==='distFirst' && f.br && f.parts && v.length===1) return spread(v, f);
+    if(mode==='distFirst' && v.br && v.parts && f.length===1) return spread(f, v);
+    return wkPmul(v, f, mode); }
+  function term(){ let v = factor(); for(;;){ const p = peek();
+    if(p && p.t==='op' && (p.v==='×' || p.v==='÷')){ i++; const r = factor();
+      if(p.v==='×') v = times(v, r);
+      else if(mode==='divFirst' && v.br && v.parts) v = wkPadd(wkPdiv(v.parts[0], r, ''), v.parts.slice(1).reduce(wkPadd, []));
+      else v = wkPdiv(v, r, mode); }
+    else if(p && (p.t==='(' || p.t==='v' || p.t==='√')) v = times(v, factor());
+    else return v; } }
+  function factor(){ const p = peek(); if(!p) throw 'miss';
+    if(p.t==='op' && p.v==='−'){ i++; const f = factor();
+      if(mode==='negFirst' && f.br && f.parts) return wkPadd(wkPneg(f.parts[0]), f.parts.slice(1).reduce(wkPadd, []));
+      return wkPneg(f); }
+    if(p.t==='√'){ i++; const f = factor();
+      if(mode==='sqrtSplit' && f.br && f.parts && f.parts.every(q=>q.length<=1 && !(q[0] && wkLetters(q[0])) && !(q[0] && q[0].c<0)))
+        return wkPconst(f.parts.reduce((s,q)=>s + Math.sqrt(q.length ? q[0].c : 0), 0));
+      if(f.length>1 || (f[0] && wkLetters(f[0])) || (f[0] && f[0].c<0)) throw 'np';
+      return wkPconst(Math.sqrt(f.length ? f[0].c : 0)); }
+    let v = atom();
+    for(;;){ const q = peek();
+      if(q && q.t==='pow'){ i++; if(!/^−?\d+$/.test(q.v)) throw 'np'; v = wkPpow(v, +q.v.replace('−','-'), mode, !!v.br); }
+      else if(q && q.t==='%'){ i++; v = wkPmul(v, wkPconst(0.01), ''); }
+      else return v; } }
+  function atom(){ const p = toks[i++]; if(!p) throw 'miss';
+    if(p.t==='num'){ const v = +String(p.v).replace(',','.'), q = peek(); if(q && q.t==='fr' && /^\d+$/.test(p.v)){ i++; return wkPconst(v + (+q.n)/(+q.d)); } return wkPconst(v); }
+    if(p.t==='fr'){ if(p.n==='' || p.d==='' || +p.d===0) throw 'np'; return wkPconst((+p.n)/(+p.d)); }
+    if(p.t==='v'){ const m = {}; m[p.v] = 1; return [{c:1, m}]; }
+    if(p.t==='('){ const e = expr(); if(!peek() || peek().t!==')') throw 'br'; i++; const r = e.slice(); r.br = true; r.parts = e.parts; return r; }
+    throw 'np'; }
+  const v = expr();
+  if(i < toks.length) throw 'np';
+  return wkPn(v);
+}
+function wkPsame(a, b){ if(a.length!==b.length) return false; const o = {}; a.forEach(t=>o[wkMk(t.m)] = t.c);
+  return b.every(t=>{ const c = o[wkMk(t.m)]; return c!=null && Math.abs(c-t.c) <= 1e-7*Math.max(1,Math.abs(c)); }); }
+function wkPprop(a, b){ if(!a.length || a.length!==b.length) return false; const o = {}; a.forEach(t=>o[wkMk(t.m)] = t.c); let r = null;
+  return b.every(t=>{ const c = o[wkMk(t.m)]; if(c==null) return false; const q = t.c/c; if(r==null){ r = q; return true; } return Math.abs(q-r) <= 1e-7*Math.max(1,Math.abs(r)); }); }
+var WKALG = {
+  likePow:'When you add like terms, the letters stay the same: 3x + 2x = 5x, not 5x².',
+  unlike:'These are not like terms, so they can’t be put together: 3x + 2 stays 3x + 2. Only add terms with the same letters and powers.',
+  mulKeep:'Multiply the letters too: 3x × 2x = 6x², because x × x = x².',
+  mulAddCoef:'Multiply the numbers in front; don’t add them: 3x × 2x = 6x².',
+  mulExpMul:'When you multiply powers of the same letter, add the powers: x² × x³ = x⁵.',
+  divExpDiv:'When you divide powers of the same letter, subtract the powers: x⁶ ÷ x² = x⁴.',
+  powAdd:'For a power of a power, multiply the powers: (x³)² = x⁶.',
+  powNoCoef:'The power is for everything in the bracket, numbers too: (2x)³ = 8x³.',
+  sqNoMid:'A bracket squared is the bracket times itself: (x + 3)² = x² + 6x + 9. Don’t forget the middle term.',
+  distFirst:'Multiply every term inside the bracket: 2(x + 3) = 2x + 6.',
+  negFirst:'A minus in front of a bracket changes every sign inside: −(x − 3) = −x + 3.',
+  divFirst:'Divide every term by the number: (6x + 4) ÷ 2 = 3x + 2.',
+  sqrtSplit:'A square root doesn’t split over + or −: √(9 + 16) = √25 = 5, not 3 + 4.',
+  moveSign:'When a term moves to the other side of =, its sign changes: x + 5 = 12 gives x = 12 − 5.',
+  oneSide:'Do the same to both sides of =. Here a term was taken away on one side only.',
+  divSub:'The number in front of the letter multiplies it. To undo it, divide both sides by that number; don’t subtract it.',
+  divMul:'The number in front of the letter multiplies it. To undo it, divide both sides by that number; don’t multiply.',
+  mulDiv:'The letter is divided by a number. To undo it, multiply both sides by that number.',
+  divFlip:'Divide the other side by the number in front of the letter, not the other way round: 3x = 12 gives x = 12 ÷ 3.',
+  divSome:'When you divide both sides, divide every term: 2x + 4 = 10 gives x + 2 = 5.'
+};
+function wkMistakeAlg(A, B){
+  const P = (t, m) => { try{ return wkP(t, m); }catch(e){ return null; } };
+  const pa = P(A, ''), pb = P(B, ''); if(!pa || !pb || wkPsame(pa, pb)) return '';
+  for(const m of ['likePow','distFirst','negFirst','divFirst','sqNoMid','powNoCoef','powAdd','mulExpMul','divExpDiv','mulKeep','sqrtSplit']){
+    const pc = P(A, m); if(pc && !wkPsame(pc, pa) && wkPsame(pc, pb)) return WKALG[m]; }
+  if(pa.length>=2 && pb.length===1 && pa.some(wkLetters)){
+    const sum = pa.reduce((s,t)=>s+t.c, 0), all = {}; pa.forEach(t=>{ for(const v in t.m) all[v] = (all[v]||0) + t.m[v]; });
+    if(pa.some(t=>wkPsame([{c:sum, m:t.m}], pb)) || wkPsame([{c:sum, m:all}], pb)) return WKALG.unlike; }
+  const nums = A.filter(t=>t.t==='num').map(t=>+String(t.v).replace(',','.'));
+  if(pa.length===1 && pb.length===1 && nums.length>=2 && !A.some(t=>t.t==='op' && t.v==='÷') && wkLetters(pa[0])
+     && wkPsame([{c:Math.sign(pa[0].c)*nums.reduce((s,x)=>s+x, 0), m:pa[0].m}], pb)) return WKALG.mulAddCoef;
+  return '';
+}
+function wkMistakeEq(A, B){
+  const P = t => { try{ return wkP(t, ''); }catch(e){ return null; } };
+  const a = wkSplit(A), b = wkSplit(B); if(!a || !b) return '';
+  const La = P(a[0]), Ra = P(a[1]), Lb = P(b[0]), Rb = P(b[1]); if(!La || !Ra || !Lb || !Rb) return '';
+  const D = wkPadd(La, wkPneg(Ra)), Db = wkPadd(Lb, wkPneg(Rb)); if(wkPprop(D, Db)) return '';
+  const hit = d => wkPprop(d, Db) && !wkPprop(d, D);
+  for(const t of La) if(hit(wkPadd(wkPadd(La, wkPneg([t])), wkPneg(wkPadd(Ra, [t]))))) return WKALG.moveSign;
+  for(const t of Ra) if(hit(wkPadd(wkPadd(La, [t]), wkPneg(wkPadd(Ra, wkPneg([t])))))) return WKALG.moveSign;
+  for(const t of La) if(La.length>1 && hit(wkPadd(wkPadd(La, wkPneg([t])), wkPneg(Ra)))) return WKALG.oneSide;
+  for(const t of Ra) if(Ra.length>1 && hit(wkPadd(La, wkPneg(wkPadd(Ra, wkPneg([t])))))) return WKALG.oneSide;
+  const one = (S, T) => S.length===1 && wkLetters(S[0]) && T.length<=1 && !(T[0] && wkLetters(T[0]));
+  const solo = one(La, Ra) ? [La[0], Ra[0] ? Ra[0].c : 0] : one(Ra, La) ? [Ra[0], La[0] ? La[0].c : 0] : null;
+  if(solo && Math.abs(solo[0].c)!==1){ const c = solo[0].c, r = solo[1], m = solo[0].m, eq = v => hit(wkPadd([{c:1, m}], wkPconst(-v)));
+    const inv = 1/c, divd = Math.abs(inv - Math.round(inv)) < 1e-9 && Math.abs(c) < 1;
+    if(eq(r - c)) return WKALG.divSub;
+    if(eq(r * c)) return divd ? WKALG.mulDiv : WKALG.divMul;
+    if(r!==0 && eq(c / r)) return WKALG.divFlip; }
+  const ks = D.filter(wkLetters).map(t=>Math.abs(t.c)).filter(k=>k!==1);
+  for(const k of ks){ const Dk = D.map(t=>({c:t.c/k, m:t.m}));
+    for(const t of La) if(hit(wkPadd(Dk, [{c:t.c - t.c/k, m:t.m}]))) return WKALG.divSome;
+    for(const t of Ra) if(hit(wkPadd(Dk, [{c:t.c/k - t.c, m:t.m}]))) return WKALG.divSome; }
+  return '';
+}
 function wkReview(n, i, p){
   const w = wkW(n,i), lines = w.lines.concat(w.cur.length ? [w.cur] : []), vars = wkVarsOf(DATA.q[n]);
   if(!lines.length) return {empty:true};
@@ -947,11 +1089,16 @@ function wkEqOk(a, b){
   if(!ra || !rb || !ra.length || !rb.length) return true;
   return ra.some(x=>rb.some(y=>Math.abs(x-y) < 1e-3));
 }
-function wkExplain(rv, p){
+function wkExplain(rv, p){ const m = wkExplain0(rv, p), v = String((p && p.vars) || '')[0];
+  if(!v || v==='x' || !/^[a-zA-Z]$/.test(v) || Object.keys(WKALG).every(k=>WKALG[k]!==m)) return m;
+  return m.replace(/([\d(−\s]|^)x(?=[\s²³⁴⁵⁶,.)=+−×÷]|$)/g, '$1'+v);   // the example in the question's own letter
+}
+function wkExplain0(rv, p){
   const is = rv.issue, A = is && is.from!=null ? rv.lines[is.from] : null;
+  if(is && is.why==='eq' && A){ const m = wkMistakeEq(A, rv.lines[is.k]); if(m) return m; }
   if(is && is.why==='eq') return 'This equation doesn’t have the same answer as the one before it. Check this step: do the same to both sides.';
-  if(is && is.why==='calc' && rv.L[is.k].alg){ const s = wkSplit(rv.lines[is.k]); return `${wkShow(s[0])} doesn’t equal ${wkShow(s[1])}. Work it out again.`; }
-  if(is && is.why==='chain' && !rv.L[is.k].v) return 'This line isn’t equal to the line before it. Check this step.';
+  if(is && is.why==='calc' && rv.L[is.k].alg){ const s = wkSplit(rv.lines[is.k]); return wkMistakeAlg(s[0], s[1]) || `${wkShow(s[0])} doesn’t equal ${wkShow(s[1])}. Work it out again.`; }
+  if(is && is.why==='chain' && !rv.L[is.k].v) return wkMistakeAlg(A, rv.lines[is.k]) || 'This line isn’t equal to the line before it. Check this step.';
   if(is && is.why==='calc'){ const s = wkSplit(rv.lines[is.k]); return (wkMistake(s[0], rv.L[is.k].R) || `${wkShow(s[0])} doesn’t equal ${wkShow(s[1])}. Work it out again.`); }
   if(is && is.why==='chain') return wkMistake(A, rv.L[is.k].v) || 'This line doesn’t equal the line before it. Check this step.';
   return '';
