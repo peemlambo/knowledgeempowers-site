@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P;
@@ -373,6 +374,31 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
              opts: [['500 × ' + F(P('(1,06)', 24) + ' − 1', '0,06'), 'ANNYEAR'], ['500 × ' + F(P('(1,005)', 24) + ' − 1', '0,005'), null],
                     ['500 × ' + F(P('(1,005)', 2) + ' − 1', '0,005'), 'ANNN'], ['500 × ' + F('1 − ' + P('(1,005)', '−24'), '0,005'), 'ANNPV']] },
       pv: { st: 'ann', kind: 'mc', q: 'You take a home loan and pay it back monthly. Which formula do you use to find the payment?', opts: [['The future value annuity formula', 'ANNPV'], ['The present value annuity formula', null], ['The compound interest formula', 'ANNPV']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      si: ['Simple interest', 'A = P(1 + in), where i is the rate as a decimal and n the number of years.',
+           ['P = 5 000, i = 8% = 0,08, n = 3', 'A = 5 000(1 + 0,08 × 3)', '= 5 000(1 + 0,24)', '= 5 000 × 1,24', '= R6 200']],
+      ci: ['Compound interest', 'A = P' + P('(1 + i)', 'n') + ': the interest is added on every year, and earns interest too.',
+           ['P = 5 000, i = 0,08, n = 3', 'A = 5 000' + P('(1 + 0,08)', 3), '= 5 000 × ' + P('1,08', 3), '= 5 000 × 1,259712', '= R6 298,56']],
+      hp: ['Hire purchase', 'Take off the deposit. Add simple interest on the balance. Divide by the number of months.',
+           ['Deposit: 10% of R12 000 = R1 200', 'Balance: R12 000 − R1 200 = R10 800', 'Interest: R10 800 × 0,15 × 2 = R3 240', 'Total to pay back: R10 800 + R3 240 = R14 040', 'Monthly: R14 040 ÷ 24 = R585']],
+      exch: ['Exchange rates', 'To change dollars to rand, multiply by the rand price of one dollar.',
+           ['$1 = R18,50', '$250 = 250 × R18,50', '= R4 625']],
+      dep: ['Reducing-balance depreciation', 'A = P' + P('(1 − i)', 'n') + ': each year it loses 15% of what it is worth then.',
+           ['P = 200 000, i = 0,15, n = 4', 'A = 200 000' + P('(1 − 0,15)', 4), '= 200 000 × ' + P('0,85', 4), '= 200 000 × 0,52200625', '= R104 401,25']],
+      depS: ['Straight-line depreciation', 'A = P(1 − in): it loses the same amount every year.',
+           ['P = 10 000, i = 0,2, n = 2', 'A = 10 000(1 − 0,2 × 2)', '= 10 000(1 − 0,4)', '= 10 000 × 0,6', '= R6 000']],
+      period: ['Compounding monthly', 'Divide the yearly rate by 12, and count the number of months.',
+           ['i = 12% ÷ 12 = 1% = 0,01 per month, n = 2 months', 'A = 1 000' + P('(1 + 0,01)', 2), '= 1 000 × ' + P('1,01', 2), '= 1 000 × 1,0201', '= R1 020,10']],
+      eff: ['Effective rate', '1 + i<sub>eff</sub> = ' + P('(1 + ' + F('i', 'm') + ')', 'm') + ', where m is the number of times it compounds in a year.',
+           ['1 + i<sub>eff</sub> = ' + P('(1 + ' + F('0,12', 12) + ')', 12), '= ' + P('1,01', 12), '≈ 1,1268', 'i<sub>eff</sub> ≈ 0,1268 ≈ 12,68%']],
+      nlog: ['Finding n with logs', 'Put the values into A = P' + P('(1 + i)', 'n') + ', get the bracket on its own, then use logs.',
+           ['20 000 = 8 000' + P('(1,07)', 'n'), P('(1,07)', 'n') + ' = 20 000 ÷ 8 000', 'n × log 1,07 = log(20 000 ÷ 8 000)', 'n = ' + F('log(20 000 ÷ 8 000)', 'log 1,07')]],
+      ann: ['Future value annuity', 'F = x' + F(P('(1 + i)', 'n') + ' − 1', 'i') + ', with i per month and n in months.',
+           ['x = 500', 'i = 0,06 ÷ 12 = 0,005 per month', 'n = 2 × 12 = 24 months', 'F = 500 × ' + F(P('(1,005)', 24) + ' − 1', '0,005')]],
+      pv: ['Choosing the annuity formula', 'Saving up for later: future value. Paying back money you get now: present value.',
+           ['A home loan gives you the money now.', 'You pay it back in equal monthly payments.', 'Use the present value annuity formula.']]
     },
     plan: function (g) {
       if (g <= 10) return ['si', 'ci', 'hp', 'exch'];

@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, X = h.X, P = h.P, F = h.F, x = X('x'), y = X('y');
@@ -541,6 +542,125 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       ceq1: { st: 'ceq', mode: 'eq', q: 'Solve ' + P(x, 3) + ' − 4' + x + ' = 0.', eq: 'x^3−4x=0', wrong: [['2|−2', 'DIVX'], ['2', 'QONE'], ['4|−4', 'DIVX']] },
       quad: { st: 'quad', kind: 'mc', q: 'Solve ' + P(x, 2) + ' = 16.', opts: [[x + ' = 4', 'NEGROOT'], [x + ' = 8', 'HALVE'], [x + ' = ±4', null], [x + ' = 256', 'SQUARE']] }
     },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: (function () {
+      var f = X('f'), sq = function (b) { return P(b, 2); };
+      var trin = ['Factorising a trinomial', 'For ' + sq(x) + ' + b' + x + ' + c, find two numbers that multiply to c and add to b.'];
+      var csqS = ['Completing the square', 'Halve the number in front of ' + x + '. Then ' + sq(x) + ' + b' + x + ' = ' + sq('(' + x + ' + ' + F('b', 2) + ')') + ' − ' + sq('(' + F('b', 2) + ')') + '.',
+        ['Half of 6 is 3.', sq(x) + ' + 6' + x + ' = ' + sq('(' + x + ' + 3)') + ' − ' + sq(3), sq(x) + ' + 6' + x + ' + 2 = ' + sq('(' + x + ' + 3)') + ' − 9 + 2', '= ' + sq('(' + x + ' + 3)') + ' − 7']];
+      return {
+      subs: ['Substitution', 'Put the number in place of the letter. 3' + x + ' means 3 × ' + x + '.',
+             ['3' + x + ' + 2 = 3 × 4 + 2', '= 12 + 2', '= 14']],
+      like: ['Like terms', 'Add only like terms: ' + x + '-terms with ' + x + '-terms, numbers with numbers.',
+             [x + '-terms: 3' + x + ' + 2' + x + ' = 5' + x, 'Numbers: 5 − 1 = 4', '3' + x + ' + 5 + 2' + x + ' − 1 = 5' + x + ' + 4']],
+      exp: ['Expanding brackets', 'Multiply the number outside by every term inside the bracket.',
+             ['2(' + x + ' + 3) = 2 × ' + x + ' + 2 × 3', '= 2' + x + ' + 6']],
+      exp2: ['Expanding brackets', 'Multiply the number outside, with its sign, by every term inside.',
+             ['(−3) × ' + x + ' = −3' + x, '(−3) × (−4) = +12', '−3(' + x + ' − 4) = −3' + x + ' + 12']],
+      fact9: ['Common factors', 'Find the biggest number that goes into every term (the HCF) and take it out.',
+             ['The HCF of 6 and 9 is 3.', '6' + x + ' = 3 × 2' + x + ' and 9 = 3 × 3', '6' + x + ' + 9 = 3(2' + x + ' + 3)']],
+      fact: [trin[0], trin[1],
+             ['Multiply to 6 and add to 5: 2 and 3', 'Check: 2 × 3 = 6 and 2 + 3 = 5 ✓', sq(x) + ' + 5' + x + ' + 6', '= (' + x + ' + 2)(' + x + ' + 3)']],
+      lin: ['Solving equations', 'Do the same to both sides. Undo + and − first, then × and ÷.',
+             ['3' + x + ' − 4 = 11', '3' + x + ' = 11 + 4   (add 4 to both sides)', '3' + x + ' = 15', x + ' = 15 ÷ 3   (divide both sides by 3)', x + ' = 5']],
+      lin2: ['Solving equations', 'Get the ' + x + '-terms on one side and the numbers on the other. A term changes sign when it crosses =.',
+             ['5' + x + ' + 3 = 2' + x + ' + 12', '5' + x + ' − 2' + x + ' = 12 − 3', '3' + x + ' = 9', x + ' = 9 ÷ 3', x + ' = 3']],
+      pow: ['Exponent laws', 'When you multiply powers of the same base, add the exponents: ' + P('a', 'm') + ' × ' + P('a', 'n') + ' = ' + P('a', 'm + n') + '.',
+             [P(x, 3) + ' × ' + P(x, 4) + ' = ' + P(x, '3 + 4'), '= ' + P(x, 7)]],
+      pow2: ['Exponent laws', 'The power goes on every factor in the bracket. A power of a power: multiply the exponents.',
+             [P('(2' + P(x, 3) + ')', 2) + ' = ' + sq(2) + ' × ' + P('(' + P(x, 3) + ')', 2), '= 4 × ' + P(x, '3 × 2'), '= 4' + P(x, 6)]],
+      qmc: ['Quadratic equations', 'Factorise, then set each factor equal to 0.',
+             ['Multiply to 6 and add to −5: −2 and −3', '(' + x + ' − 2)(' + x + ' − 3) = 0', x + ' − 2 = 0 or ' + x + ' − 3 = 0', x + ' = 2 or ' + x + ' = 3']],
+      ineq: ['Inequalities', 'Solve like an equation, but when you multiply or divide by a negative number, turn the sign around.',
+             ['−2' + x + ' &gt; 6', 'Divide both sides by −2 and turn &gt; into &lt;.', x + ' &lt; 6 ÷ (−2)', x + ' &lt; −3']],
+      expeq: ['Exponential equations', 'Write both sides as powers of the same base. Then the exponents are equal.',
+             ['32 = 2 × 2 × 2 × 2 × 2 = ' + P(2, 5), P(2, x) + ' = ' + P(2, 5), x + ' = 5']],
+      prod: ['Multiplying brackets', 'Multiply every term in the first bracket by every term in the second, then add like terms.',
+             ['2' + x + ' × ' + x + ' = 2' + sq(x), '2' + x + ' × 4 = 8' + x, '−3 × ' + x + ' = −3' + x, '−3 × 4 = −12', 'Add: 2' + sq(x) + ' + 8' + x + ' − 3' + x + ' − 12', '= 2' + sq(x) + ' + 5' + x + ' − 12']],
+      sq: ['Squaring a bracket', 'A square means the bracket times itself: ' + sq('(a − b)') + ' = (a − b)(a − b).',
+             [sq('(' + x + ' − 3)') + ' = (' + x + ' − 3)(' + x + ' − 3)', '= ' + sq(x) + ' − 3' + x + ' − 3' + x + ' + 9', '= ' + sq(x) + ' − 6' + x + ' + 9']],
+      fact2: ['Factorising a trinomial', 'For a' + sq(x) + ' + b' + x + ' + c: find two numbers that multiply to a × c and add to b. Split the middle term, then group.',
+             ['a × c = 2 × (−6) = −12', 'Multiply to −12 and add to 1: 4 and −3', '2' + sq(x) + ' + 4' + x + ' − 3' + x + ' − 6', '= 2' + x + '(' + x + ' + 2) − 3(' + x + ' + 2)', '= (2' + x + ' − 3)(' + x + ' + 2)']],
+      dos: ['Difference of two squares', sq('a') + ' − ' + sq('b') + ' = (a − b)(a + b)',
+             ['4' + sq(x) + ' = ' + sq('(2' + x + ')') + ' and 25 = ' + sq(5), '4' + sq(x) + ' − 25 = ' + sq('(2' + x + ')') + ' − ' + sq(5), '= (2' + x + ' − 5)(2' + x + ' + 5)']],
+      afrac: ['Simplifying algebraic fractions', 'Factorise the top and the bottom fully. Then cancel common factors, never single terms.',
+             [sq(x) + ' − 9 = (' + x + ' − 3)(' + x + ' + 3)', F('(' + x + ' − 3)(' + x + ' + 3)', x + ' + 3') + '   (cancel ' + x + ' + 3)', '= ' + x + ' − 3']],
+      afrac2: ['Adding algebraic fractions', 'Make the bottoms the same, then add the tops.',
+             ['The common bottom is 2' + x + '.', F(2, x) + ' = ' + F('2 × 2', x + ' × 2') + ' = ' + F(4, '2' + x), F(4, '2' + x) + ' + ' + F(3, '2' + x) + ' = ' + F('4 + 3', '2' + x), '= ' + F(7, '2' + x)]],
+      pow3: ['Exponent laws', 'Work out the bracket, then multiply the numbers and add the exponents.',
+             [P('(2' + P(x, 3) + ')', 2) + ' = 4' + P(x, 6), '4' + P(x, 6) + ' × 3' + P(x, '−4') + ' = (4 × 3)' + P(x, '6 + (−4)'), '= 12' + P(x, 2)]],
+      fracexp: ['Fraction exponents', P('a', F('m', 'n')) + ' means: take the nth root of a, then raise it to the power m.',
+             [P(8, F(2, 3)) + ' = ' + sq('(∛8)'), '∛8 = 2, because 2 × 2 × 2 = 8', '= ' + sq(2), '= 4']],
+      expeq2: ['Exponential equations', 'Write both sides as powers of the same base. Then the exponents are equal.',
+             ['27 = 3 × 3 × 3 = ' + P(3, 3), P(3, x + ' + 1') + ' = ' + P(3, 3), x + ' + 1 = 3', x + ' = 2']],
+      qfac: ['Quadratic equations', 'Factorise, then set each factor equal to 0.',
+             ['Multiply to −12 and add to −1: −4 and 3', '(' + x + ' − 4)(' + x + ' + 3) = 0', x + ' − 4 = 0 or ' + x + ' + 3 = 0', x + ' = 4 or ' + x + ' = −3']],
+      qf: ['The quadratic formula', x + ' = ' + F('−b ± √(' + sq('b') + ' − 4ac)', '2a'),
+             ['a = 2, b = −5, c = −3', x + ' = ' + F('5 ± √(' + sq('(−5)') + ' − 4(2)(−3))', '2(2)'), '= ' + F('5 ± √(25 + 24)', 4) + ' = ' + F('5 ± √49', 4) + ' = ' + F('5 ± 7', 4), x + ' = ' + F(12, 4) + ' = 3 or ' + x + ' = ' + F('−2', 4) + ' = −' + F(1, 2), x + ' = 3 or ' + x + ' = −' + F(1, 2)]],
+      csq: [csqS[0], csqS[1], csqS[2]],
+      disc: ['The discriminant', 'Δ = ' + sq('b') + ' − 4ac. Δ &gt; 0: two roots. Δ = 0: one root. Δ &lt; 0: no real roots.',
+             ['a = 1, b = 4, c = 5', 'Δ = ' + sq(4) + ' − 4(1)(5)', '= 16 − 20 = −4', 'Δ &lt; 0, so there are no real roots.']],
+      qineq: ['Quadratic inequalities', 'Find the roots. The graph opens upwards, so it is below 0 between the roots.',
+             [sq(x) + ' − ' + x + ' − 6 = (' + x + ' − 3)(' + x + ' + 2)', 'Roots: ' + x + ' = 3 and ' + x + ' = −2', '&lt; 0 means below the ' + x + '-axis: between the roots.', '−2 &lt; ' + x + ' &lt; 3']],
+      simul: ['Simultaneous equations', 'Put one equation into the other, so only one letter is left.',
+             [x + ' + (2' + x + ' − 1) = 5', '3' + x + ' − 1 = 5', '3' + x + ' = 6', x + ' = 2   (then ' + y + ' = 2(2) − 1 = 3)']],
+      log: ['Logarithms', 'log<sub>b</sub> ' + x + ' = n means ' + x + ' = ' + P('b', 'n') + '.',
+             ['log₂ ' + x + ' = 5 means ' + x + ' = ' + P(2, 5), x + ' = 2 × 2 × 2 × 2 × 2', x + ' = 32']],
+      logrule: ['Log laws', 'log A + log B = log (A × B). log 100 = 2, because ' + sq(10) + ' = 100.',
+             ['log 2 + log 50 = log (2 × 50)', '= log 100', '= 2']],
+      sp1: ['Squaring a bracket', 'A square means the bracket times itself.',
+             [sq('(2' + x + ' − 5)') + ' = (2' + x + ' − 5)(2' + x + ' − 5)', '= 4' + sq(x) + ' − 10' + x + ' − 10' + x + ' + 25', '= 4' + sq(x) + ' − 20' + x + ' + 25']],
+      trin1: [trin[0], trin[1],
+             ['Multiply to −14 and add to −5: −7 and 2', 'Check: −7 × 2 = −14 and −7 + 2 = −5 ✓', sq(x) + ' − 5' + x + ' − 14', '= (' + x + ' − 7)(' + x + ' + 2)']],
+      full1: ['Factorising fully', 'Take out the common factor first. Then factorise what is left.',
+             ['Common factor: 2' + x, '2' + P(x, 3) + ' − 18' + x + ' = 2' + x + '(' + sq(x) + ' − 9)', sq(x) + ' − 9 is a difference of squares: (' + x + ' − 3)(' + x + ' + 3)', '= 2' + x + '(' + x + ' − 3)(' + x + ' + 3)']],
+      afr1: ['Simplifying algebraic fractions', 'Factorise the top and the bottom fully. Then cancel common factors, never single terms.',
+             ['Top: ' + sq(x) + ' − 9 = (' + x + ' − 3)(' + x + ' + 3)', 'Bottom: ' + sq(x) + ' + 5' + x + ' + 6 = (' + x + ' + 2)(' + x + ' + 3)', F('(' + x + ' − 3)(' + x + ' + 3)', '(' + x + ' + 2)(' + x + ' + 3)') + '   (cancel ' + x + ' + 3)', '= ' + F(x + ' − 3', x + ' + 2')]],
+      afr2b: ['Adding algebraic fractions', 'Make the bottoms the same, then add the tops.',
+             ['The common bottom is ' + x + '(' + x + ' + 1).', F(3, x) + ' = ' + F('3(' + x + ' + 1)', x + '(' + x + ' + 1)') + ' and ' + F(2, x + ' + 1') + ' = ' + F('2' + x, x + '(' + x + ' + 1)'), 'Add the tops: 3' + x + ' + 3 + 2' + x + ' = 5' + x + ' + 3', '= ' + F('5' + x + ' + 3', x + '(' + x + ' + 1)')]],
+      csq1: [csqS[0], csqS[1], csqS[2]],
+      elaw1: ['Exponent laws', 'Work out the bracket, then multiply the numbers and add the exponents.',
+             [P('(2' + P(x, 3) + ')', 2) + ' = ' + sq(2) + P(x, '3 × 2') + ' = 4' + P(x, 6), '4' + P(x, 6) + ' × 3' + P(x, 1) + ' = (4 × 3)' + P(x, '6 + 1'), '= 12' + P(x, 7)]],
+      eeq1: ['Exponential equations', 'Write both sides as powers of the same base. Then the exponents are equal.',
+             ['9 = ' + sq(3) + ', so ' + P(9, x + ' − 1') + ' = ' + P(3, '2(' + x + ' − 1)') + ' = ' + P(3, '2' + x + ' − 2'), '2' + x + ' − 2 = ' + x + ' + 2', '2' + x + ' − ' + x + ' = 2 + 2', x + ' = 4']],
+      leq1: ['Equations with fractions', 'Multiply every term by the lowest common denominator to clear the fractions.',
+             ['The LCD of 2 and 3 is 6. Multiply every term by 6:', '3(' + x + ' + 3) − 2(' + x + ' − 1) = 18', '3' + x + ' + 9 − 2' + x + ' + 2 = 18', x + ' + 11 = 18', x + ' = 7']],
+      lin1: ['Inequalities', 'Solve like an equation, but when you multiply or divide by a negative number, turn the sign around.',
+             ['3 − 2' + x + ' &le; 9', '−2' + x + ' &le; 6', 'Divide by −2 and turn &le; into &ge;.', x + ' &ge; −3']],
+      rexp1: ['Fraction exponents', P('a', F('m', 'n')) + ' means: take the nth root of a, then raise it to the power m.',
+             [P(81, F(3, 4)) + ' = ' + P('(⁴√81)', 3), '⁴√81 = 3, because 3 × 3 × 3 × 3 = 81', '= ' + P(3, 3), '= 27']],
+      surd1: ['Simplifying surds', 'Split each number into a perfect square times what is left, then add like surds.',
+             ['√50 = √(25 × 2) = 5√2', '√18 = √(9 × 2) = 3√2', '5√2 + 3√2 = 8√2']],
+      surdeq1: ['Surd equations', 'Square both sides to remove the root. Then solve, and check your answer.',
+             [sq('(√(3' + x + ' − 2))') + ' = ' + sq(4), '3' + x + ' − 2 = 16', '3' + x + ' = 18', x + ' = 18 ÷ 3 = 6', 'Check: √(3 × 6 − 2) = √16 = 4 ✓', x + ' = 6']],
+      nat1: ['The discriminant', 'Δ = ' + sq('b') + ' − 4ac',
+             ['a = 2, b = −3, c = 5', 'Δ = ' + sq('(−3)') + ' − 4(2)(5)', '= 9 − 40', '= −31']],
+      qin1: ['Quadratic inequalities', 'Find the roots. The graph opens upwards, so it is at or below 0 between the roots.',
+             [sq(x) + ' − 3' + x + ' − 10 = (' + x + ' − 5)(' + x + ' + 2)', 'Roots: ' + x + ' = 5 and ' + x + ' = −2', '&le; 0 means on or below the ' + x + '-axis: between the roots.', '−2 &le; ' + x + ' &le; 5']],
+      lq1: ['A line and a parabola', 'Set the two expressions for ' + y + ' equal, bring everything to one side, then factorise.',
+             [x + ' + 1 = ' + sq(x) + ' − 1', '0 = ' + sq(x) + ' − ' + x + ' − 2', '0 = (' + x + ' − 2)(' + x + ' + 1)', x + ' = 2 or ' + x + ' = −1']],
+      inv1: ['Inverse functions', 'Write ' + y + ' = …, swap ' + x + ' and ' + y + ', then make ' + y + ' the subject.',
+             [y + ' = 2' + x + ' + 3', 'Swap: ' + x + ' = 2' + y + ' + 3', x + ' − 3 = 2' + y, y + ' = ' + F(x + ' − 3', 2), f + '⁻¹(' + x + ') = ' + F(x + ' − 3', 2)]],
+      lg1: ['Logarithms', 'Write both numbers as powers of the same base.',
+             ['8 = ' + P(2, 3) + ' and 32 = ' + P(2, 5), 'log₈ 32 = k means ' + P(8, 'k') + ' = 32', P(2, '3k') + ' = ' + P(2, 5) + ', so 3k = 5', 'k = ' + F(5, 3)]],
+      lgl1: ['Log laws', 'log A + log B = log (A × B). log 100 = 2, because ' + sq(10) + ' = 100.',
+             ['log 4 + log 25 = log (4 × 25)', '= log 100', '= 2']],
+      lgg1: ['Log graphs', y + ' = log<sub>b</sub> ' + x + ' only exists for ' + x + ' &gt; 0. The graph gets close to the ' + y + '-axis but never touches it.',
+             ['You can’t take the log of 0 or of a negative number.', 'So the graph never reaches the line ' + x + ' = 0.', 'Asymptote: ' + x + ' = 0']],
+      pval1: ['Substituting into a function', 'Put the number in place of ' + x + ' everywhere, in brackets.',
+             [f + '(−2) = ' + P('(−2)', 3) + ' − 3(−2) + 2', '= −8 + 6 + 2', '= 0']],
+      rem1: ['The remainder theorem', 'When f(' + x + ') is divided by ' + x + ' + 2, the remainder is f(−2).',
+             ['f(−2) = 2' + P('(−2)', 3) + ' − ' + sq('(−2)') + ' + 4', '= 2(−8) − 4 + 4', '= −16 − 4 + 4', '= −16']],
+      fth1: ['The factor theorem', 'If ' + x + ' − 3 is a factor, then f(3) = 0.',
+             [P(3, 3) + ' − k(3) + 3 = 0', '27 − 3k + 3 = 0', '30 = 3k', 'k = 10']],
+      cfac1: ['Factorising a cubic', 'Find a value that makes f(' + x + ') = 0. That gives a factor. Divide it out, then factorise the quadratic.',
+             ['f(1) = 1 − 2 − 5 + 6 = 0, so ' + x + ' − 1 is a factor.', P(x, 3) + ' − 2' + sq(x) + ' − 5' + x + ' + 6 = (' + x + ' − 1)(' + sq(x) + ' − ' + x + ' − 6)', sq(x) + ' − ' + x + ' − 6 = (' + x + ' − 3)(' + x + ' + 2)', '= (' + x + ' − 1)(' + x + ' + 2)(' + x + ' − 3)']],
+      ceq1: ['Solving a cubic', 'Take out the common factor, factorise fully, then set each factor equal to 0. Never divide by ' + x + ': you lose ' + x + ' = 0.',
+             [x + '(' + sq(x) + ' − 4) = 0', x + '(' + x + ' − 2)(' + x + ' + 2) = 0', x + ' = 0 or ' + x + ' = 2 or ' + x + ' = −2']],
+      quad: ['Square roots', 'Every positive number has two square roots: one positive and one negative.',
+             [sq(x) + ' = 16', x + ' = √16 or ' + x + ' = −√16', x + ' = 4 or ' + x + ' = −4', x + ' = ±4']]
+      };
+    })(),
     plan: function (g) {
       if (g <= 7) return ['subs', 'like', 'exp', 'lin'];
       if (g <= 9) return ['subs', 'like', 'exp2', 'fact9', 'lin', 'lin2', 'pow'];

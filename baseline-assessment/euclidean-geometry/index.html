@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, x = h.X('x');
@@ -416,6 +417,49 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       whole: { st: 'sim', q: 'In △ABC, DE ∥ BC. AD = 4, AB = 10 and DE = 6. Find BC.', ans: '15', wrong: [['9', 'PARTWHOLE'], ['12', 'PROPADD']] },
       area: { st: 'area', q: 'Two similar triangles have sides in the ratio 2 : 3. The smaller has area 20 cm². Find the area of the larger.', ans: '45', wrong: [['30', 'AREALIN'], ['67,5', 'AREALIN']] }
     },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: (function () { var F = h.F, P = h.P; return {
+      par: ['Parallel lines', 'Co-interior angles (between the parallel lines, on the same side) add up to 180°.',
+            [x + ' and 65° are co-interior angles.', x + ' + 65° = 180°', x + ' = 180° − 65°', x + ' = 115°']],
+      ext: ['Exterior angle of a triangle', 'The exterior angle equals the sum of the two interior opposite angles.',
+            [x + ' = Â + B̂', '= 48° + 67°', '= 115°']],
+      cong: ['Congruent triangles', 'SAS: two sides and the angle between them are equal.',
+            ['AB = DE and AC = DF: two pairs of sides.', 'Â is between AB and AC, and D̂ is between DE and DF.', 'Two sides and the included angle: SAS']],
+      para: ['Parallelograms', 'Next-door angles in a parallelogram are co-interior, so they add up to 180°.',
+            ['Â + B̂ = 180°', '70° + B̂ = 180°', 'B̂ = 180° − 70°', 'B̂ = 110°']],
+      rhom: ['Rhombus diagonals', 'The diagonals of a rhombus cross at right angles.',
+            ['∠AOB = 90°', 'In △ABO: ∠BAO + 35° + 90° = 180°', '∠BAO = 180° − 125°', '∠BAO = 55°']],
+      mid: ['The midpoint theorem', 'The line joining the midpoints of two sides is parallel to the third side and half as long.',
+            ['DE = ' + F(1, 2) + ' × BC', '= ' + F(1, 2) + ' × 14', '= 7 cm']],
+      diag: ['Parallelogram diagonals', 'The diagonals of a parallelogram cut each other in half, so AO = OC.',
+            ['2' + x + ' + 1 = 3' + x + ' − 4', '1 + 4 = 3' + x + ' − 2' + x, x + ' = 5']],
+      chord: ['Chords', 'The line from the centre at right angles to a chord cuts it in half. Then use Pythagoras.',
+            ['Half the chord: 24 ÷ 2 = 12 cm', 'Distance² + 12² = 13²', 'Distance² = 169 − 144 = 25', 'Distance = √25 = 5 cm']],
+      cent: ['Angle at the centre', 'The angle at the centre is twice the angle at the circle on the same arc.',
+            ['110° = 2' + x, x + ' = 110° ÷ 2', x + ' = 55°']],
+      semi: ['Angle in a semicircle', 'The angle in a semicircle (on a diameter) is 90°.',
+            ['AB is a diameter, so ∠ACB = 90°.', '∠ABC + 34° + 90° = 180°', '∠ABC = 180° − 124°', '∠ABC = 56°']],
+      cyc: ['Cyclic quadrilaterals', 'Opposite angles of a cyclic quadrilateral add up to 180°.',
+            ['Â + Ĉ = 180°', '85° + ' + x + ' = 180°', x + ' = 180° − 85°', x + ' = 95°']],
+      cycx: ['Cyclic quadrilaterals', 'Opposite angles of a cyclic quadrilateral add up to 180°.',
+            ['3' + x + ' + ' + x + ' + 20° = 180°', '4' + x + ' = 160°', x + ' = 40°']],
+      extc: ['Exterior angle of a cyclic quadrilateral', 'The exterior angle equals the interior opposite angle.',
+            ['∠BCE is the exterior angle at C.', 'The interior opposite angle is Â.', 'Â = 78°']],
+      tan: ['Tangents from a point', 'Two tangents from the same point are equal, so the triangle is isosceles.',
+            ['PA = PB, so ∠PAB = ∠PBA.', '∠PAB + ∠PBA = 180° − 50° = 130°', '∠PAB = 130° ÷ 2', '∠PAB = 65°']],
+      tch: ['Tangent–chord', 'The angle between a tangent and a chord equals the angle in the other segment.',
+            ['The tangent–chord angle at A is 70°.', '∠ACB is in the other segment.', '∠ACB = 70°']],
+      ratio: ['Dividing in a ratio', 'Add the parts. Find one part. Then multiply.',
+            ['2 + 3 = 5 parts', 'One part: 20 ÷ 5 = 4 cm', 'Shorter part: 2 × 4', '= 8 cm']],
+      prop: ['Proportion theorem', 'A line parallel to one side divides the other two sides in the same ratio: ' + F('AD', 'DB') + ' = ' + F('AE', 'EC') + '.',
+            [F(4, 6) + ' = ' + F(6, 'EC'), '4 × EC = 6 × 6', 'EC = 36 ÷ 4', 'EC = 9']],
+      sim: ['Similar triangles', 'Matching sides are in the same ratio.',
+            ['AB = 6 matches DE = 9: the ratio is ' + F(9, 6) + ' = ' + F(3, 2), 'BC = 8 matches EF = ' + x, x + ' = 8 × ' + F(3, 2), x + ' = 12']],
+      whole: ['Similar triangles', 'DE ∥ BC makes △ADE similar to △ABC. Use whole sides: ' + F('AD', 'AB') + ' = ' + F('DE', 'BC') + '.',
+            [F(4, 10) + ' = ' + F(6, 'BC'), '4 × BC = 6 × 10', 'BC = 60 ÷ 4', 'BC = 15']],
+      area: ['Areas of similar figures', 'If the sides are in the ratio a : b, the areas are in the ratio ' + P('a', 2) + ' : ' + P('b', 2) + '.',
+            ['Sides 2 : 3, so areas ' + P(2, 2) + ' : ' + P(3, 2) + ' = 4 : 9', 'Larger area = 20 × ' + F(9, 4), '= ' + F(180, 4), '= 45 cm²']]
+    }; })(),
     plan: function (g) {
       if (g <= 10) return ['par', 'ext', 'cong', 'para', 'rhom', 'mid', 'diag'];
       if (g === 11) return ['chord', 'cent', 'semi', 'cyc', 'cycx', 'extc', 'tan', 'tch'];

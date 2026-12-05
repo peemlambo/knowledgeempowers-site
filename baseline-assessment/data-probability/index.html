@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F;
@@ -424,6 +425,63 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       two: { st: 'two', q: 'A coin is tossed twice. What is the probability of two heads?', ans: '1/4', wrong: [['1', 'PROBADD'], ['1/3', 'PROBOUTCOMES'], ['1/2', 'PROBOUTCOMES']] },
       indep: { st: 'two', q: 'P(A) = 0,3 and P(B) = 0,5. A and B are independent. Find P(A and B).', ans: '0,15', wrong: [['0,8', 'PROBADD']] },
       mutex: { st: 'two', q: 'P(A) = 0,3 and P(B) = 0,5. A and B cannot happen together. Find P(A or B).', ans: '0,8', wrong: [['0,15', 'PROBMULT']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      smed: ['The median', 'Put the values in order. The median is the middle value.',
+             ['In order: 2, 4, 6, 7, 9', '5 values, so the middle is the 3rd value.', 'Median = 6']],
+      siqr: ['Interquartile range', 'IQR = Q3 − Q1. Q1 is the middle of the lower half, Q3 the middle of the upper half.',
+             ['In order: 10, 14, 15, 18, 20, 22, 30', 'The median is 18 (the 4th of 7 values).', 'Lower half: 10, 14, 15, so Q1 = 14', 'Upper half: 20, 22, 30, so Q3 = 22', 'IQR = 22 − 14 = 8']],
+      sskew: ['Skewness', 'Compare the two halves of the box: the data is skewed towards the longer side.',
+             ['Median − Q1 = 25 − 20 = 5', 'Q3 − median = 40 − 25 = 15', 'The upper side is longer, and the tail runs to 60.', 'Positively skewed']],
+      sgm: ['Mean of grouped data', 'Use the midpoint of each class. Mean ≈ total of (midpoint × f) ÷ total f.',
+             ['Midpoints: 5, 15, 25', '2 × 5 = 10, 5 × 15 = 75, 3 × 25 = 75', 'Total = 10 + 75 + 75 = 160', 'Total f = 2 + 5 + 3 = 10', 'Mean ≈ 160 ÷ 10 = 16']],
+      svar: ['Variance', 'Variance = the mean of the squared distances from the mean.',
+             ['Mean = (2 + 4 + 6) ÷ 3 = 4', 'Distances from 4: −2, 0, 2', 'Squared: 4, 0, 4', 'Total = 8', 'Variance = 8 ÷ 3 = ' + F(8, 3)]],
+      sfence: ['Outliers', 'An outlier is above Q3 + 1,5 × IQR (or below Q1 − 1,5 × IQR).',
+             ['IQR = 40 − 20 = 20', '1,5 × 20 = 30', 'Q3 + 30 = 40 + 30', '= 70']],
+      scorr: ['Correlation', 'The sign of r gives the direction. The size of r (how close to 1) gives the strength.',
+             ['r is negative: as one goes up, the other goes down.', '0,9 is close to 1, so the correlation is strong.', 'A strong negative correlation']],
+      pss: ['Probability with two dice', 'P = number of ways it can happen ÷ number of possible outcomes.',
+             ['Two dice give 6 × 6 = 36 outcomes.', 'A sum of 7: (1;6), (2;5), (3;4), (4;3), (5;2), (6;1) = 6 ways', 'P(sum is 7) = ' + F(6, 36), '= ' + F(1, 6)]],
+      prf: ['Expected number', 'Expected number = probability × number of trials',
+             ['0,3 × 30', '= 9 days']],
+      pvenn: ['Venn diagrams', 'Count the overlap only once: A or B = A + B − both.',
+             ['Bread or milk = 60 + 45 − 20 = 85', 'Neither = 100 − 85', '= 15']],
+      padd: ['The addition rule', 'P(A or B) = P(A) + P(B) − P(A and B)',
+             ['0,7 = 0,45 + 0,35 − P(A and B)', '0,7 = 0,8 − P(A and B)', 'P(A and B) = 0,8 − 0,7', '= 0,1']],
+      pindmc: ['Independent events', 'A and B are independent only if P(A and B) = P(A) × P(B).',
+             ['P(A) × P(B) = 0,6 × 0,5 = 0,3', 'P(A and B) = 0,2', '0,3 ≠ 0,2', 'No, they are not independent.']],
+      pind: ['Independent events', 'For independent events, P(A and B) = P(A) × P(B). Then P(A or B) = P(A) + P(B) − P(A and B).',
+             ['P(A and B) = 0,3 × 0,4 = 0,12', 'P(A or B) = 0,3 + 0,4 − 0,12', '= 0,7 − 0,12', '= 0,58']],
+      ptree: ['Without replacement', 'Multiply along the branches. After the first ball is taken, there is one ball less.',
+             ['First red: ' + F(3, 5), 'Then 2 red are left out of 4: ' + F(2, 4), 'P(both red) = ' + F(3, 5) + ' × ' + F(2, 4) + ' = ' + F(6, 20), '= ' + F(3, 10)]],
+      pcount: ['Arrangements', 'Different items in a row: multiply the choices for each place.',
+             ['1st letter: 4 choices, 2nd: 3, 3rd: 2, 4th: 1', '4 × 3 × 2 × 1', '= 24']],
+      pcount2: ['Counting codes', 'Multiply the choices for each place. Repeats allowed means 10 choices every time.',
+             ['Each digit has 10 choices (0 to 9).', '10 × 10 × 10', '= 1 000']],
+      graph: ['Reading a bar graph', 'Work out what each line on the scale is worth before you read a bar.',
+             ['The labels go 0, 4, 8, 12, with a line halfway between each.', 'So each line is worth 2.', 'The blue bar ends one line above 8: 8 + 2 = 10', '10 learners chose blue.']],
+      mode: ['The mode', 'The mode is the value that appears most often.',
+             ['3 appears twice. Every other score appears once.', 'Mode = 3']],
+      mean: ['The mean', 'Mean = total of the values ÷ number of values',
+             ['Total = 4 + 7 + 9 + 8 = 28', 'There are 4 values.', 'Mean = 28 ÷ 4', '= 7']],
+      median: ['The median', 'Put the values in order. The median is the middle value.',
+             ['In order: 2, 4, 5, 7, 9', '5 values, so the middle is the 3rd value.', 'Median = 5']],
+      range: ['The range', 'Range = highest value − lowest value',
+             ['Highest = 20, lowest = 5', 'Range = 20 − 5', '= 15']],
+      iqr: ['Interquartile range', 'IQR = Q3 − Q1. Q1 is the middle of the lower half, Q3 the middle of the upper half.',
+             ['In order: 2, 4, 5, 7 | 8, 10, 12, 15', 'Lower half: 2, 4, 5, 7, so Q1 = ' + F('4 + 5', 2) + ' = 4,5', 'Upper half: 8, 10, 12, 15, so Q3 = ' + F('10 + 12', 2) + ' = 11', 'IQR = 11 − 4,5 = 6,5']],
+      prob: ['Probability', 'P = number of ways it can happen ÷ total number of outcomes.',
+             ['Red balls: 3', 'All balls: 3 + 5 = 8', 'P(red) = ' + F(3, 8)]],
+      comp: ['The complement', 'P(not A) = 1 − P(A)',
+             ['P(no rain) = 1 − 0,3', '= 0,7']],
+      two: ['Two events', 'List all the equally likely outcomes, or multiply the probabilities.',
+             ['Outcomes: HH, HT, TH, TT, which is 4 outcomes.', 'Two heads (HH) is 1 of them.', 'P(two heads) = ' + F(1, 4)]],
+      indep: ['Independent events', 'For independent events, P(A and B) = P(A) × P(B).',
+             ['P(A and B) = 0,3 × 0,5', '= 0,15']],
+      mutex: ['Mutually exclusive events', 'When A and B can’t happen together, P(A or B) = P(A) + P(B).',
+             ['P(A or B) = 0,3 + 0,5', '= 0,8']]
     },
     plan: function (g) {
       if (g <= 5) return ['graph', 'mode', 'range', 'prob'];

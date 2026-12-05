@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P, x = h.X('x'), y = h.X('y');
@@ -372,6 +373,27 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
               opts: [['(−2; 3), r = 4', 'CIRCSIGN'], ['(2; −3), r = 16', 'CIRCROOT'], ['(2; −3), r = 4', null], ['(2; −3), r = √3', 'CIRCADD']] },
       tang: { st: 'tang', mode: 'expr', q: 'Find the equation of the tangent to ' + P(x, 2) + ' + ' + P(y, 2) + ' = 5 at (1; 2). Write only the right-hand side after ' + y + ' =.', ans: '−x÷2+5÷2',
               wrong: [['2x', 'TANRAD'], ['−x÷2+2', 'CYVAL']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      dist: ['Distance between two points', 'd = √(' + P('(' + x + '₂ − ' + x + '₁)', 2) + ' + ' + P('(' + y + '₂ − ' + y + '₁)', 2) + ')',
+             ['d = √(' + P('(5 − (−1))', 2) + ' + ' + P('(11 − 3)', 2) + ')', '= √(' + P(6, 2) + ' + ' + P(8, 2) + ')', '= √(36 + 64)', '= √100', '= 10']],
+      mid: ['Midpoint', 'M = (' + F(x + '₁ + ' + x + '₂', 2) + '; ' + F(y + '₁ + ' + y + '₂', 2) + '): add the coordinates and halve.',
+             [x + ': ' + F('−3 + 7', 2) + ' = ' + F(4, 2) + ' = 2', y + ': ' + F('8 + (−2)', 2) + ' = ' + F(6, 2) + ' = 3', 'M = (2; 3)']],
+      grad: ['Gradient', 'm = ' + F(y + '₂ − ' + y + '₁', x + '₂ − ' + x + '₁') + ': change in ' + y + ' over change in ' + x + ', in the same order.',
+             ['m = ' + F('−7 − 5', '4 − (−2)'), '= ' + F('−12', 6), '= −2']],
+      perp: ['Perpendicular lines', 'Perpendicular gradients multiply to −1: flip the fraction and change the sign.',
+             [F(2, 3) + ' × m = −1', 'm = −1 ÷ ' + F(2, 3) + ' = −1 × ' + F(3, 2), 'm = −' + F(3, 2)]],
+      line: ['Equation of a line', 'Find m first. Then put one point into ' + y + ' = m' + x + ' + c to find c.',
+             ['m = ' + F('10 − 4', '3 − 1') + ' = ' + F(6, 2) + ' = 3', y + ' = 3' + x + ' + c', 'At (1; 4): 4 = 3(1) + c, so c = 1', y + ' = 3' + x + ' + 1']],
+      incl: ['Angle of inclination', 'tan θ = m. If m is negative, the angle is 180° minus the reference angle.',
+             ['m = −1, so tan θ = −1', 'Reference angle: tan 45° = 1, so 45°', 'm is negative: θ = 180° − 45°', 'θ = 135°']],
+      shape: ['Naming quadrilaterals', 'A parallelogram with a right angle is a rectangle. It is a square only if next-door sides are also equal.',
+             ['Midpoint of AC = (2,5; 2) = midpoint of BD, so it is a parallelogram.', 'AB ⊥ BC, so it has a right angle.', 'AB = √20 and BC = √5 are not equal, so it is not a square.', 'A rectangle']],
+      circ: ['Equation of a circle', 'Complete the square for ' + x + ' and for ' + y + ' to get ' + P('(' + x + ' − a)', 2) + ' + ' + P('(' + y + ' − b)', 2) + ' = ' + P('r', 2) + '.',
+             [P(x, 2) + ' − 4' + x + ' + ' + P(y, 2) + ' + 6' + y + ' = 3', P('(' + x + ' − 2)', 2) + ' − 4 + ' + P('(' + y + ' + 3)', 2) + ' − 9 = 3', P('(' + x + ' − 2)', 2) + ' + ' + P('(' + y + ' + 3)', 2) + ' = 16', 'Centre (2; −3), r = √16 = 4']],
+      tang: ['Tangent to a circle', 'A tangent is perpendicular to the radius at the point where it touches.',
+             ['Radius from (0; 0) to (1; 2): m = ' + F(2, 1) + ' = 2', 'Tangent gradient: −' + F(1, 2) + ' (flip and change the sign)', y + ' = −' + F(1, 2) + x + ' + c. At (1; 2): 2 = −' + F(1, 2) + ' + c, so c = ' + F(5, 2), y + ' = −' + F(1, 2) + x + ' + ' + F(5, 2)]]
     },
     plan: function (g) {
       if (g <= 10) return ['dist', 'mid', 'grad', 'perp', 'line'];

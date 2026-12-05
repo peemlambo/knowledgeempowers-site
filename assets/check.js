@@ -775,9 +775,17 @@
           else if (r.col) h += '<div class="lines colr">' + colHtml(t, r.col, { bad: r.cbad }) + '</div>';
           else if (r.chose) h += '<div class="lines"><div class="wl bad chose"><span>Chose</span><span>' + r.chose + '</span></div></div>';
           var so = C.sols && C.sols[x.id];   // the right way: the rule, then every step, the answer marked
+          var keep = function (t) {   // keep maths together: no break inside a + b or after f′; a long line may break before =
+            var w = /^[A-Za-z]{3,}[.,:;]?$/;
+            return String(t).replace(/(\S+) ([=+−×÷→≈±]|&lt;|&gt;|&le;|&ge;) (?=(\S+))/g, function (m, l, op, r) {
+              if (w.test(l.replace(/<[^>]+>/g, '')) || w.test(r.replace(/<[^>]+>/g, ''))) return m;   // word formulas wrap normally
+              var short = l.replace(/<[^>]+>/g, '').length <= 3;   // keep c = −1 together; a long left side may break before =
+              return l + ((op === '=' || op === '≈') && !short ? ' ' : '\u00A0') + op + '\u00A0';
+            }).replace(/\(([^()<>]{1,12}); ([^()<>]{1,12})\)/g, '($1;\u00A0$2)').replace(/([′″])\(/g, '$1\u2060(').replace(/\)\(/g, ')\u2060(');
+          };
           if (!so) h += '<p class="fix"><span>Practise</span>' + fx.charAt(0).toUpperCase() + fx.slice(1) + '</p>';
-          else h += '<div class="rw"><p class="rwt">The right way</p><div class="ex-rule"><span class="ex-tag">Rule · ' + so[0].charAt(0).toLowerCase() + so[0].slice(1) + '</span>' + so[1] + '</div>' +
-            '<ol class="ex-steps">' + so[2].map(function (l, k) { return '<li class="ex-row' + (k === so[2].length - 1 ? ' ex-ans' : '') + '"><span class="ex-n">' + (k + 1) + '</span><span class="ex-t">' + l + '</span></li>'; }).join('') + '</ol></div>';
+          else h += '<div class="rw"><p class="rwt">The right way</p><div class="ex-rule"><span class="ex-tag">Rule · ' + so[0].charAt(0).toLowerCase() + so[0].slice(1) + '</span>' + keep(so[1]) + '</div>' +
+            '<ol class="ex-steps">' + so[2].map(function (l, k) { return '<li class="ex-row' + (k === so[2].length - 1 ? ' ex-ans' : '') + '"><span class="ex-n">' + (k + 1) + '</span><span class="ex-t">' + keep(l) + '</span></li>'; }).join('') + '</ol></div>';
           h += '</article>';
         });
       } else if (notyet.length) {

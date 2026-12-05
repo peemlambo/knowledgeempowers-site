@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   KECheck({
@@ -366,6 +367,30 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       ord: { st: 'ord', q: 'Work out 20 − 4 × 3.', ans: '8', wrong: [['48', 'LEFTRIGHT']] },
       dec: { st: 'dec', q: 'Work out 2,5 + 0,75.', ans: '3,25', wrong: [['2,8', 'DECALIGN'], ['1', 'DECALIGN']] },
       dec2: { st: 'dec', q: 'Work out 0,3 × 0,2.', ans: '0,06', wrong: [['0,6', 'DECPLACES'], ['0,006', 'DECPLACES']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      pv: ['Place value', 'Name the places from the right: ones, tens, hundreds, thousands, ten thousands. A digit is worth its place.',
+           ['37 452: 2 is in the ones, 5 in the tens, 4 in the hundreds.', '7 is in the thousands place.', '7 thousands = 7 × 1 000', '= 7 000']],
+      round: ['Rounding', 'Look at the digit just after the place you round to. 5 or more rounds up; 4 or less rounds down.',
+           ['Round to the hundreds: the hundreds digit in 3 650 is 6.', 'The next digit (the tens) is 5.', '5 or more, so round up: 6 hundreds becomes 7 hundreds.', '3 650 ≈ 3 700']],
+      add: ['Column adding', 'Add each column from the right. When a column makes 10 or more, write the ones and carry the ten.',
+           ['Ones: 8 + 5 = 13. Write 3, carry 1.', 'Tens: 6 + 7 + 1 = 14. Write 4, carry 1.', 'Hundreds: 4 + 2 + 1 = 7. Write 7.', '468 + 275 = 743']],
+      sub: ['Column subtracting', 'Subtract each column from the right. When the top digit is smaller, borrow from the next column.',
+           ['Ones: 3 − 8 can’t be done, and the tens digit is 0.', 'Borrow from the hundreds: 5 hundreds become 4, and 0 tens become 10 tens.', 'Borrow a ten: 10 tens become 9, and 3 ones become 13.',
+            'Ones: 13 − 8 = 5', 'Tens: 9 − 6 = 3', 'Hundreds: 4 − 2 = 2', '503 − 268 = 235']],
+      mul4: ['Column multiplying', 'Multiply each digit from the right. Carry the tens to the next column, then add them.',
+           ['Ones: 4 × 6 = 24. Write 4, carry 2.', 'Tens: 3 × 6 = 18, and 18 + 2 = 20. Write 20.', '34 × 6 = 204']],
+      mul: ['Long multiplication', 'Split the second number into tens and ones. Multiply by each part, then add.',
+           ['14 = 10 + 4', '23 × 4 = 92', '23 × 10 = 230', '92 + 230 = 322', '23 × 14 = 322']],
+      div: ['Long division', 'Divide each digit from the left. Carry a remainder to the next digit.',
+           ['Tens: 9 ÷ 4 = 2 remainder 1. Write 2, carry the 1.', 'Ones: the carried 1 makes 16. 16 ÷ 4 = 4. Write 4.', 'Check: 24 × 4 = 96', '96 ÷ 4 = 24']],
+      ord: ['Order of operations', 'Multiply and divide before you add and subtract.',
+           ['20 − 4 × 3', '= 20 − 12   (4 × 3 = 12 first)', '= 8']],
+      dec: ['Adding decimals', 'Line up the decimal commas. Fill gaps with 0, then add each column from the right.',
+           ['2,5 = 2,50', 'Hundredths: 0 + 5 = 5', 'Tenths: 5 + 7 = 12. Write 2, carry 1.', 'Ones: 2 + 0 + 1 = 3', '2,50 + 0,75 = 3,25']],
+      dec2: ['Multiplying decimals', 'Multiply without the commas. Then count the decimal places in the question and put that many in the answer.',
+           ['3 × 2 = 6', '0,3 has 1 decimal place and 0,2 has 1: that is 2 in total.', 'The answer needs 2 decimal places: 6 → 0,06', '0,3 × 0,2 = 0,06']]
     },
     plan: function (g) {
       if (g <= 4) return ['pv', 'round', 'add', 'sub', 'mul4', 'div'];

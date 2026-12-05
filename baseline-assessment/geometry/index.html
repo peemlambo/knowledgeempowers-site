@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, P = h.P, x = h.X('x');
@@ -392,6 +393,29 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       vert: { st: 'vert', kind: 'mc', q: 'What is the size of ' + x + '?', vis: D.cross, opts: [['140°', 'VERTSUP'], ['40°', null], ['50°', 'VERT90']] },
       tri: { st: 'tri', q: 'Find the size of ' + x + ', in degrees.', vis: D.tri, ans: '70', wrong: [['250', 'TRI360'], ['110', 'TRIADDANG']] },
       pyth: { st: 'pyth', q: 'Find the length of ' + x + ', in cm.', vis: D.right, ans: '10', wrong: [['14', 'PYTHADD'], ['100', 'PYTHROOT'], ['48', 'PYTHMUL']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      units: ['Changing units', '1 m = 100 cm. To change metres to centimetres, multiply by 100.',
+             ['3,5 m = 3,5 × 100 cm', '= 350 cm']],
+      perim: ['Perimeter of a rectangle', 'Perimeter is the distance all the way round: P = 2(l + b).',
+             ['l = 8, b = 5', 'P = 2(8 + 5)', '= 2 × 13', '= 26 cm']],
+      area: ['Area of a rectangle', 'Area = length × breadth',
+             ['l = 8, b = 5', 'A = 8 × 5', '= 40 cm²']],
+      triA: ['Area of a triangle', 'Area = ' + F(1, 2) + ' × base × height. The height is at right angles to the base.',
+             ['Base = 10 cm, height = 6 cm', 'A = ' + F(1, 2) + ' × 10 × 6', '= ' + F(1, 2) + ' × 60', '= 30 cm²']],
+      vol: ['Volume of a box', 'Volume = length × breadth × height',
+             ['l = 4, b = 3, h = 2', 'V = 4 × 3 × 2', '= 12 × 2', '= 24 cm³']],
+      conv: ['Area units', 'A square metre is 1 m by 1 m, and 1 m = 100 cm.',
+             ['1 m² = 1 m × 1 m', '= 100 cm × 100 cm', '= 10 000 cm²']],
+      ang: ['Angles on a straight line', 'Angles on a straight line add up to 180°.',
+             [x + ' + 70° = 180°', x + ' = 180° − 70°', x + ' = 110°']],
+      vert: ['Vertically opposite angles', 'When two straight lines cross, the opposite angles are equal.',
+             [x + ' is opposite the 40° angle.', x + ' = 40°']],
+      tri: ['Angles in a triangle', 'The angles in a triangle add up to 180°.',
+             [x + ' + 50° + 60° = 180°', x + ' + 110° = 180°', x + ' = 180° − 110°', x + ' = 70°']],
+      pyth: ['Pythagoras', 'In a right-angled triangle, hypotenuse² = side² + side². The hypotenuse is opposite the right angle.',
+             [P(x, 2) + ' = ' + P(6, 2) + ' + ' + P(8, 2), P(x, 2) + ' = 36 + 64', P(x, 2) + ' = 100', x + ' = √100', x + ' = 10 cm']]
     },
     plan: function (g) {
       if (g <= 4) return ['units', 'perim', 'area', 'ang'];

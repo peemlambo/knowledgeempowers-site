@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, svg = h.svg;
@@ -367,6 +368,25 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       share: { st: 'share', q: 'Share R30 in the ratio 1 : 2. What is the bigger share?', ans: '20', wrong: [['15', 'RATEQ'], ['10', 'RATSMALL'], ['60', 'RATMULT']] },
       rsimp: { st: 'rsimp', kind: 'mc', q: 'Simplify the ratio 12 : 18.', opts: [['6 : 9', 'RSTOP'], ['2 : 3', null], ['3 : 2', 'RSWAP']] },
       rate: { st: 'rate', q: 'A car uses 6 litres of petrol for 90 km. How many litres does it use for 150 km?', ans: '10', wrong: [['66', 'ADDPROP'], ['2250', 'INVPROP']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      shade: ['Percentages', 'Per cent means out of 100. Write the shaded part as a fraction, then make the bottom 100.',
+             ['3 of the 10 parts are shaded: ' + F(3, 10), F(3, 10) + ' = ' + F('3 × 10', '10 × 10') + ' = ' + F(30, 100), F(30, 100) + ' = 30%']],
+      pct: ['A percentage of an amount', 'Write the percentage as a fraction out of 100, then multiply by the amount.',
+             ['20% = ' + F(20, 100), F(20, 100) + ' × 60 = ' + F('20 × 60', 100), '= ' + F(1200, 100), '= 12']],
+      pctof: ['Writing as a percentage', 'Write the part over the whole, then multiply by 100.',
+             ['Part over whole: ' + F(12, 60), F(12, 60) + ' × 100 = ' + F('12 × 100', 60), '= ' + F(1200, 60), '= 20%']],
+      chg: ['Discounts', 'Work out the discount first. Then subtract it from the price.',
+             ['15% of R200 = ' + F(15, 100) + ' × 200', '= ' + F('15 × 200', 100) + ' = ' + F(3000, 100) + ' = R30', 'New price = R200 − R30', '= R170']],
+      grow: ['Compound growth', 'Each year, work out the growth on the new amount and add it on.',
+             ['Year 1: 10% of R1 000 = ' + F(10, 100) + ' × 1 000 = R100', 'R1 000 + R100 = R1 100', 'Year 2: 10% of R1 100 = ' + F(10, 100) + ' × 1 100 = R110', 'R1 100 + R110 = R1 210']],
+      share: ['Sharing in a ratio', 'Add the parts. Find one part. Then multiply by the parts you need.',
+             ['1 : 2 has 1 + 2 = 3 parts.', 'One part: R30 ÷ 3 = R10', 'The bigger share is 2 parts: 2 × R10', '= R20']],
+      rsimp: ['Simplifying ratios', 'Divide both sides by the biggest number that goes into both (the HCF).',
+             ['Factors of 12: 1, 2, 3, 4, 6, 12', 'Factors of 18: 1, 2, 3, 6, 9, 18', 'The biggest common factor is 6.', '12 ÷ 6 : 18 ÷ 6', '= 2 : 3']],
+      rate: ['Direct proportion', 'Find the amount for an easy distance first, then multiply up. Petrol per km stays the same.',
+             ['90 km uses 6 litres.', '90 ÷ 3 = 30 km uses 6 ÷ 3 = 2 litres.', '150 km = 30 km × 5', '150 km uses 2 × 5 = 10 litres.']]
     },
     plan: function (g) {
       if (g <= 6) return ['shade', 'pct', 'share', 'rsimp'];

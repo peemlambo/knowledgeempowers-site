@@ -276,10 +276,11 @@ body.task .kh-wa{display:none!important}
 .rw .rwt{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.02rem;margin:0 0 .55rem;color:var(--ink)}
 .rw .ex-rule{background:#fff;border-radius:9px;padding:.7rem .9rem .75rem;margin-bottom:.85rem;line-height:1.55;font-size:.97rem}
 .rw .ex-tag{display:block;font-size:.78rem;font-weight:600;color:var(--maroon);letter-spacing:.02em;margin-bottom:.15rem}
-.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.rw .ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 .rw .ex-row{display:flex;gap:.75rem;align-items:center;line-height:1.6}
 .rw .ex-n{flex:none;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;color:var(--soft);background:#fff}
 .rw .ex-t{min-width:0}
+.rw sup,.rw sub,.rw .fr{white-space:nowrap}
 .rw .ex-ans .ex-n{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .rw .ex-ans .ex-t{font-weight:600}
 @media (max-width:640px){.rw{padding:.9rem .95rem 1rem}}
@@ -317,7 +318,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
 </head>
 <body><div id="kehdr"><div class="kh-w"><a class="kh-logo" href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a><button class="kh-menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="/">Home</a><a href="/baseline-assessment/" aria-current="page">Free maths check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/about/">About</a><a class="kh-login" href="/workbooks/digital-math-workbooks/">Log in</a></nav></div></div><a class="kh-wa" href="https://wa.me/27615818059" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp us</span></a><script>(function(){var b=document.querySelector("#kehdr .kh-menu"),n=document.querySelector("#kehdr nav");b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)})})();</script>
 <div class="wrap" id="app"></div>
-<script src="/assets/check.js?v=12"></script>
+<script src="/assets/check.js?v=13"></script>
 <script>
 (function () {
   var h = KECheck.h, F = h.F, X = h.X, P = h.P;
@@ -397,6 +398,41 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       ambig: { st: 'rules', kind: 'mc', q: 'Â = 30°, a = 7 and b = 10. How many different triangles are possible?', opts: [['One', 'AMBIG'], ['Two', null], ['None', 'AMBIG']] },
       comp: { st: 'comp', kind: 'mc', q: 'Use cos(45° − 30°) to find cos 15° exactly.', opts: [[F('√2 − √3', 2), 'COMPSPLIT'], [F('√6 + √2', 4), null], [F('√6 − √2', 4), 'COMPSIGN']] },
       dbl: { st: 'comp', q: 'sin ' + TH + ' = ' + F(3, 5) + ' and ' + TH + ' is acute. Find sin 2' + TH + '.', ans: '24/25', wrong: [['6/5', 'DOUBLE2'], ['12/25', 'DOUBLEHALF']] }
+    },
+    // the right way, shown in the report under a mistake: the rule first, then every step (the last line is the answer)
+    sols: {
+      ratio: ['Trig ratios', 'sin = ' + F('opposite', 'hypotenuse') + ', cos = ' + F('adjacent', 'hypotenuse') + ', tan = ' + F('opposite', 'adjacent') + '. Name the sides from the angle you use.',
+              ['From A: the opposite side is BC = 12.', 'The hypotenuse (opposite the right angle) is AC = 13.', 'sin A = ' + F('opposite', 'hypotenuse'), '= ' + F(12, 13)]],
+      special: ['Special angles', 'sin 30° = ' + F(1, 2) + ' and cos 60° = ' + F(1, 2) + ' (from the 30°–60°–90° triangle).',
+              ['sin 30° = ' + F(1, 2), 'cos 60° = ' + F(1, 2), 'sin 30° + cos 60° = ' + F(1, 2) + ' + ' + F(1, 2), '= 1']],
+      cart: ['Angles on the Cartesian plane', 'For a point (' + x + '; ' + X('y') + '): r = √(' + P(x, 2) + ' + ' + P(X('y'), 2) + '), cos ' + TH + ' = ' + F(x, 'r') + '. Keep the signs.',
+              [x + ' = −3, ' + X('y') + ' = 4', P('r', 2) + ' = ' + P('(−3)', 2) + ' + ' + P(4, 2), P('r', 2) + ' = 9 + 16 = 25', 'r = √25 = 5', 'cos ' + TH + ' = ' + F(x, 'r'), '= ' + F('−3', 5)]],
+      amp: ['Amplitude', 'For ' + X('y') + ' = a cos ' + x + ', the amplitude is the size of a, without the sign. It is a height, so it is never negative.',
+              ['a = −3', 'The minus sign only turns the graph upside down.', 'Amplitude = 3']],
+      maxq: ['Maximum values', 'cos ' + x + ' is at most 1. Put the biggest value of cos ' + x + ' into the equation.',
+              ['The biggest value of cos ' + x + ' is 1.', X('y') + ' = 2(1) − 1', '= 1']],
+      tanper: ['Periods', 'sin and cos repeat every 360°, but tan repeats every 180°.',
+              ['tan 0° = 0, tan 180° = 0, tan 360° = 0: one full shape every 180°.', 'Period = 180°']],
+      red: ['Reduction formulas', 'Find the quadrant, then use CAST for the sign. 180° + ' + TH + ' keeps the same function.',
+              ['180° + ' + TH + ' is in the third quadrant.', 'In the third quadrant only tan is positive, so sin is negative.', 'sin(180° + ' + TH + ') = −sin ' + TH]],
+      ident: ['Trig identities', P('sin', 2) + ' ' + x + ' + ' + P('cos', 2) + ' ' + x + ' = 1 and tan ' + x + ' = ' + F('sin ' + x, 'cos ' + x) + '.',
+              [P('sin', 2) + ' ' + x + ' + ' + P('cos', 2) + ' ' + x + ' = 1', 'tan ' + x + ' cos ' + x + ' = ' + F('sin ' + x, 'cos ' + x) + ' × cos ' + x + ' = sin ' + x, 'Total: 1 + sin ' + x]],
+      eqn: ['Trig equations', 'Find the reference angle. Then use the quadrants where the ratio has the right sign.',
+              ['sin 30° = 0,5, so the reference angle is 30°.', 'sin is positive in the first and second quadrants.', 'First: ' + x + ' = 30°. Second: ' + x + ' = 180° − 30° = 150°', x + ' = 30° or ' + x + ' = 150°']],
+      per2: ['Periods', 'The period of ' + X('y') + ' = sin k' + x + ' is 360° ÷ k.',
+              ['k = 2', 'Period = 360° ÷ 2', '= 180°']],
+      shift: ['Horizontal shifts', X('y') + ' = cos(' + x + ' − p) is the graph of cos ' + x + ' moved p degrees to the right.',
+              ['cos ' + x + ' has its first maximum at 0°.', 'cos(' + x + ' − 30°) moves it 30° to the right.', '0° + 30° = 30°']],
+      area: ['The area rule', 'Area = ' + F(1, 2) + 'ab sin C, where C is the angle between sides a and b.',
+              ['Area = ' + F(1, 2) + ' × 8 × 10 × sin 30°', '= ' + F(1, 2) + ' × 80 × ' + F(1, 2), '= 20']],
+      rule: ['Choosing a rule', 'Two sides and the angle between them: use the cosine rule, ' + P('a', 2) + ' = ' + P('b', 2) + ' + ' + P('c', 2) + ' − 2bc cos A.',
+              ['The sine rule needs a side and the angle opposite it, which you don’t have.', 'Pythagoras only works with a right angle.', 'Use the cosine rule.']],
+      ambig: ['The ambiguous case', 'When you know two sides and an angle that is not between them, compare a with the height h = b sin A.',
+              ['h = b sin A = 10 × ' + F(1, 2) + ' = 5', 'a = 7 is longer than h = 5 but shorter than b = 10.', 'So side a fits in two places.', 'Two triangles']],
+      comp: ['Compound angles', 'cos(A − B) = cos A cos B + sin A sin B',
+              ['cos 15° = cos 45° cos 30° + sin 45° sin 30°', '= ' + F('√2', 2) + ' × ' + F('√3', 2) + ' + ' + F('√2', 2) + ' × ' + F(1, 2), '= ' + F('√6', 4) + ' + ' + F('√2', 4), '= ' + F('√6 + √2', 4)]],
+      dbl: ['Double angles', 'sin 2' + TH + ' = 2 sin ' + TH + ' cos ' + TH + '. Find cos ' + TH + ' from a sketch.',
+              ['sin ' + TH + ' = ' + F(3, 5) + ': opposite 3, hypotenuse 5.', 'Adjacent = √(' + P(5, 2) + ' − ' + P(3, 2) + ') = √16 = 4, so cos ' + TH + ' = ' + F(4, 5), 'sin 2' + TH + ' = 2 × ' + F(3, 5) + ' × ' + F(4, 5), '= ' + F(24, 25)]]
     },
     plan: function (g) {
       if (g <= 10) return ['ratio', 'special', 'cart', 'amp', 'maxq', 'tanper'];
