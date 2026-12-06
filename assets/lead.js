@@ -1,0 +1,50 @@
+/* KnowledgeEmpowers · optional "leave your WhatsApp number" box at the end of a free maths check report.
+   The number goes to the Parent WhatsApp column of the Assessments tab, next to the saved check.
+   KELead(el, { live, dev, id: function () { return saved check id or '' }, busy: function () { return true while the check is still saving }, info: {name, grade, recommended}, topic }) */
+(function () {
+  var css = '.kelead{margin-top:1.2rem;padding-top:1.1rem;border-top:1px solid var(--line,#EAE3E3)}' +
+    '.kelead .lh{margin:0 0 .2rem;font-weight:700;font-size:.95rem}' +
+    '.kelead .ls{margin:0 0 .7rem;font-size:.85rem;color:var(--soft,#6B6464)}' +
+    '.kelead label.lf{display:block;font-size:.85rem;font-weight:600;margin:0 0 .3rem}' +
+    '.kelead input[type=tel]{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:.7rem .9rem;border:1px solid var(--line-strong,#D8CECE);border-radius:10px;background:#fff;color:var(--ink,#222)}' +
+    '.kelead input[type=tel]:focus{outline:2px solid var(--maroon,#7A0000);outline-offset:1px;border-color:transparent}' +
+    '.kelead .lo{display:flex;gap:.55rem;align-items:flex-start;margin:.7rem 0 .8rem;font-size:.82rem;color:var(--soft,#6B6464);line-height:1.4;cursor:pointer}' +
+    '.kelead .lo input{width:18px;height:18px;margin:.1rem 0 0;flex:none;accent-color:var(--maroon,#7A0000)}' +
+    '.kelead .btn{width:100%}' +
+    '.kelead .lm{margin:.6rem 0 0;font-size:.88rem;min-height:1.2em}' +
+    '.kelead.done .lf,.kelead.done input,.kelead.done .lo,.kelead.done .btn{display:none}' +
+    '@media print{.kelead{display:none}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  window.KELead = function (el, o) {
+    if (!el) return;
+    el.className = 'kelead noprint';
+    el.innerHTML = '<p class="lh">Rather we message you?</p><p class="ls">Leave a WhatsApp number. Optional.</p>' +
+      '<label class="lf" for="ke-lead-wa">Parent’s WhatsApp number</label>' +
+      '<input type="tel" id="ke-lead-wa" inputmode="tel" autocomplete="tel" placeholder="e.g. 082 123 4567">' +
+      '<label class="lo"><input type="checkbox" id="ke-lead-ok"><span>KnowledgeEmpowers may keep this number with the report and message me on WhatsApp. I can ask for it to be deleted.</span></label>' +
+      '<button type="button" class="btn ghost" id="ke-lead-send">Send my number</button><p class="lm" id="ke-lead-msg" role="status"></p>';
+    var box = el, inp = el.querySelector('#ke-lead-wa'), ok = el.querySelector('#ke-lead-ok'), btn = el.querySelector('#ke-lead-send'), msg = el.querySelector('#ke-lead-msg');
+    function say(t, c) { msg.style.color = c || 'var(--soft,#6B6464)'; msg.textContent = t; }
+    function bad(t) { say(t, 'var(--bad,#9A1C1C)'); btn.disabled = false; }
+    btn.onclick = function () {
+      var wa = inp.value.trim(), d = wa.replace(/\D/g, '');
+      if (d.length < 9 || d.length > 15) { bad('Please type a full WhatsApp number.'); inp.focus(); return; }
+      if (!ok.checked) { bad('Please tick the box to agree, or leave the number out.'); return; }
+      btn.disabled = true; say('Sending…');
+      if (!o.live || !(window.google && google.script && google.script.run)) { say('Test copy: nothing was sent.'); btn.disabled = false; return; }
+      var tries = 0;
+      (function go() {
+        if (o.busy && o.busy() && tries++ < 10) { setTimeout(go, 600); return; }   // the check is still saving: wait for its row
+        google.script.run.withSuccessHandler(function (r) {
+          if (r && r.ok) {
+            box.classList.add('done');
+            say('Thank you. We’ll message you on WhatsApp.', 'var(--ok,#2E6B47)');
+            try { gtag('event', 'parent_number_saved', { topic: o.topic || '' }); } catch (e) {}
+          } else bad((r && r.msg) || 'That did not send. Please try again.');
+        }).withFailureHandler(function () { bad('That did not send. Please check your internet and try again.'); })
+          .saveBaselineContact(o.id ? o.id() : '', o.dev, wa, true, o.info || {});
+      })();
+    };
+  };
+})();

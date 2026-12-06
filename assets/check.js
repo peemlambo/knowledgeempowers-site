@@ -831,7 +831,7 @@
           '<a class="more" href="/shop/">All prices and options</a></div>';
       }
       h += '<div class="help noprint"><p>' + (strong ? 'Want to know what comes next?' : 'Want a plan for this?') + ' Send this result and we’ll reply on WhatsApp.</p>' +
-        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div></aside></div>';
+        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a><div id="ke-lead"></div></div></aside></div>';
       h += '<p class="note">This check finds the gap. A tutor or teacher does the teaching.</p>' +
         '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
@@ -845,11 +845,15 @@
       document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
       Array.prototype.forEach.call(app.querySelectorAll('[data-ord]'), function (b) { b.onclick = function () { if (LIVE) try { gtag('event', 'workbook_order_click', { topic: C.id, kind: b.getAttribute('data-ord'), grade: String(S.grade) }); } catch (e) {} }; });
       document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
+      S.id = ''; S.saving = LIVE;
+      if (window.KELead) KELead(document.getElementById('ke-lead'), { live: LIVE, dev: dev, topic: C.id,
+        id: function () { return S.id; }, busy: function () { return S.saving; },
+        info: { name: S.name, grade: S.grade, recommended: strong ? [] : [C.topicNo] } });
       window.scrollTo(0, 0);
       if (!LIVE) return;   // test copies: no tracking, nothing saved
       try { gtag('event', 'maths_check_complete', { grade: String(S.grade), minutes: mins, topic: C.id }); } catch (e) {}
       try {
-        if (window.google && google.script && google.script.run) google.script.run.saveBaseline({
+        if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(function (r) { S.saving = false; if (r && r.id) S.id = r.id; }).withFailureHandler(function () { S.saving = false; }).saveBaseline({
           name: S.name, grade: S.grade, minutes: mins, check: C.id,
           results: [[C.topicNo, strong ? 's' : gaps.length || notyet.length ? 'g' : 'p']], recommended: strong ? [] : [C.topicNo],
           stages: sr.map(function (x) { return [x.id, x.r]; }), steps: issues.map(function (x) { return plain(mis(x.r.code)[0]); })
