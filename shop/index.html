@@ -353,7 +353,7 @@ html{padding-top:72px!important}
            '1012':{n:'Grades 10–12',y:'R849',ym:'R799',yd:'5 core books: Algebra, Exponents, Equations, Functions and Trigonometry. The base for senior maths.',c:'R2 499',cm:'R2 299',cb:19,sv:'R3 781'}};
   function setP(k){var p=PK[k];seg(['p49','p1012'],document.getElementById(k==='49'?'p49':'p1012'));
     document.getElementById('yprice').textContent=p.y;document.getElementById('ynote').textContent='members '+p.ym+' · plus delivery';document.getElementById('ydesc').textContent=p.yd;
-    document.getElementById('cprice').textContent=p.c;document.getElementById('csave').textContent='members '+p.cm+' · instead of '+p.sv;document.getElementById('cdesc').textContent='All '+p.cb+' printed books, posted in four batches so they arrive as your child needs them.';
+    document.getElementById('cprice').textContent=p.c;document.getElementById('csave').textContent='members '+p.cm;document.getElementById('cdesc').textContent='All '+p.cb+' printed books, posted in four batches so they arrive as your child needs them.';
     document.getElementById('ybuy').href=link(k==='49'?'shelfStart':'shelfStart1012','Starter shelf, '+p.n+' ('+p.y+', members '+p.ym+')');document.getElementById('cbuy').href=link(k==='49'?'shelfAll49':'shelfAll1012','Complete shelf, '+p.n+', all '+p.cb+' books ('+p.c+', members '+p.cm+')')}
   document.getElementById('p49').addEventListener('click',function(){setP('49')});document.getElementById('p1012').addEventListener('click',function(){setP('1012')});setP('49');
   // back-to-school offers (hide after 31 January)
