@@ -12,7 +12,7 @@
     '.kelead .lo input{width:18px;height:18px;margin:.1rem 0 0;flex:none;accent-color:var(--maroon,#7A0000)}' +
     '.kelead .btn{width:100%}' +
     '.kelead .lm{margin:.6rem 0 0;font-size:.88rem;min-height:1.2em}' +
-    '.kelead.done .lf,.kelead.done input,.kelead.done .lo,.kelead.done .btn{display:none}' +
+    '.kelead.done .ls,.kelead.done .lf,.kelead.done input,.kelead.done .lo,.kelead.done .btn{display:none}' +
     '@media print{.kelead{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
