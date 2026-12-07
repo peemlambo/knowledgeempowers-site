@@ -13,13 +13,24 @@
     '.kelead .btn{width:100%}' +
     '.kelead .lm{margin:.6rem 0 0;font-size:.88rem;min-height:1.2em}' +
     '.kelead.done .ls,.kelead.done .lf,.kelead.done input,.kelead.done .lo,.kelead.done .btn{display:none}' +
+    '.kelead.kt{margin:.5rem 0 1rem;padding:.9rem 1.15rem;border:1px solid var(--line-strong,#D8CECE);border-radius:12px;background:#fff}' +
+    '.kelead.kt .lh{font-size:.95rem;font-weight:600;margin:0 0 .6rem}' +
+    '.kelead.kt .lr{display:flex;gap:.6rem}.kelead.kt .lr input{flex:1 1 auto;min-width:0}.kelead.kt .lr .btn{width:auto;flex:none}' +
+    '.kelead.kt .lo{margin:.6rem 0 0}.kelead.kt .lm:empty{display:none}' +
+    '.kelead.done .lr{display:none}' +
     '@media print{.kelead{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   window.KELead = function (el, o) {
     if (!el) return;
-    el.className = 'kelead noprint';
-    el.innerHTML = '<p class="lh">Rather we message you?</p><p class="ls">Leave a WhatsApp number. Optional.</p>' +
+    el.className = 'kelead noprint' + (o.top ? ' kt' : '');
+    el.innerHTML = o.top ?
+      '<p class="lh">Rather we message you? Leave your WhatsApp number.</p>' +
+      '<div class="lr"><input type="tel" id="ke-lead-wa" inputmode="tel" autocomplete="tel" aria-label="Parent’s WhatsApp number" placeholder="e.g. 082 123 4567">' +
+      '<button type="button" class="btn sm" id="ke-lead-send">Send</button></div>' +
+      '<label class="lo"><input type="checkbox" id="ke-lead-ok"><span>KnowledgeEmpowers may keep this number with the report and message me on WhatsApp. I can ask for it to be deleted.</span></label>' +
+      '<p class="lm" id="ke-lead-msg" role="status"></p>' :
+      '<p class="lh">Rather we message you?</p><p class="ls">Leave a WhatsApp number. Optional.</p>' +
       '<label class="lf" for="ke-lead-wa">Parent’s WhatsApp number</label>' +
       '<input type="tel" id="ke-lead-wa" inputmode="tel" autocomplete="tel" placeholder="e.g. 082 123 4567">' +
       '<label class="lo"><input type="checkbox" id="ke-lead-ok"><span>KnowledgeEmpowers may keep this number with the report and message me on WhatsApp. I can ask for it to be deleted.</span></label>' +

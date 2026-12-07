@@ -831,14 +831,14 @@
           '<a class="more" href="/shop/">All prices and options</a></div>';
       }
       h += '<div class="help noprint"><p>' + (strong ? 'Want to know what comes next?' : 'Want a plan for this?') + ' Send this result and we’ll reply on WhatsApp.</p>' +
-        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a><div id="ke-lead"></div></div></aside></div>';
+        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div></aside></div>';
       h += '<p class="note">This check finds the gap. A tutor or teacher does the teaching.</p>' +
         '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
       // the same WhatsApp message, offered near the top as a free practice plan
       h = h.replace('%%PLAN%%', '<a class="plan noprint" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">' +
         '<span><b>' + (strong ? 'What comes next for ' + nm + '?' : 'Free practice plan for ' + nm) + '</b>Send this result on WhatsApp. We reply with what to practise first.</span>' +
-        '<span class="go">Send on WhatsApp</span></a>');
+        '<span class="go">Send on WhatsApp</span></a><div id="ke-lead"></div>');
       app.innerHTML = h;
       var ld = app.querySelector('.rsum .lead'), em = ld && ld.querySelector('em');   // keep the topic name on one line: shrink it a little if it's too long
       if (em) for (var fs = parseFloat(getComputedStyle(ld).fontSize); em.offsetWidth > ld.clientWidth && fs > 15; fs -= 1) ld.style.fontSize = fs + 'px';
@@ -846,7 +846,7 @@
       Array.prototype.forEach.call(app.querySelectorAll('[data-ord]'), function (b) { b.onclick = function () { if (LIVE) try { gtag('event', 'workbook_order_click', { topic: C.id, kind: b.getAttribute('data-ord'), grade: String(S.grade) }); } catch (e) {} }; });
       document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
       S.id = ''; S.saving = LIVE;
-      if (window.KELead) KELead(document.getElementById('ke-lead'), { live: LIVE, dev: dev, topic: C.id,
+      if (window.KELead) KELead(document.getElementById('ke-lead'), { top: true, live: LIVE, dev: dev, topic: C.id,
         id: function () { return S.id; }, busy: function () { return S.saving; },
         info: { name: S.name, grade: S.grade, recommended: strong ? [] : [C.topicNo] } });
       window.scrollTo(0, 0);
