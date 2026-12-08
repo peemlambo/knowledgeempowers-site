@@ -478,7 +478,7 @@
         '<p class="sub">' + (work ? 'Show your working, one line at a time.' : 'Tap the answer you think is right.') + '</p>' +
         '<ul class="rules">' + C.rules.map(function (r, k) { return '<li><span class="k">' + (k + 1) + '</span><span>' + r + '</span></li>'; }).join('') + '</ul>' +
         '<div class="row"><button class="btn" id="ok">I’m ready</button><button class="btn ghost" id="back">Back</button></div>';
-      document.getElementById('ok').onclick = function () { S.i = 0; S.res = {}; S.startedAt = Date.now(); ask(); };
+      document.getElementById('ok').onclick = function () { S.i = 0; S.res = {}; S.startedAt = Date.now(); S.gated = false; S.endedAt = 0; ask(); };
       document.getElementById('back').onclick = start;
       window.scrollTo(0, 0);
     }
@@ -725,7 +725,8 @@
     /* ---- the parent's view ---- */
     function finish() {
       document.body.classList.remove('task'); document.body.classList.add('rep');
-      var sr = stageResults(), mins = Math.max(1, Math.round((Date.now() - S.startedAt) / 60000)), nm = esc(S.name);
+      if (window.KEGate && !S.gated) { S.gated = true; S.endedAt = Date.now(); return KEGate(app, { name: S.name, topic: C.id }, finish); }
+      var sr = stageResults(), mins = Math.max(1, Math.round(((S.endedAt || Date.now()) - S.startedAt) / 60000)), nm = esc(S.name);
       var can = sr.filter(function (x) { return x.r === 's'; }), almost = sr.filter(function (x) { return x.r === 'p'; }), notyet = sr.filter(function (x) { return x.r === 'n'; });
       var issues = [];
       S.list.forEach(function (id) { var r = S.res[id]; if (r && (r.r === 'g' || r.r === 'p') && r.code) issues.push({ id: id, r: r }); });
