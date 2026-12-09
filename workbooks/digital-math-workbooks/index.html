@@ -324,7 +324,8 @@ html{padding-top:72px!important}
         if (!html) { store.del('ke-engine'); if (!fresh) openTopic(key, true); else alert('Something went wrong. Please try again.'); return; }
         if (r.html && r.engineId) store.set('ke-engine', JSON.stringify({ id: r.engineId, html: r.html }));   // keep the new copy
         var data; try { data = readTopic(r.data); } catch (e) { alert('Setup problem: the file T_' + key.replace(/-/g, '_') + ' in Apps Script is not complete. Paste it in again, then publish a new version.'); return; }
-        mount(html, data, { name: r.name, ends: r.ends, code: r.code, key: key });
+        mount(html, data, { name: r.name, ends: r.ends, code: r.code, key: key },
+              r.html ? null : function () { openTopic(key, true); });   // the device copy failed to start: fetch a fresh engine
       })
       .withFailureHandler(function () { busy(false); alert('Could not reach KnowledgeEmpowers. Check your internet and try again.'); })
       .openTopic(ME.code, dev, key, eng ? eng.id : '');
@@ -339,7 +340,7 @@ html{padding-top:72px!important}
     return JSON.parse(new TextDecoder('utf-8').decode(bytes));
   }
   // Puts the topic into this page (styles, screens and script), without reloading.
-  function mount(html, data, gate) {
+  function mount(html, data, gate, retry) {
     unmount();
     window.KE_GATE = gate;
     window.KE_TOPIC_DATA = data;
@@ -364,7 +365,7 @@ html{padding-top:72px!important}
       else if (window.KE_ENGINE_VERSION !== ENGINE_VERSION) problem = 'The Engine file in Apps Script is an older copy (version ' + (window.KE_ENGINE_VERSION || 'unknown') + '). Paste the newest Engine.html into it.';
       else if (errs.length) problem = 'The workbook stopped with this error: ' + errs[0];
       else if (!app || !app.innerHTML.trim()) problem = 'The workbook did not draw its first page.';
-      if (problem) { store.del('ke-engine'); unmount(); showShelf(); showProblem(problem); }   // a bad copy is never reused
+      if (problem) { store.del('ke-engine'); unmount(); if (retry) { retry(); return; } showShelf(); showProblem(problem); }   // a bad copy is never reused
     }, 900);
   }
   /* ---------- the new look inside a topic: top bar, the path from Diagnose to Master, one question at a time ---------- */
