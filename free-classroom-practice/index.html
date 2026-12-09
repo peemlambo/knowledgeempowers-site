@@ -638,6 +638,11 @@ function controls(t){
    Each line the learner writes is worked out exactly (as a fraction) and compared with the question.
    The first line that is no longer equal to the question is marked. Topics listed in WORK get this. */
 var WORK=['integers'];
+var WPAD=[['7','7'],['8','8'],['9','9'],['÷','÷','op','Divide'],['(','('],
+ ['4','4'],['5','5'],['6','6'],['×','×','op','Times'],[')',')'],
+ ['1','1'],['2','2'],['3','3'],['−','−','op','Minus'],['^','a<sup>n</sup>','op fn','Power'],
+ ['0','0'],['del','⌫','op','Delete'],['+','+','op','Plus'],['nl','New line','nl w2','New line']];
+var TOUCH=(function(){try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 function wg(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
 function wR(n,d){if(d===0)throw 'zero';if(d<0){n=-n;d=-d}var g=wg(n,d);return [n/g,d/g]}
 function wTok(src){
@@ -697,9 +702,9 @@ function practice(t,startAt){
      '<div class="q">'+M(q[1])+'</div>'+
      '<div class="timer"><div class="clock" id="pClock" style="font-size:1.4rem"></div><button class="textlink" id="pStart">Start timer</button><span class="tiny" id="pZero" hidden>Time is up.</span></div>'+
      (W?'<div class="chk wk"><div class="wq"><span class="eq"></span><span>'+M(W.src)+'</span></div><div id="wRows"></div>'+
-       '<div class="wkeys" aria-label="Symbols">'+['(',')','−','×','÷','^'].map(function(c){return '<button type="button" class="wkey" data-k="'+c+'">'+c+'</button>'}).join('')+'</div>'+
-       '<p class="tiny wtip">One step per line. Each line must still equal the question.</p>'+
-       '<div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="wAdd">New line</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
+       '<p class="tiny wtip">One step per line. Each line must still equal the question.<span class="wkb"> On a computer, just type: '+esc(plain(W.src).replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/'))+'. Enter for a new line.</span></p>'+
+       '<div class="wpad" aria-label="Keypad">'+WPAD.map(function(k){return '<button type="button" class="'+(k[2]||'')+'" data-k="'+k[0]+'" aria-label="'+(k[3]||k[0])+'"><span>'+k[1]+'</span></button>'}).join('')+'</div>'+
+       '<div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
      checkable(q[2])?'<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Your answer, e.g. 3/4 or −5"><div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
      '<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Write your answer, then compare"><div class="self"><button class="btn pri" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div></div>')+
 
@@ -732,7 +737,7 @@ function practice(t,startAt){
     function store2(){P.notes=P.notes||{};P.notes[k]=lines().join('\n');save()}
     function unmark(){rows.querySelectorAll('.wr').forEach(function(r){r.classList.remove('bad','good');var g=r.querySelector('.wtag');if(g)g.remove()})}
     function row(v,focus){var r=document.createElement('div');r.className='wr';
-      r.innerHTML='<span class="eq">=</span><input class="ans wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Working line">';
+      r.innerHTML='<span class="eq">=</span><input class="ans wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"'+(TOUCH?' inputmode="none"':'')+' aria-label="Working line" placeholder="'+(rows.children.length?'Next step':'Start your working here')+'">';
       var inp=r.querySelector('input');inp.value=v||'';rows.appendChild(r);
       inp.onfocus=function(){last=inp};
       inp.oninput=function(){unmark();fb.innerHTML='';store2()};
@@ -742,9 +747,14 @@ function practice(t,startAt){
       if(focus)inp.focus();return inp}
     saved.forEach(function(v,n){if(n===0||v)row(v)});
     last=rows.querySelector('input');
-    $('#wAdd').onclick=function(){var ins=rows.querySelectorAll('input'),l=ins[ins.length-1];if(l&&!l.value.trim())l.focus();else row('',true)};
-    app.querySelectorAll('.wkey').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){
-      var inp=last||rows.querySelector('input'),c=b.dataset.k,a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
+    function newLine(){var cur=last||rows.lastElementChild.querySelector('input'),r=cur.parentNode,nx=r.nextElementSibling;
+      if(nx)nx.querySelector('input').focus();else if(cur.value.trim())row('',true);else cur.focus()}
+    app.querySelectorAll('.wpad [data-k]').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){
+      var inp=last||rows.lastElementChild.querySelector('input'),c=b.dataset.k,a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
+      if(c==='nl')return newLine();
+      if(c==='del'){if(a!==z){inp.value=inp.value.slice(0,a)+inp.value.slice(z)}else if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);a--}
+        else if(!inp.value&&rows.children.length>1){var r=inp.parentNode,pv=r.previousElementSibling||r.nextElementSibling;r.remove();store2();var pi=pv.querySelector('input');pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length);last=pi;unmark();fb.innerHTML='';return}
+        inp.focus();inp.setSelectionRange(a,a);inp.oninput();return}
       inp.value=inp.value.slice(0,a)+c+inp.value.slice(z);inp.focus();inp.setSelectionRange(a+c.length,a+c.length);inp.oninput()}});
     var tr=tries[k]||0;
     if(tr===1&&!s.a)fb.innerHTML='<div class="fb hint"><b>Not quite. Here is a hint:</b> '+M(q[3][0])+'</div>';
@@ -788,10 +798,17 @@ route();
 .wk .wtag{font-size:.8rem;color:var(--no);white-space:nowrap}
 .wk .wr.bad{grid-template-columns:1.6rem 1fr}
 .wk .wr.bad .wtag{grid-column:2}
-.wkeys{display:flex;gap:6px;max-width:520px;padding-left:calc(1.6rem + 6px)}
-.wkey{flex:1 1 0;min-width:0;max-width:60px;font:inherit;font-size:1.05rem;height:42px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);cursor:pointer}
-.wkey:active{background:var(--line)}
 .wtip{margin:0;padding-left:calc(1.6rem + 6px);color:var(--soft)}
+.wkb{display:none}
+@media (pointer:fine){.wkb{display:inline}}
+.wpad{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:520px}
+.wpad button{min-height:52px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-size:1.2rem;padding:0;display:grid;place-items:center;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.wpad button:active{background:var(--line)}
+.wpad .op{background:color-mix(in srgb,var(--bg) 92%,var(--maroon))}
+.wpad .fn{font-size:1rem}
+.wpad .w2{grid-column:span 2}
+.wpad .nl{color:var(--maroon);font-weight:600;font-size:1rem}
+@media (max-width:600px){.wpad{margin-right:26px}.wpad button{min-height:56px;font-size:1.3rem}.wpad .fn,.wpad .nl{font-size:1.05rem}}
 /* ---------- writing on the screen: pen, highlighter, eraser ---------- */
 #inkCv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
 body.inking #inkCv{pointer-events:auto;touch-action:none;cursor:crosshair}
