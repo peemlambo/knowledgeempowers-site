@@ -644,6 +644,14 @@ var WPAD=[['7','7'],['8','8'],['9','9'],['÷','÷','op','Divide'],['(','('],
  ['0','0'],['del','⌫','op','Delete'],['+','+','op','Plus'],['nl','New line','nl w2','New line']];
 var TOUCH=(function(){try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 var SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+/* spaces around + − × ÷ when they join two things (not before a minus sign that belongs to a number) */
+function wFmt(v){var t=String(v).replace(/\s+/g,'').replace(/\*/g,'×').replace(/-/g,'−').replace(/\//g,'÷'),o='';
+  for(var i=0;i<t.length;i++){var c=t[i];o+=('+−×÷'.indexOf(c)>=0&&i>0&&/[\d)⁰¹²³⁴⁵⁶⁷⁸⁹,]/.test(t[i-1]))?' '+c+' ':c}return o}
+function wFix(inp,raw,caret){var n=raw.slice(0,caret).replace(/\s/g,'').length,f=wFmt(raw),c=0,p=0;
+  while(p<f.length&&c<n){if(f[p]!==' ')c++;p++}
+  if(f[p]===' '&&'+−×÷'.indexOf(f[p-1])>=0)p++;
+  inp.value=f;inp.setSelectionRange(p,p)}
+function wBack(inp){var a=inp.selectionStart,v=inp.value,b=a;while(b>0&&v[b-1]===' ')b--;if(b>0)b--;wFix(inp,v.slice(0,b)+v.slice(a),b)}
 function wg(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
 function wR(n,d){if(d===0)throw 'zero';if(d<0){n=-n;d=-d}var g=wg(n,d);return [n/g,d/g]}
 function wTok(src){
@@ -748,12 +756,13 @@ function practice(t,startAt){
       r.innerHTML='<span class="eq">=</span><input class="ans wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"'+(TOUCH?' inputmode="none"':'')+' aria-label="Working line" placeholder="'+(rows.children.length?'Next step':'Start your working here')+'">';
       var inp=r.querySelector('input');inp.value=v||'';rows.appendChild(r);
       inp.onfocus=function(){last=inp;padPow()};inp.onclick=function(){expOff(inp)};
-      inp.oninput=function(){unmark();fb.innerHTML='';store2()};
+      inp.oninput=function(){if(inp.selectionStart!=null){var f=wFmt(inp.value);if(f!==inp.value)wFix(inp,inp.value,inp.selectionStart)}unmark();fb.innerHTML='';store2()};
       inp.onkeydown=function(e){
         if(e.key==='^'){e.preventDefault();expOn(inp);return}
         if(inp._exp&&!e.ctrlKey&&!e.metaKey&&e.key.length===1){var ch=putExp(inp,e.key);if(ch){e.preventDefault();return}expOff(inp)}
         else if(e.key.length>1&&e.key!=='Backspace'&&e.key!=='Shift')expOff(inp);
         if(e.key==='Enter'){e.preventDefault();var nx=r.nextElementSibling;if(nx)nx.querySelector('input').focus();else if(inp.value.trim())row('',true)}
+        else if(e.key==='Backspace'&&inp.selectionStart===inp.selectionEnd&&inp.selectionStart>0&&inp.value[inp.selectionStart-1]===' '){e.preventDefault();wBack(inp);inp.oninput()}
         else if(e.key==='Backspace'&&!inp.value&&rows.children.length>1){e.preventDefault();var pv=r.previousElementSibling||r.nextElementSibling;r.remove();store2();if(pv){var pi=pv.querySelector('input');pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length)}}};
       if(focus)inp.focus();return inp}
     saved.forEach(function(v,n){if(n===0||v)row(v)});
@@ -766,7 +775,8 @@ function practice(t,startAt){
       if(c==='^'){inp.focus();if(inp._exp)expOff(inp);else expOn(inp);return}
       if(inp._exp&&putExp(inp,c)){inp.focus();return}
       expOff(inp);
-      if(c==='del'){if(a!==z){inp.value=inp.value.slice(0,a)+inp.value.slice(z)}else if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);a--}
+      if(c==='del'){if(a!==z){inp.value=inp.value.slice(0,a)+inp.value.slice(z)}else if(a>0&&inp.value[a-1]===' '){wBack(inp);inp.focus();inp.oninput();return}
+        else if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);a--}
         else if(!inp.value&&rows.children.length>1){var r=inp.parentNode,pv=r.previousElementSibling||r.nextElementSibling;r.remove();store2();var pi=pv.querySelector('input');pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length);last=pi;unmark();fb.innerHTML='';return}
         inp.focus();inp.setSelectionRange(a,a);inp.oninput();return}
       inp.value=inp.value.slice(0,a)+c+inp.value.slice(z);inp.focus();inp.setSelectionRange(a+c.length,a+c.length);inp.oninput()}});
