@@ -306,18 +306,28 @@ html{padding-top:72px!important}
   function busy(on) { var b = document.getElementById('keBusy');
     if (on && !b) { b = document.createElement('div'); b.id = 'keBusy'; b.className = 'loading'; b.textContent = 'Opening…'; shell.appendChild(b); }
     if (!on && b) b.remove(); }
-  function openTopic(key) {
+  // The workbook engine is kept on this device (ke-engine) and only downloaded again when it changes.
+  // The topic's questions are still sent every time, after the code is checked.
+  function savedEngine() {
+    try { var e = JSON.parse(store.get('ke-engine') || 'null'); return e && e.id && e.html ? e : null; } catch (e) { return null; }
+  }
+  function openTopic(key, fresh) {   // fresh = ask for the engine even if this device has a copy
     try { store.set('ke-last-' + key + '-' + ME.code, new Date().toISOString().slice(0, 10)); } catch (e) {}
+    var eng = fresh ? null : savedEngine();
     busy(true);
     google.script.run
       .withSuccessHandler(function (r) {
         busy(false);
         if (!r || !r.ok) { alert((r && r.msg) || 'Something went wrong. Please try again.'); if (r && /code|ended|switched/.test(r.msg || '')) showCode(r.msg); return; }
+        var html = r.html;
+        if (!html && r.engineSame && eng) html = eng.html;                                  // the copy on this device is current
+        if (!html) { store.del('ke-engine'); if (!fresh) openTopic(key, true); else alert('Something went wrong. Please try again.'); return; }
+        if (r.html && r.engineId) store.set('ke-engine', JSON.stringify({ id: r.engineId, html: r.html }));   // keep the new copy
         var data; try { data = readTopic(r.data); } catch (e) { alert('Setup problem: the file T_' + key.replace(/-/g, '_') + ' in Apps Script is not complete. Paste it in again, then publish a new version.'); return; }
-        mount(r.html, data, { name: r.name, ends: r.ends, code: r.code, key: key });
+        mount(html, data, { name: r.name, ends: r.ends, code: r.code, key: key });
       })
       .withFailureHandler(function () { busy(false); alert('Could not reach KnowledgeEmpowers. Check your internet and try again.'); })
-      .openTopic(ME.code, dev, key);
+      .openTopic(ME.code, dev, key, eng ? eng.id : '');
   }
   // Topic files are stored as plain letters and numbers (base64); this turns them back into questions.
   function readTopic(text) {
@@ -354,7 +364,7 @@ html{padding-top:72px!important}
       else if (window.KE_ENGINE_VERSION !== ENGINE_VERSION) problem = 'The Engine file in Apps Script is an older copy (version ' + (window.KE_ENGINE_VERSION || 'unknown') + '). Paste the newest Engine.html into it.';
       else if (errs.length) problem = 'The workbook stopped with this error: ' + errs[0];
       else if (!app || !app.innerHTML.trim()) problem = 'The workbook did not draw its first page.';
-      if (problem) { unmount(); showShelf(); showProblem(problem); }
+      if (problem) { store.del('ke-engine'); unmount(); showShelf(); showProblem(problem); }   // a bad copy is never reused
     }, 900);
   }
   /* ---------- the new look inside a topic: top bar, the path from Diagnose to Master, one question at a time ---------- */
