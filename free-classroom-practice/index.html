@@ -452,6 +452,7 @@ var TOPICS = [
 ];
 
 </script>
+<script src="/assets/work.js"></script>
 <script>
 (function(){
 'use strict';
@@ -635,57 +636,10 @@ function controls(t){
 
 /* ---------- practice ---------- */
 /* ---------- working out, line by line (calculation questions) ----------
-   Each line the learner writes is worked out exactly (as a fraction) and compared with the question.
-   The first line that is no longer equal to the question is marked. Topics listed in WORK get this. */
-var WORK=['integers'];
-var WPAD=[['7','7'],['8','8'],['9','9'],['÷','÷','op','Divide'],['(','('],
- ['4','4'],['5','5'],['6','6'],['×','×','op','Times'],[')',')'],
- ['1','1'],['2','2'],['3','3'],['−','−','op','Minus'],['^','a<sup>n</sup>','op fn','Power'],
- ['0','0'],['del','⌫','op','Delete'],['+','+','op','Plus'],['nl','New line','nl w2','New line']];
-var TOUCH=(function(){try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
-var SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
-/* spaces around + − × ÷ when they join two things (not before a minus sign that belongs to a number) */
-function wFmt(v){var t=String(v).replace(/\s+/g,'').replace(/\*/g,'×').replace(/-/g,'−').replace(/\//g,'÷'),o='';
-  for(var i=0;i<t.length;i++){var c=t[i];o+=('+−×÷'.indexOf(c)>=0&&i>0&&/[\d)⁰¹²³⁴⁵⁶⁷⁸⁹,]/.test(t[i-1]))?' '+c+' ':c}return o}
-function wFix(inp,raw,caret){var n=raw.slice(0,caret).replace(/\s/g,'').length,f=wFmt(raw),c=0,p=0;
-  while(p<f.length&&c<n){if(f[p]!==' ')c++;p++}
-  if(f[p]===' '&&'+−×÷'.indexOf(f[p-1])>=0)p++;
-  inp.value=f;inp.setSelectionRange(p,p)}
-function wBack(inp){var a=inp.selectionStart,v=inp.value,b=a;while(b>0&&v[b-1]===' ')b--;if(b>0)b--;wFix(inp,v.slice(0,b)+v.slice(a),b)}
-function wg(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
-function wR(n,d){if(d===0)throw 'zero';if(d<0){n=-n;d=-d}var g=wg(n,d);return [n/g,d/g]}
-function wTok(src){
-  var s=String(src).replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,function(m){return '^('+(m[0]==='⁻'?'-':'')+m.replace('⁻','').split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)}).join('')+')'}).replace(/\^\{([^{}]*)\}/g,'^($1)').replace(/[−–—]/g,'-').replace(/[×·∙]/g,'*').replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
-  s=s.replace(/(\d|\))[xX](?=[\d(\-])/g,'$1*');
-  var out=[],i=0;
-  while(i<s.length){var c=s[i],m;
-    if(m=s.slice(i).match(/^\d+(\.\d+)?/)){var v=m[0],d=1;if(m[1]){d=Math.pow(10,m[1].length-1);v=v.replace('.','')}out.push({t:'n',v:wR(+v,d)});i+=m[0].length;continue}
-    if('+-*/^()'.indexOf(c)>=0){out.push({t:c});i++;continue}
-    throw 'bad'}
-  return out}
-function wEval(src){
-  var T=wTok(src),i=0;if(!T.length)throw 'empty';
-  function pk(){return T[i]}
-  function add(){var a=mul();while(pk()&&(pk().t==='+'||pk().t==='-')){var o=T[i++].t,b=mul();a=o==='+'?wR(a[0]*b[1]+b[0]*a[1],a[1]*b[1]):wR(a[0]*b[1]-b[0]*a[1],a[1]*b[1])}return a}
-  function mul(){var a=una();while(pk()&&(pk().t==='*'||pk().t==='/'||pk().t==='('||pk().t==='n')){var o=pk().t==='*'||pk().t==='/'?T[i++].t:'*',b=una();a=o==='*'?wR(a[0]*b[0],a[1]*b[1]):wR(a[0]*b[1],a[1]*b[0])}return a}
-  function una(){if(pk()&&pk().t==='-'){i++;var a=una();return [-a[0],a[1]]}if(pk()&&pk().t==='+'){i++;return una()}return pow()}
-  function pow(){var a=atom();if(pk()&&pk().t==='^'){i++;var e=una();if(e[1]!==1||Math.abs(e[0])>12)throw 'pow';var r=[1,1];for(var k=0;k<Math.abs(e[0]);k++)r=wR(r[0]*a[0],r[1]*a[1]);if(e[0]<0)r=wR(r[1],r[0]);return r}return a}
-  function atom(){var t=T[i++];if(!t)throw 'end';if(t.t==='n')return t.v;if(t.t==='('){var a=add();if(!pk()||pk().t!==')')throw 'br';i++;return a}throw 'bad'}
-  var r=add();if(i<T.length)throw 'left';return r}
-function wSame(a,b){return a[0]===b[0]&&a[1]===b[1]}
-function wSingle(src){try{var T=wTok(src);return T.length===1||(T.length===2&&T[0].t==='-'&&T[1].t==='n')}catch(e){return false}}
-/* the expression to work from, or null when the question is not a plain calculation */
-function workable(t,q){
-  if(WORK.indexOf(t.slug)<0)return null;
-  var m=String(q[1]).match(/^Calculate (.+)\.$/);if(!m)return null;
-  try{var v=wEval(m[1]),a=wEval(q[2]);return wSame(v,a)?{src:m[1],v:v}:null}catch(e){return null}}
-/* check every line: returns {bad:index,why} for the first line that is not equal, or {ok:true,done:bool} */
-function wCheck(W,lines){
-  for(var k=0;k<lines.length;k++){var parts=lines[k].replace(/^\s*=/,'').split('=');
-    for(var j=0;j<parts.length;j++){var x=parts[j].trim();if(!x)continue;
-      try{if(!wSame(wEval(x),W.v))return {bad:k,why:'neq'}}catch(e){return {bad:k,why:'read'}}}}
-  var last=lines[lines.length-1].replace(/^\s*=/,'').split('=').pop().trim();
-  return {ok:true,done:wSingle(last)}}
+   Uses /assets/work.js: the same editor, keypad and exact checking as the free maths checks.
+   Each line is worked out exactly and compared with the question; the first line that is no longer equal is marked. */
+var WORK=['integers','fractions','algebraic-expressions'];
+function workable(t,q){return WORK.indexOf(t.slug)<0||!window.KEWork?null:KEWork.prepare(q)}
 function practice(t,startAt){
   var key='pr-'+t.slug,P=store(key)||{marks:{},lvl:'all'},lvl=P.lvl||'all',view=[],i=0,shown={};
   function filter(){view=t.qs.map(function(q,n){return n}).filter(function(n){return lvl==='all'||t.qs[n][0]===lvl});i=Math.min(i,view.length-1)}
@@ -710,9 +664,8 @@ function practice(t,startAt){
     $('#pCard').innerHTML='<article class="pq"><div class="pad" id="pPad" role="button" tabindex="0"><span>Working out</span><small>Tap here, then write with the pen</small></div><div class="pq-head"><span class="tiny">Question '+(k+1)+' of '+t.qs.length+'</span><span class="lvchip">'+LV[q[0]]+'</span></div>'+
      '<div class="q">'+M(q[1])+'</div>'+
      '<div class="timer"><div class="clock" id="pClock" style="font-size:1.4rem"></div><button class="textlink" id="pStart">Start timer</button><span class="tiny" id="pZero" hidden>Time is up.</span></div>'+
-     (W?'<div class="chk wk"><div id="wRows"></div>'+
-       '<p class="tiny wtip">One step per line. Each line must still equal the question.<span class="wkb"> On a computer, just type: '+esc(plain(W.src).replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/'))+'. Press ^ for a power. Enter for a new line.</span></p>'+
-       '<div class="wpad" aria-label="Keypad">'+WPAD.map(function(k){return '<button type="button" class="'+(k[2]||'')+'" data-k="'+k[0]+'" aria-label="'+(k[3]||k[0])+'"><span>'+k[1]+'</span></button>'}).join('')+'</div>'+
+     (W?'<div class="chk wk"><div id="wHost"></div>'+
+       '<p class="tiny wtip">One step per line. Each line must still equal the question.<span class="wkb"> On a computer, just type. Enter is a new line.</span></p>'+
        '<div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
      checkable(q[2])?'<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Your answer, e.g. 3/4 or −5"><div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
      '<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Write your answer, then compare"><div class="self"><button class="btn pri" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div></div>')+
@@ -740,60 +693,21 @@ function practice(t,startAt){
     score();timer.tick();
   }
   function workUI(W,k,q,s){
-    var rows=$('#wRows'),fb=$('#pFb'),last=null;
-    var saved=((P.notes&&P.notes[k])||'').split('\n');
-    function lines(){return [].map.call(rows.querySelectorAll('input'),function(x){return x.value})}
-    function store2(){P.notes=P.notes||{};P.notes[k]=lines().join('\n');save()}
-    function unmark(){rows.querySelectorAll('.wr').forEach(function(r){r.classList.remove('bad','good');var g=r.querySelector('.wtag');if(g)g.remove()})}
-    function padPow(){var b=app.querySelector('.wpad [data-k="^"]');if(b)b.classList.toggle('on',!!(last&&last._exp))}
-    function expOn(inp){inp._exp=true;inp._ex0=false;padPow()}
-    function expOff(inp){inp._exp=false;padPow()}
-    /* in exponent mode digits (and a leading minus) are written raised; returns true when handled */
-    function putExp(inp,c){var m=null;if(c>='0'&&c<='9')m=SUPD[+c];else if((c==='-'||c==='−')&&!inp._ex0)m='⁻';if(!m)return false;
-      var a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
-      inp.value=inp.value.slice(0,a)+m+inp.value.slice(z);inp.setSelectionRange(a+1,a+1);inp._ex0=true;inp.oninput();return true}
-    function row(v,focus){var r=document.createElement('div');r.className='wr';
-      r.innerHTML='<span class="eq">=</span><input class="ans wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"'+(TOUCH?' inputmode="none"':'')+' aria-label="Working line" placeholder="'+(rows.children.length?'Next step':'Start your working here')+'">';
-      var inp=r.querySelector('input');inp.value=v||'';rows.appendChild(r);
-      inp.onfocus=function(){last=inp;padPow()};inp.onclick=function(){expOff(inp)};
-      inp.oninput=function(){if(inp.selectionStart!=null){var f=wFmt(inp.value);if(f!==inp.value)wFix(inp,inp.value,inp.selectionStart)}unmark();fb.innerHTML='';store2()};
-      inp.onkeydown=function(e){
-        if(e.key==='^'){e.preventDefault();expOn(inp);return}
-        if(inp._exp&&!e.ctrlKey&&!e.metaKey&&e.key.length===1){var ch=putExp(inp,e.key);if(ch){e.preventDefault();return}expOff(inp)}
-        else if(e.key.length>1&&e.key!=='Backspace'&&e.key!=='Shift')expOff(inp);
-        if(e.key==='Enter'){e.preventDefault();var nx=r.nextElementSibling;if(nx)nx.querySelector('input').focus();else if(inp.value.trim())row('',true)}
-        else if(e.key==='Backspace'&&inp.selectionStart===inp.selectionEnd&&inp.selectionStart>0&&inp.value[inp.selectionStart-1]===' '){e.preventDefault();wBack(inp);inp.oninput()}
-        else if(e.key==='Backspace'&&!inp.value&&rows.children.length>1){e.preventDefault();var pv=r.previousElementSibling||r.nextElementSibling;r.remove();store2();if(pv){var pi=pv.querySelector('input');pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length)}}};
-      if(focus)inp.focus();return inp}
-    saved.forEach(function(v,n){if(n===0||v)row(v)});
-    last=rows.querySelector('input');
-    function newLine(){var cur=last||rows.lastElementChild.querySelector('input'),r=cur.parentNode,nx=r.nextElementSibling;
-      if(nx)nx.querySelector('input').focus();else if(cur.value.trim())row('',true);else cur.focus()}
-    app.querySelectorAll('.wpad [data-k]').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){
-      var inp=last||rows.lastElementChild.querySelector('input'),c=b.dataset.k,a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
-      if(c==='nl'){expOff(inp);return newLine()}
-      if(c==='^'){inp.focus();if(inp._exp)expOff(inp);else expOn(inp);return}
-      if(inp._exp&&putExp(inp,c)){inp.focus();return}
-      expOff(inp);
-      if(c==='del'){if(a!==z){inp.value=inp.value.slice(0,a)+inp.value.slice(z)}else if(a>0&&inp.value[a-1]===' '){wBack(inp);inp.focus();inp.oninput();return}
-        else if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);a--}
-        else if(!inp.value&&rows.children.length>1){var r=inp.parentNode,pv=r.previousElementSibling||r.nextElementSibling;r.remove();store2();var pi=pv.querySelector('input');pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length);last=pi;unmark();fb.innerHTML='';return}
-        inp.focus();inp.setSelectionRange(a,a);inp.oninput();return}
-      inp.value=inp.value.slice(0,a)+c+inp.value.slice(z);inp.focus();inp.setSelectionRange(a+c.length,a+c.length);inp.oninput()}});
+    var fb=$('#pFb');
+    var ed=KEWork.mount($('#wHost'),W,(P.notes&&P.notes[k])||'',{change:function(){P.notes=P.notes||{};P.notes[k]=ed.save();save();fb.innerHTML=''}});
+    cleanup.push(function(){ed.off()});
     var tr=tries[k]||0;
     if(tr===1&&!s.a)fb.innerHTML='<div class="fb hint"><b>Not quite. Here is a hint:</b> '+M(q[3][0])+'</div>';
     $('#pCheck').onclick=function(){
-      var L=lines().filter(function(x){return x.trim()});unmark();
+      ed.commit();P.notes=P.notes||{};P.notes[k]=ed.save();save();
+      var L=ed.all();
       if(!L.length){fb.innerHTML='<div class="fb hint">Write your first line, then check.</div>';return}
-      var ins=[].filter.call(rows.querySelectorAll('input'),function(x){return x.value.trim()});
-      var r=wCheck(W,L);
-      if(r.ok){ins.forEach(function(x){x.parentNode.classList.add('good')});
-        if(!r.done){fb.innerHTML='<div class="fb hint"><b>Every line is right so far.</b> Keep going until you reach one number.</div>';return}
+      var r=KEWork.judge(W,L);
+      if(r.ok){ed.mark({bad:null});
+        if(!r.done){fb.innerHTML='<div class="fb hint"><b>Every line is right so far.</b> Keep going until you reach the final answer.</div>';return}
         P.marks[k]='g';save();score();fb.innerHTML='<div class="fb ok"><b>Correct!</b> Every line is right.</div>';return}
-      var badRow=ins[r.bad].parentNode;badRow.classList.add('bad');
-      for(var n=0;n<r.bad;n++)ins[n].parentNode.classList.add('good');
-      var tag=document.createElement('span');tag.className='wtag';tag.textContent=r.why==='read'?'can’t read this line':'not equal any more';badRow.appendChild(tag);
-      if(r.why==='read'){fb.innerHTML='<div class="fb hint"><b>Check line '+(r.bad+1)+'.</b> Use numbers, brackets and + − × ÷ only.</div>';return}
+      ed.mark({bad:r.bad,tag:r.why==='read'?'can’t read this line':'not equal any more',msg:r.msg});
+      if(r.why==='read'){fb.innerHTML='<div class="fb hint"><b>Check line '+(r.bad+1)+'.</b> '+esc(r.msg)+'</div>';return}
       tries[k]=(tries[k]||0)+1;
       var where=r.bad===0?'Your first line':'Line '+(r.bad+1);
       if(tries[k]===1){fb.innerHTML='<div class="fb hint"><b>'+where+' is not equal to the question any more.</b> Here is a hint: '+M(q[3][0])+'</div>'}
@@ -813,29 +727,44 @@ route();
 </script>
 
 <style>
-.wk{display:grid;gap:.9rem}
-.wk #wRows{background:var(--panel);border-radius:12px;padding:.3rem .9rem;max-width:520px}
-.wk .wr{display:grid;grid-template-columns:1.5rem 1fr auto;align-items:center;gap:6px;min-height:3.3rem;border-bottom:1px solid var(--line)}
-.wk .wr:last-child{border-bottom:0}
-.wk .eq{color:var(--soft);font-size:1.4rem;text-align:center}
-.wk .wr input.ans{border:0;background:transparent;box-shadow:none;outline:0;font-size:1.5rem;padding:.55rem .2rem;min-width:0;width:100%}
-.wk .wr.good{box-shadow:inset 3px 0 0 var(--ok);padding-left:.2rem}
-.wk .wr.bad{grid-template-columns:1.5rem 1fr;box-shadow:inset 3px 0 0 var(--no);padding-left:.2rem;background:var(--nobg);border-radius:6px}
-.wk .wr.bad input.ans{color:var(--no);font-weight:600}
-.wk .wtag{font-size:.8rem;color:var(--no);white-space:nowrap}
-.wk .wr.bad .wtag{grid-column:2;padding-bottom:.4rem}
+.wk{display:grid;gap:.6rem}
 .wtip{margin:0;color:var(--soft);max-width:520px}
 .wkb{display:none}
 @media (pointer:fine){.wkb{display:inline}}
-.wpad{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:520px;margin-top:.3rem}
-.wpad button{min-height:52px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-size:1.2rem;padding:0;display:grid;place-items:center;white-space:nowrap;cursor:pointer;touch-action:manipulation}
-.wpad button:active{background:var(--line)}
-.wpad .op{background:color-mix(in srgb,var(--bg) 92%,var(--maroon))}
-.wpad .fn{font-size:1rem}
-.wpad .on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
-.wpad .w2{grid-column:span 2}
-.wpad .nl{color:var(--maroon);font-weight:600;font-size:1rem}
-@media (max-width:600px){.wtip,.wk #wRows{margin-right:26px}.wpad{margin-right:26px;gap:.35rem}.wpad button{min-height:50px;font-size:1.25rem}.wpad .fn,.wpad .nl{font-size:1.05rem}}
+.kw{max-width:560px}
+.kw .work{border:1px solid var(--line);border-radius:16px;padding:.6rem .9rem;background:var(--bg)}
+.kw .wl{display:flex;align-items:center;gap:.6rem;min-height:3.4rem;padding:.25rem 0;border-bottom:1px dashed var(--line);font-size:1.45rem;white-space:nowrap;overflow-x:auto}
+.kw .wl:last-child{border-bottom:none}
+.kw .wl .eq{color:var(--soft);width:1.1rem;flex:none;text-align:center}
+.kw .wl.cur{background:var(--panel);margin:0 -.9rem;padding:.25rem .9rem;border-radius:0 0 14px 14px}
+.kw .wl.cur:first-child{border-radius:14px}
+.kw .wl.good{box-shadow:inset 3px 0 0 var(--ok)}
+.kw .wl.bad{box-shadow:inset 3px 0 0 var(--no);color:var(--no);font-weight:600;background:var(--nobg)}
+.kw .wl .tag{margin-left:auto;font-size:.8rem;font-weight:600;color:var(--no);font-family:'Public Sans',sans-serif;padding-left:.6rem}
+.kw .fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.08;margin:0 .12em;font-weight:500}
+.kw .fr .n{display:block;border-bottom:.08em solid currentColor;padding:0 .2em .06em;min-width:.9em}.kw .fr .d{display:block;padding:.08em .2em 0;min-width:.9em}
+.kw sup{font-size:.68em;vertical-align:.7em;line-height:0}
+.kw .slot{display:inline-block;min-width:1.1em;min-height:1.05em;border:1.5px dashed transparent;border-radius:4px}
+.kw .cur [data-s]{cursor:pointer;min-width:1.6em;min-height:1.25em;padding:0 .15em}
+.kw .slot.on{border-color:var(--maroon)}
+.kw .slot.empty{border-color:var(--line)}
+.kw .slot.on.empty{border-color:var(--maroon)}
+.kw .caret{display:inline-block;width:2px;height:1.1em;background:var(--maroon);vertical-align:middle;margin-left:1px;animation:kwblink 1s steps(1) infinite}
+@keyframes kwblink{50%{opacity:0}}
+.kw .ph{color:#B8AEAE;font-size:1rem}
+.kw-tip{min-height:1.4em;margin:.3rem 0 0;font-size:.9rem;color:var(--no)}
+.kw .kpad{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:.4rem}
+.kw .kpad button{min-height:52px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-size:1.2rem;padding:0;display:grid;place-items:center;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.kw .kpad button:hover{border-color:var(--ink)}
+.kw .kpad button:active{background:var(--panel)}
+.kw .kpad .op{background:color-mix(in srgb,var(--bg) 92%,var(--maroon))}
+.kw .kpad .w2{grid-column:span 2}
+.kw .kpad .fn{font-size:.95rem}
+.kw .kpad .nl{background:var(--panel);color:var(--maroon);font-weight:600;font-size:1rem}
+.kw .ki{display:inline-flex;align-items:center;gap:.15em}
+.kw .ki .fr{font-size:.75em}
+.kw .ki .bx{display:inline-block;width:.75em;height:.75em;border:1.5px solid currentColor;border-radius:2px}
+@media (max-width:600px){.kw{margin-right:26px}.kw .kpad{gap:.35rem}.kw .kpad button{min-height:50px;font-size:1.2rem}.kw .wl{font-size:1.4rem}}
 /* ---------- writing on the screen: pen, highlighter, eraser ---------- */
 #inkCv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
 body.inking #inkCv{pointer-events:auto;touch-action:none;cursor:crosshair}
