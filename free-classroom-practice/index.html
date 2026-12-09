@@ -667,15 +667,17 @@ function practice(t,startAt){
      (W?'<div class="chk wk"><div id="wHost"></div>'+
        '<p class="tiny wtip">One step per line. Each line must still equal the question.<span class="wkb"> On a computer, just type. Enter is a new line.</span></p>'+
        '<div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
-     checkable(q[2])?'<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Your answer, e.g. 3/4 or −5"><div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
-     '<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Write your answer, then compare"><div class="self"><button class="btn pri" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div></div>')+
+     checkable(q[2])?'<div class="chk wk"><div id="wHost"></div><p class="tiny wtip">Write your working and your answer. <span class="wkb">On a computer, just type. </span>Then check.</p><div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
+     '<div class="chk wk"><div id="wHost"></div><p class="tiny wtip">Write your working and your answer, then compare with the solution.</p><div class="self"><button class="btn pri" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div></div>')+
 
      (s.a?'<div class="reveal ans"><span class="tiny">Answer</span><div><b>'+M(q[2])+'</b></div></div>':'')+
      (s.s?'<div class="reveal sol"><span class="tiny">Worked solution</span><ol class="stepsl">'+q[3].map(function(x){return '<li>'+M(x)+'</li>'}).join('')+'</ol></div>':'')+
      (checkable(q[2])?'':'<div class="self"><span class="tiny">Did you get it?</span><button class="textlink" data-m="g">Yes</button><button class="textlink" data-m="n">Not yet</button></div>')+
      '<div class="pq-nav"><button class="textlink" id="pPrev"'+(i===0?' hidden':'')+'>← Back</button><button class="btn" id="pNext">'+(i===view.length-1?'Finish':'Next →')+'</button></div></article>';
     if(W){workUI(W,k,q,s);}else{
-    var mine=$('#pMine');mine.value=(P.notes&&P.notes[k])||'';mine.oninput=function(){P.notes=P.notes||{};P.notes[k]=mine.value;save()};
+    var ed=window.KEWork?KEWork.mount($('#wHost'),KEWork.free(q,t.slug),(P.notes&&P.notes[k])||'',{change:function(){P.notes=P.notes||{};P.notes[k]=ed.save();save();var f=$('#pFb');if(f)f.innerHTML=''}}):null;
+    if(ed)cleanup.push(function(){ed.off()});
+    var mine={get value(){return ed?ed.text():''}};
     var ck=$('#pCheck');if(ck){var fb=$('#pFb'),tr=tries[k]||0;
       if(tr===1&&!s.a)fb.innerHTML='<div class="fb hint"><b>Not quite. Here is a hint:</b> '+M(q[3][0])+'</div>';
       ck.onclick=function(){if(!mine.value.trim()){fb.innerHTML='<div class="fb hint">Type your answer first.</div>';return}

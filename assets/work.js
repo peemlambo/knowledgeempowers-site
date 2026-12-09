@@ -194,6 +194,7 @@
       else if (t.t === 'pow') h += '<sup>' + sl(t.v, 'e') + '</sup>';
       else if (t.t === 'sf') h += ' × 10<sup>' + sl(t.v, 'e') + '</sup>';
       else if (t.t === 'x') h += '<i>' + VAR + '</i>';
+      else if (t.t === 'txt') h += /^[<>≤≥]$/.test(t.v) ? ' ' + t.v + ' ' : t.v === ';' ? '; ' : /^(sin|cos|tan)$/.test(t.v) ? t.v + ' ' : t.v === 'y' || t.v === 'θ' ? '<i>' + t.v + '</i>' : esc(t.v);
       else if (t.t === '=') h += ' = ';
       else if (t.t === 'or') h += ' <span class="orw">or</span> ';
       else h += t.t;
@@ -216,6 +217,10 @@
     cols: ['7', '8', '9', 'left', 'next', '4', '5', '6', 'up', 'down', '1', '2', '3', '0', 'del']   // column method: digits and moving between boxes
   };
   PADS.alg1 = PADS.algebra.map(function (k) { return k === '=' ? ',' : k; });
+  var TXT = ['sin', 'cos', 'tan', 'θ', '°', 'y', ';', '≤', '≥', '<', '>'];
+  TXT.forEach(function (k) { KEYS[k] = [k, /^[a-zθ]{2,}$|^[θy]$/.test(k) ? 'op fn' : 'op', k === 'θ' || k === 'y' ? '<i>' + k + '</i>' : k, '']; });
+  PADS.trig = PADS.alg1.concat(['sin', 'cos', 'tan', 'θ', '°', '√']);
+  PADS.fn = PADS.alg1.concat(['y', '=', ';', 'or', '<', '>', '≤', '≥']);
   KEYS.left = ['left', 'op', '←', 'Box to the left']; KEYS.up = ['up', 'op', '↑', 'Box above']; KEYS.down = ['down', 'op', '↓', 'Box below'];
   var VAR = 'x';   // the letter a check shows: x, n for patterns, π for measurement
   function padHtml(name) {
@@ -297,6 +302,7 @@
     return MSG[e] || MSG.sign;
   }
   function lineOk(W, toks) {   // throws when the line cannot be read
+    if (W.kind === 'free') { toks.forEach(function (t) { if (t.t === 'fr' && (t.n === '' || t.d === '')) throw 'empty'; if (t.t === 'pow' && t.v === '') throw 'empty'; }); return true; }
     if (toks.some(function (t) { return t.t === 'or' || t.t === '='; })) throw 'noeq';
     if (W.kind === 'expr') return sameV(vec(toks), W.qv);
     if (W.kind === 'sub') return same(parse(toks, W.xv), W.qv);
@@ -314,6 +320,22 @@
     else done = single(last) && simplest(last);
     return { ok: true, done: done };
   }
+
+  function textOf(toks) {
+    var o = '';
+    toks.forEach(function (t, i) {
+      if (t.t === 'num') o += t.v;
+      else if (t.t === 'fr') o += (toks[i - 1] && toks[i - 1].t === 'num' && /^\d+$/.test(toks[i - 1].v) ? ' ' : '') + t.n + '/' + t.d;
+      else if (t.t === 'op') o += t.v === '−' ? '-' : t.v === '×' ? '*' : t.v === '÷' ? '/' : '+';
+      else if (t.t === 'pow') o += '^' + t.v;
+      else if (t.t === 'x') o += VAR;
+      else if (t.t === 'or') o += ' or ';
+      else if (t.t === 'txt') o += t.v;
+      else o += t.t;
+    });
+    return o;
+  }
+  function free(q, slug) { return { kind: 'free', letter: 'x', pad: slug === 'trigonometry' ? 'trig' : slug === 'functions-graphs' ? 'fn' : 'alg1' }; }
 
   /* ---------- the editor: tokens, slots, keypad (the same as the free maths check) ---------- */
   function mount(host, W, saved, hooks) {
@@ -411,6 +433,8 @@
         S.slot = null; S.brk = false;
         if (k === '(' && L && (L.t === 'fr' || L.t === '%' || L.t === 'sf')) msg = MSG.sign;
         else S.cur.push({ t: k });
+      } else if (TXT.indexOf(k) >= 0 || (W.kind === 'free' && /^[a-zA-Z]$/.test(k) && k !== 'x')) {
+        S.slot = null; S.brk = false; S.cur.push({ t: 'txt', v: k });
       } else if (k === 'del') {
         return del();
       } else if (k === 'nl') {
@@ -444,8 +468,9 @@
       if (!document.body.contains(host) || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
-      var alg = W.pad === 'alg1';
-      if (k === 'x') k = alg && VAR === 'x' ? 'x' : '×';
+      var alg = W.pad !== 'numbers';
+      if (W.kind === 'free' && (/^[=;<>]$/.test(k) || (/^[a-zA-Z]$/.test(k) && k !== 'x'))) { e.preventDefault(); key(k); return; }
+      if (k === 'x') k = alg && VAR === 'x' ? 'x' : (W.kind === 'free' ? 'x' : '×');
       if (VAR !== 'x' && k === VAR) k = 'x';
       if (map[k]) k = map[k];
       if (/^[\d,+−×÷()\/ %]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x') {
@@ -459,6 +484,7 @@
     window.__kwOff = function () { document.removeEventListener('keydown', onKey); window.__kwOff = null; };
     paint();
     return {
+      text: function () { var l = S.cur.length ? S.cur : S.lines[S.lines.length - 1]; return l ? textOf(l) : ''; },
       all: function () { return S.lines.concat(S.cur.length ? [S.cur] : []); },
       save: function () { return JSON.stringify({ lines: S.lines, cur: S.cur }); },
       mark: function (m) { S.marks = m; paint(); },
@@ -468,5 +494,5 @@
     };
   }
 
-  window.KEWork = { prepare: prepare, mount: mount, judge: judge, tok: tok, toText: toText, _R: { R: R } };
+  window.KEWork = { prepare: prepare, mount: mount, judge: judge, free: free, tok: tok, toText: toText, _R: { R: R } };
 })();
