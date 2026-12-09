@@ -383,7 +383,7 @@ html{padding-top:72px!important}
     W.pageHome = topicHome;
     KEApp.stepper({ root: function () { return document.getElementById('app'); }, cards: '.wrap > .card[id^="q"]',
       key: function () { return W.VIEW.page + ':' + W.VIEW.stage; }, on: function () { return W.VIEW.page !== 'final'; },
-      status: function (c) { return c.querySelector('.status.ok') ? 'ok' : c.querySelector('.status.rev') ? 'rev' : ''; }, work: true });
+      status: function (c) { return c.querySelector('.status.ok') ? 'ok' : c.querySelector('.status.rev') ? 'rev' : ''; }, work: false });   // no grey 'Working out' box beside the question
     W.render();
   }
   function topicHome() {
