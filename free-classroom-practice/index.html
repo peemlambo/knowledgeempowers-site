@@ -702,7 +702,7 @@ function practice(t,startAt){
     $('#pCard').innerHTML='<article class="pq"><div class="pad" id="pPad" role="button" tabindex="0"><span>Working out</span><small>Tap here, then write with the pen</small></div><div class="pq-head"><span class="tiny">Question '+(k+1)+' of '+t.qs.length+'</span><span class="lvchip">'+LV[q[0]]+'</span></div>'+
      '<div class="q">'+M(q[1])+'</div>'+
      '<div class="timer"><div class="clock" id="pClock" style="font-size:1.4rem"></div><button class="textlink" id="pStart">Start timer</button><span class="tiny" id="pZero" hidden>Time is up.</span></div>'+
-     (W?'<div class="chk wk"><div class="wq"><span class="eq"></span><span>'+M(W.src)+'</span></div><div id="wRows"></div>'+
+     (W?'<div class="chk wk"><div id="wRows"></div>'+
        '<p class="tiny wtip">One step per line. Each line must still equal the question.<span class="wkb"> On a computer, just type: '+esc(plain(W.src).replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/'))+'. Press ^ for a power. Enter for a new line.</span></p>'+
        '<div class="wpad" aria-label="Keypad">'+WPAD.map(function(k){return '<button type="button" class="'+(k[2]||'')+'" data-k="'+k[0]+'" aria-label="'+(k[3]||k[0])+'"><span>'+k[1]+'</span></button>'}).join('')+'</div>'+
        '<div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
@@ -803,19 +803,21 @@ route();
 </script>
 
 <style>
-.wk .wq,.wk .wr{display:grid;grid-template-columns:1.6rem 1fr auto;align-items:center;gap:6px;max-width:520px}
-.wk .wq{font-size:1.15rem;padding:.2rem 0 .1rem}
+.wk{display:grid;gap:.9rem}
+.wk #wRows{background:var(--panel);border-radius:12px;padding:.3rem .9rem;max-width:520px}
+.wk .wr{display:grid;grid-template-columns:1.2rem 1fr auto;align-items:center;gap:6px;min-height:2.9rem;border-bottom:1px solid var(--line)}
+.wk .wr:last-child{border-bottom:0}
 .wk .eq{color:var(--soft);font-size:1.15rem;text-align:center}
-.wk #wRows{display:grid;gap:8px}
-.wk .wr.good input{border-color:var(--ok)}
-.wk .wr.bad input{border-color:var(--no);background:var(--nobg)}
+.wk .wr input.ans{border:0;background:transparent;box-shadow:none;outline:0;font-size:1.15rem;padding:.5rem .2rem;min-width:0;width:100%}
+.wk .wr.good{box-shadow:inset 3px 0 0 var(--ok);padding-left:.2rem}
+.wk .wr.bad{grid-template-columns:1.2rem 1fr;box-shadow:inset 3px 0 0 var(--no);padding-left:.2rem;background:var(--nobg);border-radius:6px}
+.wk .wr.bad input.ans{color:var(--no);font-weight:600}
 .wk .wtag{font-size:.8rem;color:var(--no);white-space:nowrap}
-.wk .wr.bad{grid-template-columns:1.6rem 1fr}
-.wk .wr.bad .wtag{grid-column:2}
-.wtip{margin:0;padding-left:calc(1.6rem + 6px);color:var(--soft)}
+.wk .wr.bad .wtag{grid-column:2;padding-bottom:.4rem}
+.wtip{margin:0;color:var(--soft);max-width:520px}
 .wkb{display:none}
 @media (pointer:fine){.wkb{display:inline}}
-.wpad{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:520px}
+.wpad{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:520px;margin-top:.3rem}
 .wpad button{min-height:52px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-size:1.2rem;padding:0;display:grid;place-items:center;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .wpad button:active{background:var(--line)}
 .wpad .op{background:color-mix(in srgb,var(--bg) 92%,var(--maroon))}
@@ -823,7 +825,7 @@ route();
 .wpad .on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
 .wpad .w2{grid-column:span 2}
 .wpad .nl{color:var(--maroon);font-weight:600;font-size:1rem}
-@media (max-width:600px){.wpad{margin-right:26px}.wpad button{min-height:56px;font-size:1.3rem}.wpad .fn,.wpad .nl{font-size:1.05rem}}
+@media (max-width:600px){.wtip,.wk #wRows{margin-right:26px}.wpad{margin-right:26px;gap:.35rem}.wpad button{min-height:50px;font-size:1.25rem}.wpad .fn,.wpad .nl{font-size:1.05rem}}
 /* ---------- writing on the screen: pen, highlighter, eraser ---------- */
 #inkCv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
 body.inking #inkCv{pointer-events:auto;touch-action:none;cursor:crosshair}
