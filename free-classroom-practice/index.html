@@ -634,6 +634,44 @@ function controls(t){
 }
 
 /* ---------- practice ---------- */
+/* ---------- working out, line by line (calculation questions) ----------
+   Each line the learner writes is worked out exactly (as a fraction) and compared with the question.
+   The first line that is no longer equal to the question is marked. Topics listed in WORK get this. */
+var WORK=['integers'];
+function wg(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
+function wR(n,d){if(d===0)throw 'zero';if(d<0){n=-n;d=-d}var g=wg(n,d);return [n/g,d/g]}
+function wTok(src){
+  var s=String(src).replace(/\^\{([^{}]*)\}/g,'^($1)').replace(/[−–—]/g,'-').replace(/[×·∙]/g,'*').replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
+  s=s.replace(/(\d|\))[xX](?=[\d(\-])/g,'$1*');
+  var out=[],i=0;
+  while(i<s.length){var c=s[i],m;
+    if(m=s.slice(i).match(/^\d+(\.\d+)?/)){var v=m[0],d=1;if(m[1]){d=Math.pow(10,m[1].length-1);v=v.replace('.','')}out.push({t:'n',v:wR(+v,d)});i+=m[0].length;continue}
+    if('+-*/^()'.indexOf(c)>=0){out.push({t:c});i++;continue}
+    throw 'bad'}
+  return out}
+function wEval(src){
+  var T=wTok(src),i=0;if(!T.length)throw 'empty';
+  function pk(){return T[i]}
+  function add(){var a=mul();while(pk()&&(pk().t==='+'||pk().t==='-')){var o=T[i++].t,b=mul();a=o==='+'?wR(a[0]*b[1]+b[0]*a[1],a[1]*b[1]):wR(a[0]*b[1]-b[0]*a[1],a[1]*b[1])}return a}
+  function mul(){var a=una();while(pk()&&(pk().t==='*'||pk().t==='/'||pk().t==='('||pk().t==='n')){var o=pk().t==='*'||pk().t==='/'?T[i++].t:'*',b=una();a=o==='*'?wR(a[0]*b[0],a[1]*b[1]):wR(a[0]*b[1],a[1]*b[0])}return a}
+  function una(){if(pk()&&pk().t==='-'){i++;var a=una();return [-a[0],a[1]]}if(pk()&&pk().t==='+'){i++;return una()}return pow()}
+  function pow(){var a=atom();if(pk()&&pk().t==='^'){i++;var e=una();if(e[1]!==1||Math.abs(e[0])>12)throw 'pow';var r=[1,1];for(var k=0;k<Math.abs(e[0]);k++)r=wR(r[0]*a[0],r[1]*a[1]);if(e[0]<0)r=wR(r[1],r[0]);return r}return a}
+  function atom(){var t=T[i++];if(!t)throw 'end';if(t.t==='n')return t.v;if(t.t==='('){var a=add();if(!pk()||pk().t!==')')throw 'br';i++;return a}throw 'bad'}
+  var r=add();if(i<T.length)throw 'left';return r}
+function wSame(a,b){return a[0]===b[0]&&a[1]===b[1]}
+function wSingle(src){try{var T=wTok(src);return T.length===1||(T.length===2&&T[0].t==='-'&&T[1].t==='n')}catch(e){return false}}
+/* the expression to work from, or null when the question is not a plain calculation */
+function workable(t,q){
+  if(WORK.indexOf(t.slug)<0)return null;
+  var m=String(q[1]).match(/^Calculate (.+)\.$/);if(!m)return null;
+  try{var v=wEval(m[1]),a=wEval(q[2]);return wSame(v,a)?{src:m[1],v:v}:null}catch(e){return null}}
+/* check every line: returns {bad:index,why} for the first line that is not equal, or {ok:true,done:bool} */
+function wCheck(W,lines){
+  for(var k=0;k<lines.length;k++){var parts=lines[k].replace(/^\s*=/,'').split('=');
+    for(var j=0;j<parts.length;j++){var x=parts[j].trim();if(!x)continue;
+      try{if(!wSame(wEval(x),W.v))return {bad:k,why:'neq'}}catch(e){return {bad:k,why:'read'}}}}
+  var last=lines[lines.length-1].replace(/^\s*=/,'').split('=').pop().trim();
+  return {ok:true,done:wSingle(last)}}
 function practice(t,startAt){
   var key='pr-'+t.slug,P=store(key)||{marks:{},lvl:'all'},lvl=P.lvl||'all',view=[],i=0,shown={};
   function filter(){view=t.qs.map(function(q,n){return n}).filter(function(n){return lvl==='all'||t.qs[n][0]===lvl});i=Math.min(i,view.length-1)}
@@ -653,18 +691,23 @@ function practice(t,startAt){
     app.querySelectorAll('.dot').forEach(function(d){d.onclick=function(){i=+d.dataset.n;open()}});
     return done}
   function open(){
-    var k=view[i],q=t.qs[k],s=shown[k]||(shown[k]={a:false,s:false}),m=P.marks[k]||'';
+    var k=view[i],q=t.qs[k],s=shown[k]||(shown[k]={a:false,s:false}),m=P.marks[k]||'',W=workable(t,q);
     timer.reset(q[4]);
     $('#pCard').innerHTML='<article class="pq"><div class="pad" id="pPad" role="button" tabindex="0"><span>Working out</span><small>Tap here, then write with the pen</small></div><div class="pq-head"><span class="tiny">Question '+(k+1)+' of '+t.qs.length+'</span><span class="lvchip">'+LV[q[0]]+'</span></div>'+
      '<div class="q">'+M(q[1])+'</div>'+
      '<div class="timer"><div class="clock" id="pClock" style="font-size:1.4rem"></div><button class="textlink" id="pStart">Start timer</button><span class="tiny" id="pZero" hidden>Time is up.</span></div>'+
-     (checkable(q[2])?'<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Your answer, e.g. 3/4 or −5"><div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
+     (W?'<div class="chk wk"><div class="wq"><span class="eq"></span><span>'+M(W.src)+'</span></div><div id="wRows"></div>'+
+       '<div class="wkeys" aria-label="Symbols">'+['(',')','−','×','÷','^'].map(function(c){return '<button type="button" class="wkey" data-k="'+c+'">'+c+'</button>'}).join('')+'</div>'+
+       '<p class="tiny wtip">One step per line. Each line must still equal the question.</p>'+
+       '<div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="wAdd">New line</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
+     checkable(q[2])?'<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Your answer, e.g. 3/4 or −5"><div class="self"><button class="btn pri" id="pCheck">Check</button><button class="textlink" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div><div id="pFb"></div></div>':
      '<div class="chk"><input class="ans" id="pMine" autocomplete="off" placeholder="Write your answer, then compare"><div class="self"><button class="btn pri" id="pS">'+(s.s?'Hide solution':'Show solution')+'</button></div></div>')+
 
      (s.a?'<div class="reveal ans"><span class="tiny">Answer</span><div><b>'+M(q[2])+'</b></div></div>':'')+
      (s.s?'<div class="reveal sol"><span class="tiny">Worked solution</span><ol class="stepsl">'+q[3].map(function(x){return '<li>'+M(x)+'</li>'}).join('')+'</ol></div>':'')+
      (checkable(q[2])?'':'<div class="self"><span class="tiny">Did you get it?</span><button class="textlink" data-m="g">Yes</button><button class="textlink" data-m="n">Not yet</button></div>')+
      '<div class="pq-nav"><button class="textlink" id="pPrev"'+(i===0?' hidden':'')+'>← Back</button><button class="btn" id="pNext">'+(i===view.length-1?'Finish':'Next →')+'</button></div></article>';
+    if(W){workUI(W,k,q,s);}else{
     var mine=$('#pMine');mine.value=(P.notes&&P.notes[k])||'';mine.oninput=function(){P.notes=P.notes||{};P.notes[k]=mine.value;save()};
     var ck=$('#pCheck');if(ck){var fb=$('#pFb'),tr=tries[k]||0;
       if(tr===1&&!s.a)fb.innerHTML='<div class="fb hint"><b>Not quite. Here is a hint:</b> '+M(q[3][0])+'</div>';
@@ -674,12 +717,53 @@ function practice(t,startAt){
         tries[k]=(tries[k]||0)+1;
         if(tries[k]===1){fb.innerHTML='<div class="fb hint"><b>Not quite. Here is a hint:</b> '+M(q[3][0])+'</div>'}
         else{P.marks[k]=P.marks[k]||'n';save();s.a=true;s.s=true;keep(open);var f2=$('#pFb');if(f2)f2.innerHTML='<div class="fb no"><b>Not yet.</b> Follow the steps below, then try the next one.</div>'}}}
+    }
     $('#pStart').onclick=function(){timer.toggle()};
     $('#pS').onclick=function(){s.s=!s.s;s.a=s.s;keep(open)};
     app.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){P.marks[k]=b.dataset.m;save();app.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});score()}});
     $('#pPrev').onclick=function(){i--;open()};$('#pNext').onclick=function(){if(i<view.length-1){i++;open()}else finish()};
     var pd=$('#pPad');if(pd)pd.onclick=pd.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;if(window.__ink)window.__ink.open()};
     score();timer.tick();
+  }
+  function workUI(W,k,q,s){
+    var rows=$('#wRows'),fb=$('#pFb'),last=null;
+    var saved=((P.notes&&P.notes[k])||'').split('\n');
+    function lines(){return [].map.call(rows.querySelectorAll('input'),function(x){return x.value})}
+    function store2(){P.notes=P.notes||{};P.notes[k]=lines().join('\n');save()}
+    function unmark(){rows.querySelectorAll('.wr').forEach(function(r){r.classList.remove('bad','good');var g=r.querySelector('.wtag');if(g)g.remove()})}
+    function row(v,focus){var r=document.createElement('div');r.className='wr';
+      r.innerHTML='<span class="eq">=</span><input class="ans wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Working line">';
+      var inp=r.querySelector('input');inp.value=v||'';rows.appendChild(r);
+      inp.onfocus=function(){last=inp};
+      inp.oninput=function(){unmark();fb.innerHTML='';store2()};
+      inp.onkeydown=function(e){
+        if(e.key==='Enter'){e.preventDefault();var nx=r.nextElementSibling;if(nx)nx.querySelector('input').focus();else if(inp.value.trim())row('',true)}
+        else if(e.key==='Backspace'&&!inp.value&&rows.children.length>1){e.preventDefault();var pv=r.previousElementSibling||r.nextElementSibling;r.remove();store2();if(pv){var pi=pv.querySelector('input');pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length)}}};
+      if(focus)inp.focus();return inp}
+    saved.forEach(function(v,n){if(n===0||v)row(v)});
+    last=rows.querySelector('input');
+    $('#wAdd').onclick=function(){var ins=rows.querySelectorAll('input'),l=ins[ins.length-1];if(l&&!l.value.trim())l.focus();else row('',true)};
+    app.querySelectorAll('.wkey').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){
+      var inp=last||rows.querySelector('input'),c=b.dataset.k,a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
+      inp.value=inp.value.slice(0,a)+c+inp.value.slice(z);inp.focus();inp.setSelectionRange(a+c.length,a+c.length);inp.oninput()}});
+    var tr=tries[k]||0;
+    if(tr===1&&!s.a)fb.innerHTML='<div class="fb hint"><b>Not quite. Here is a hint:</b> '+M(q[3][0])+'</div>';
+    $('#pCheck').onclick=function(){
+      var L=lines().filter(function(x){return x.trim()});unmark();
+      if(!L.length){fb.innerHTML='<div class="fb hint">Write your first line, then check.</div>';return}
+      var ins=[].filter.call(rows.querySelectorAll('input'),function(x){return x.value.trim()});
+      var r=wCheck(W,L);
+      if(r.ok){ins.forEach(function(x){x.parentNode.classList.add('good')});
+        if(!r.done){fb.innerHTML='<div class="fb hint"><b>Every line is right so far.</b> Keep going until you reach one number.</div>';return}
+        P.marks[k]='g';save();score();fb.innerHTML='<div class="fb ok"><b>Correct!</b> Every line is right.</div>';return}
+      var badRow=ins[r.bad].parentNode;badRow.classList.add('bad');
+      for(var n=0;n<r.bad;n++)ins[n].parentNode.classList.add('good');
+      var tag=document.createElement('span');tag.className='wtag';tag.textContent=r.why==='read'?'can’t read this line':'not equal any more';badRow.appendChild(tag);
+      if(r.why==='read'){fb.innerHTML='<div class="fb hint"><b>Check line '+(r.bad+1)+'.</b> Use numbers, brackets and + − × ÷ only.</div>';return}
+      tries[k]=(tries[k]||0)+1;
+      var where=r.bad===0?'Your first line':'Line '+(r.bad+1);
+      if(tries[k]===1){fb.innerHTML='<div class="fb hint"><b>'+where+' is not equal to the question any more.</b> Here is a hint: '+M(q[3][0])+'</div>'}
+      else{P.marks[k]=P.marks[k]||'n';save();s.a=true;s.s=true;keep(open);var f2=$('#pFb');if(f2)f2.innerHTML='<div class="fb no"><b>Not yet.</b> Compare your lines with the steps below, then try the next one.</div>'}};
   }
   function keep(fn){var left=timer.left,run=timer.run,dur=timer.dur;fn();timer.dur=dur;timer.left=left;if(run)timer.start();else timer.tick()}
   function finish(){timer.pause();var done=score();var g=0,p=0;view.forEach(function(k){if(P.marks[k]==='g')g++;if(P.marks[k]==='p')p++});
@@ -695,6 +779,19 @@ route();
 </script>
 
 <style>
+.wk .wq,.wk .wr{display:grid;grid-template-columns:1.6rem 1fr auto;align-items:center;gap:6px;max-width:520px}
+.wk .wq{font-size:1.15rem;padding:.2rem 0 .1rem}
+.wk .eq{color:var(--soft);font-size:1.15rem;text-align:center}
+.wk #wRows{display:grid;gap:8px}
+.wk .wr.good input{border-color:var(--ok)}
+.wk .wr.bad input{border-color:var(--no);background:var(--nobg)}
+.wk .wtag{font-size:.8rem;color:var(--no);white-space:nowrap}
+.wk .wr.bad{grid-template-columns:1.6rem 1fr}
+.wk .wr.bad .wtag{grid-column:2}
+.wkeys{display:flex;gap:6px;max-width:520px;padding-left:calc(1.6rem + 6px)}
+.wkey{flex:1 1 0;min-width:0;max-width:60px;font:inherit;font-size:1.05rem;height:42px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);cursor:pointer}
+.wkey:active{background:var(--line)}
+.wtip{margin:0;padding-left:calc(1.6rem + 6px);color:var(--soft)}
 /* ---------- writing on the screen: pen, highlighter, eraser ---------- */
 #inkCv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
 body.inking #inkCv{pointer-events:auto;touch-action:none;cursor:crosshair}
