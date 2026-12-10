@@ -95,7 +95,6 @@ def page(path, title, desc, body, current=None):
 %(ga)s
 </head>
 <body%(bc)s>
-<div class="launch">2027 back to school: start with the free maths check.<a href="/baseline-assessment/">Find the gaps</a></div>
 <header class="top"><div class="wrap">
   <a href="/" aria-label="KnowledgeEmpowers home"><img src="/assets/img/logo.svg" alt="KnowledgeEmpowers"></a>
   <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
