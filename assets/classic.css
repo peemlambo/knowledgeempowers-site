@@ -392,3 +392,5 @@ footer small{opacity:.6;border-top:1px solid rgba(255,255,255,.12);padding-top:2
   .off .pr{font-size:.88rem;padding-top:4px}
 }
 
+.steps-plain{margin:0 0 22px;padding-left:1.3em;display:grid;gap:8px;max-width:44rem}
+.steps-plain li::marker{color:var(--m);font-family:"Bitter";font-weight:600}

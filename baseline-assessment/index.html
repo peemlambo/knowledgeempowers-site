@@ -352,6 +352,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
    where to start. Topics with a deep check (Fractions for now) link straight to it. */
 (function () {
   var WA = '27615818059';
+  var BOOK = '';   // the lesson booking page (Google Calendar); empty = book on WhatsApp only
   var FR = { url: '/baseline-assessment/fractions/', name: 'Fractions' }, IN = { url: '/baseline-assessment/integers/', name: 'Integers' },
       AL = { url: '/baseline-assessment/algebra/', name: 'Algebra' }, RP = { url: '/baseline-assessment/ratio-percentages/', name: 'Ratio and percentages' },
       FG = { url: '/baseline-assessment/functions/', name: 'Functions and graphs' },
@@ -534,6 +535,12 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     if (fine.length) h += '<div class="sec"><h2>Looks fine</h2><p>' + fine.map(function (x) { return esc(x.topic); }).join(', ') + '</p></div>';
     if (deepMore.length) h += '<p class="note" style="border-color:var(--line-strong)">To see the exact step, also try: ' + deepMore.map(function (no) { return '<a href="' + deepLink(no) + '">' + DEEP[no].name + ' check</a>'; }).join(' · ') + '</p>';
     if (!first || DEEP[first.no]) h += '<div class="cta noprint"><p><b>Free practice plan for ' + nm + '</b><br>Send this result on WhatsApp. We’ll reply with what to practise first.</p><a class="btn wa" id="wa" target="_blank" rel="noopener" href="' + wa + '">Send on WhatsApp</a></div>';
+    if (S.grade <= 10) {   // tutoring covers Grades 4 to 10
+      var lt = 'Hi KnowledgeEmpowers, I’d like to book a maths lesson for ' + S.name + ' (Grade ' + S.grade + ').' + (first ? ' The free check says to start with ' + first.topic + '.' : '');
+      h += '<div class="cta tutor noprint"><p><b>Want a tutor to teach it?</b><br>Live one-to-one online lessons: 4 for R900, or R250 for one.</p><div class="row">' +
+        (BOOK ? '<a class="btn" target="_blank" rel="noopener" href="' + BOOK + '">Pick a lesson time</a>' : '') +
+        '<a class="btn ' + (BOOK ? 'ghost' : 'wa') + '" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(lt) + '">Book on WhatsApp</a></div></div>';
+    }
     h += '<p class="note">This quick check finds where to start. A tutor or teacher does the teaching.</p>' +
       '<div class="links noprint"><a href="#" id="print">Print</a><a href="#" id="again">Check another learner</a><a href="#" id="home">Back to the maths check</a></div>' +
       '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';

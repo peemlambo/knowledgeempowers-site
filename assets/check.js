@@ -6,6 +6,7 @@
    point to one misunderstanding. Each topic page calls KECheck({...}) with its own tasks. */
 (function () {
   var WA = '27615818059';
+  var BOOK = '';   // the lesson booking page (Google Calendar); empty = book on WhatsApp only
   var LIVE = /knowledgeempowers\.online$/.test(location.hostname);
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -832,7 +833,11 @@
           '<a class="more" href="/shop/">All prices and options</a></div>';
       }
       h += '<div class="help noprint"><p>' + (strong ? 'Want to know what comes next?' : 'Want a plan for this?') + ' Send this result and we’ll reply on WhatsApp.</p>' +
-        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div></aside></div>';
+        '<a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">Send on WhatsApp</a></div>' +
+        (S.grade <= 10 ? '<div class="help tutor noprint"><p>Want a tutor to teach it? Live one-to-one online lessons: 4 for R900, or R250 for one.</p>' +   // tutoring covers Grades 4 to 10
+          (BOOK ? '<a class="btn" style="margin-bottom:.5rem" target="_blank" rel="noopener" href="' + BOOK + '">Pick a lesson time</a>' : '') +
+          '<a class="btn ' + (BOOK ? 'ghost' : 'wa') + '" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hi KnowledgeEmpowers, I’d like to book a maths lesson for ' + S.name + ' (Grade ' + S.grade + '). The free ' + low + ' check shows ' + (strong ? 'they are ready to go further.' : 'where it goes wrong.')) + '">Book a lesson</a></div>' : '') +
+        '</aside></div>';
       h += '<p class="note">This check finds the gap. A tutor or teacher does the teaching.</p>' +
         '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
