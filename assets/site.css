@@ -1,5 +1,5 @@
 /* KnowledgeEmpowers: shared look for the simple pages. Maroon, Bitter headings, Public Sans text. */
-:root{--m:#7A0000;--m2:#5C0000;--ink:#1E1414;--mut:#5E5150;--line:#E8DEDB;--soft:#F7F0EE;--bg:#FFFFFF}
+:root{--m:#7A0000;--m2:#5C0000;--ink:#1E1414;--mut:#463B3A;--line:#E8DEDB;--soft:#F7F0EE;--bg:#FFFFFF}
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
