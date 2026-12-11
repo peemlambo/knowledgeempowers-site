@@ -6,7 +6,7 @@
    point to one misunderstanding. Each topic page calls KECheck({...}) with its own tasks. */
 (function () {
   var WA = '27615818059';
-  var BOOK = '';   // the lesson booking page (Google Calendar); empty = book on WhatsApp only
+  var BOOK = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3YCo4xJK479yPtkyK_BtLDKMecV4cOfd_gk-DPgYD-8Uv1btmAdCrs-5E2KpJEd0wrQs0_j1pI';   // the lesson booking page (Google Calendar); empty = book on WhatsApp only
   var LIVE = /knowledgeempowers\.online$/.test(location.hostname);
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
