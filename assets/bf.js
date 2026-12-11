@@ -19,7 +19,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var b = document.createElement('div'); b.className = 'bf'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', nm + ' offer');
   b.innerHTML = '<div class="in"><span class="tag">' + (bts ? 'Back-to-school offer · until 31 January' : 'Black Friday · until Monday 30 November') + '</span>' +
-    '<span class="txt"><b>A year of every topic online + the printed maths diary:</b> R299 <s>R348</s> for Grades 4–9, R349 <s>R398</s> for Grades 10–12. Online access until 31 December 2027.</span>' +
+    '<span class="txt"><b>A year of every topic online + the printed maths diary:</b> R299 <s>R348</s> for Grades 4–9, R349 <s>R398</s> for Grades 10–12. Online access for 12 months from the day you pay.</span>' +
     '<a href="https://wa.me/27615818059?text=' + msg + '" target="_blank" rel="noopener">Order on WhatsApp</a></div>';
   var hero = p === '/' && document.querySelector('.brand-hero, .hp-first');   // home: the free check comes first, the offer just below it
   var h = hero || document.querySelector('header.top') || document.getElementById('kehdr');
