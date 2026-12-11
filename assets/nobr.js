@@ -4,6 +4,7 @@
   var NB = ' ', WJ = '⁠';
   var UNITS = 'min|minutes|minute|hours|hour|h|days|day|weeks|week|months|month|years|year|cm|mm|m|km|kg|g|l|ml|kl|t|s|°C|°|%|topics|topic|questions|question|workbooks|workbook|pages|page|sessions|terms|grades|learners|marks|litres|rand';
   var RULES = [
+    [/\b(Grades?)[ \u00a0](\d+)\s*[–-]\s*(\d+)\b/g, '$1 $2 to $3'],         // Grades 4–9 → Grades 4 to 9 (one way of writing grades)
     [/(\d) (?=\d{3}(?!\d))/g, '$1' + NB],                                   // 2 450, R10 160
     [/\b(Grades?|Concept|Topic|Week|Step|Term|Part|Day|Question|Page|Paper|Book|No\.|R) (?=[\dA-Z])/g, '$1' + NB],
     [new RegExp('(\\d) (?=(' + UNITS + ')\\b)', 'g'), '$1' + NB],           // 15 minutes, 300 g

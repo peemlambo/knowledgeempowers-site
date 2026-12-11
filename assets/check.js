@@ -820,9 +820,9 @@
       h += '<aside class="next"><h2>Next steps</h2>';
       if (books.length) {
         var who = ' For ' + S.name + ', Grade ' + S.grade + ', after the free ' + low + ' check.';
-        var series = function (b) { var j = JUNIOR.indexOf(b) >= 0, sn = SENIOR.indexOf(b) >= 0; return j && (!sn || S.grade <= 9) ? 'Grades 4–9' : 'Grades 10–12'; };
+        var series = function (b) { var j = JUNIOR.indexOf(b) >= 0, sn = SENIOR.indexOf(b) >= 0; return j && (!sn || S.grade <= 9) ? 'Grades 4 to 9' : 'Grades 10 to 12'; };
         var ord = function (t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hi KnowledgeEmpowers, I would like to buy: ' + t + who); };
-        var on = S.grade <= 9 ? ['Grades 4–9', PRICE.online49] : ['Grades 10–12', PRICE.online1012];
+        var on = S.grade <= 9 ? ['Grades 4 to 9', PRICE.online49] : ['Grades 10 to 12', PRICE.online1012];
         h += '<div class="noprint"><p class="lab">' + (strong ? 'Go further' : (books.length > 1 ? 'The workbooks for this' : 'The workbook for this')) + '</p>' +
           books.map(function (b) {
             return '<div class="bk"><b>' + esc(b) + '</b><div class="bkl"><span>Printed · R' + PRICE.book + ' plus delivery</span>' +

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><!--seo--><title>Free maths classroom and practice, Grades 4 to 12 · KnowledgeEmpowers</title><meta name="description" content="Free maths lessons for the classroom screen and practice at home, Grades 4 to 12. A new question every day, with a hint first and then the full worked steps."><link rel="canonical" href="https://www.knowledgeempowers.online/free-classroom-practice/"><meta property="og:type" content="website"><meta property="og:site_name" content="KnowledgeEmpowers"><meta property="og:url" content="https://www.knowledgeempowers.online/free-classroom-practice/"><meta property="og:title" content="Free maths classroom and practice, Grades 4 to 12 · KnowledgeEmpowers"><meta property="og:description" content="Free maths lessons for the classroom screen and practice at home, Grades 4 to 12. A new question every day, with a hint first and then the full worked steps."><meta property="og:image" content="https://www.knowledgeempowers.online/assets/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/seo--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.KE_APP="/workbooks/digital-math-workbooks/";
+<html lang="en"><head><!--seo--><title>Free practice, Grades 4 to 12 · KnowledgeEmpowers</title><meta name="description" content="Free maths lessons for the classroom screen and practice at home, Grades 4 to 12. A new question every day, with a hint first and then the full worked steps."><link rel="canonical" href="https://www.knowledgeempowers.online/free-classroom-practice/"><meta property="og:type" content="website"><meta property="og:site_name" content="KnowledgeEmpowers"><meta property="og:url" content="https://www.knowledgeempowers.online/free-classroom-practice/"><meta property="og:title" content="Free practice, Grades 4 to 12 · KnowledgeEmpowers"><meta property="og:description" content="Free maths lessons for the classroom screen and practice at home, Grades 4 to 12. A new question every day, with a hint first and then the full worked steps."><meta property="og:image" content="https://www.knowledgeempowers.online/assets/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/seo--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.KE_APP="/workbooks/digital-math-workbooks/";
 (function(){var p=new URLSearchParams(location.search),t=(p.get('t')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),m={topic:'topic','class':'class',practice:'practice'}[p.get('m')]||'topic',q=parseInt(p.get('q'),10),s=t?m+'-'+t:'';if(t&&m==='practice'&&q>=0&&q<500)s+='@'+q;window.KE_START=s})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHMHQ9V039"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YHMHQ9V039');gtag('config','AW-18188773962');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(/wa\.me|whatsapp\.com/i.test(h))gtag('event','whatsapp_click',{link_url:h,page_path:location.pathname});else if(/^tel:/i.test(h))gtag('event','phone_click',{page_path:location.pathname});else if(/^mailto:/i.test(h))gtag('event','email_click',{page_path:location.pathname});});if(/^\/shop\//.test(location.pathname))gtag('event','shop_visit');</script><script src="/assets/mp.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,7 +199,7 @@ input.ans{width:100%;font:inherit;font-size:1.05rem;border:1px solid var(--line)
 .stage{min-height:100vh}
 .pad{display:none}
 @media (min-width:1100px){
-  .wrap{max-width:1320px;padding-left:40px;padding-right:40px}
+  .wrap{max-width:min(1100px,90vw);padding-left:0;padding-right:0}
   /* topic list: heading and today's question side by side, topics as cards */
   main.wrap:has(>.min-hero){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:56px;align-items:center}
   main.wrap:has(>.min-hero)>.min-hero{grid-column:1;grid-row:1/3;padding-block:64px 24px}
@@ -238,6 +238,36 @@ input.ans{width:100%;font:inherit;font-size:1.05rem;border:1px solid var(--line)
 /* pen and full screen buttons sit together on the right */
 .fsbtn{top:calc(58% - 58px)!important}
 
+
+/* front page: same look as the free maths check */
+.hub{max-width:1100px;padding-top:40px;padding-bottom:48px}
+.hub .kick{font-size:.9rem;font-weight:600;color:var(--maroon);letter-spacing:.02em}
+.hub h1{font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.2;margin:.4rem 0 .6rem}
+.hub .lead{font-size:1.1rem;color:var(--soft);margin:0 0 2rem;max-width:48rem}
+.hub .finder{display:flex;gap:1.4rem;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--maroon);border-radius:20px;padding:1.4rem 1.6rem;background:var(--bg)}
+.hub .finder .tag{display:inline-block;background:var(--chip);color:var(--maroon);font-size:.85rem;font-weight:600;border-radius:999px;padding:.25rem .75rem}
+.hub .finder .q{font-family:var(--display);font-size:1.35rem;line-height:1.35;margin:.6rem 0 0;max-width:40rem}
+.hub .finder .btn{padding:.8rem 1.6rem;font-size:1rem}
+.hub .tshare{margin:12px 0 0}
+.hub .hh{margin:2.6rem 0 1rem;font-size:1.2rem}
+.hub .sh{font-family:var(--text);font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:1.6rem 0 .7rem}
+.hub .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.hub .tc{border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.3rem;background:var(--bg);display:flex;flex-direction:column;gap:.3rem}
+.hub .tc:hover{border-color:var(--ink)}
+.hub .tc .ic{font-size:1.5rem;color:var(--maroon);height:2.6rem;display:flex;align-items:center}
+.hub .tc .ic .fr{font-size:.75em}
+.hub .tc .ic i{padding-right:.15em}
+.foot a{white-space:nowrap}
+.hub .tc a.tn{font-family:var(--display);font-size:1.15rem;font-weight:600;color:var(--ink);text-decoration:none}
+.hub .tc .m{color:var(--soft);font-size:.9rem;white-space:nowrap}
+.hub .tc .go{margin-top:.5rem;display:flex;gap:1.4rem}
+.hub .tc .go a{color:var(--maroon);font-weight:600;font-size:.95rem;text-decoration:none}
+.hub .tc .go a:hover{text-decoration:underline}
+.hub .brandline{font-family:var(--display);color:var(--soft);margin:2.6rem 0 0}
+@media (min-width:1000px){.hub .topics{grid-template-columns:repeat(2,minmax(0,1fr))}.hub .tc a.tn{font-size:20px}}
+@media (min-width:1200px){.hub .topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.wrap.hub{max-width:min(1100px,90vw)}}
+@media (max-width:700px){.hub .finder .btn{width:100%}}
 </style>
 
 <style id="kehdr-css">
@@ -278,7 +308,7 @@ var SITE = location.origin, WB = SITE + '/workbooks', PACKS = SITE + '/exam-pack
     WA_ORDER = 'https://wa.me/27615818059', APP = window.KE_APP || '', START = window.KE_START || '';
 var TOPICS = [
 {
- slug:'fractions', grade:'Grades 5–7', band:'4-7', title:'Fractions',
+ slug:'fractions', grade:'Grades 5 to 7', band:'4-9', title:'Fractions',
  summary:'Equivalent fractions, the four operations and fractions of amounts.',
  overview:'A fraction names equal parts of a whole. In this topic learners simplify fractions, compare them, and add, subtract, multiply and divide them, including mixed numbers.',
  objectives:['Write equivalent fractions and simplify fully','Compare and order fractions using a common denominator','Add, subtract, multiply and divide fractions and mixed numbers','Find a fraction of an amount in a word problem'],
@@ -312,7 +342,7 @@ var TOPICS = [
  ]
 },
 {
- slug:'integers', grade:'Grades 6–9', band:'4-7', title:'Integers',
+ slug:'integers', grade:'Grades 6 to 9', band:'4-9', title:'Integers',
  summary:'Positive and negative numbers on the number line, and the sign rules.',
  overview:'Integers are the whole numbers and their negatives. Learners order integers on a number line and calculate with them, using the sign rules and the order of operations.',
  objectives:['Order integers on a number line','Add and subtract integers, including subtracting a negative','Multiply and divide integers with the sign rules','Use the order of operations with integers and powers'],
@@ -346,7 +376,7 @@ var TOPICS = [
  ]
 },
 {
- slug:'algebraic-expressions', grade:'Grades 8–9', band:'8-9', title:'Algebraic expressions',
+ slug:'algebraic-expressions', grade:'Grades 8 to 9', band:'4-9', title:'Algebra',
  summary:'Like terms, expanding brackets and factorising.',
  overview:'An algebraic expression uses letters for numbers. Learners simplify by collecting like terms, expand brackets with the distributive law, and factorise expressions back into brackets.',
  objectives:['Collect like terms and use the laws of exponents','Expand single and double brackets','Recognise squares and the difference of two squares','Factorise using a common factor and trinomials'],
@@ -381,7 +411,7 @@ var TOPICS = [
  ]
 },
 {
- slug:'functions-graphs', grade:'Grades 10–12', band:'10-12', title:'Functions and graphs',
+ slug:'functions-graphs', grade:'Grades 10 to 12', band:'10-12', title:'Functions and graphs',
  summary:'Straight lines, parabolas, hyperbolas and exponential graphs.',
  overview:'Learners find the key features of the four main graphs: intercepts, turning points, asymptotes and ranges, and use given information to find a graph’s equation.',
  objectives:['Find intercepts, gradients and equations of straight lines','Find the turning point and range of a parabola','Write down the asymptotes of hyperbolas and exponential graphs','Find an equation from given points and solve where graphs meet'],
@@ -416,7 +446,7 @@ var TOPICS = [
  ]
 },
 {
- slug:'trigonometry', grade:'Grades 10–12', band:'10-12', title:'Trigonometry',
+ slug:'trigonometry', grade:'Grades 10 to 12', band:'10-12', title:'Trigonometry',
  summary:'Trig ratios, special angles, reduction formulas and trig equations.',
  overview:'Trigonometry links the angles and sides of triangles. Learners use the three ratios in right-angled triangles, work without a calculator using special angles and reduction formulas, and solve trig equations.',
  objectives:['Use sin, cos and tan in right-angled triangles','Work with special angles without a calculator','Use a sketch with x, y and r for any angle','Use reduction formulas and identities, and solve trig equations'],
@@ -510,7 +540,7 @@ function header(){
 function footer(){return '<footer class="foot"><div class="wrap"><a href="'+CHECK+'" target="_blank" rel="noopener">Free maths check</a> · <a href="'+WB+'" target="_blank" rel="noopener">Workbooks</a> · <a href="'+PACKS+'" target="_blank" rel="noopener">Exam packs</a> · <a href="'+TOOLS+'" target="_blank" rel="noopener">Free maths tools</a> · <a href="'+WA_ORDER+'" target="_blank" rel="noopener">WhatsApp</a></div></footer>'}
 /* ---------- sharing: every topic and question has its own link ---------- */
 function link(slug,mode,q){return SITE+'/free-classroom-practice/'+(slug?'?t='+slug+'&m='+(mode||'topic')+(q!=null?'&q='+q:''):'')}
-function buyBox(t){var msg='Hi KnowledgeEmpowers, I would like every topic online for a year (I came from '+t.title+'). My child is in Grade ';return '<div class="buy"><div><strong>Get every topic, including '+esc(t.title)+'</strong><span>Every answer step by step · works on a phone</span><span>R149 a year (Grades 4–9) · R199 a year (Grades 10–12)</span></div><a class="btn pri" target="_blank" rel="noopener" href="'+WA_ORDER+'?text='+encodeURIComponent(msg)+'">Buy on WhatsApp</a></div>'}
+function buyBox(t){var msg='Hi KnowledgeEmpowers, I would like every topic online for a year (I came from '+t.title+'). My child is in Grade ';return '<div class="buy"><div><strong>Get every topic, including '+esc(t.title)+'</strong><span>Every answer step by step · works on a phone</span><span>R149 a year (Grades 4 to 9) · R199 a year (Grades 10 to 12)</span></div><a class="btn pri" target="_blank" rel="noopener" href="'+WA_ORDER+'?text='+encodeURIComponent(msg)+'">Buy on WhatsApp</a></div>'}
 function waBtn(text,slug,mode,label){return '<a class="quiet" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text+' '+link(slug,mode))+'">'+(label||'Share on WhatsApp')+'</a>'}
 function plain(s){return String(s).replace(/\\r\{([^{}]*)\}/g,'√($1)').replace(/(\d)\\f\{/g,'$1 \\f{').replace(/\\f\{([^{}]*)\}\{([^{}]*)\}/g,function(m,a,b){return /^[\d.,]+$/.test(a)&&/^[\d.,]+$/.test(b)?a+'/'+b:'('+a+')/('+b+')'}).replace(/\^\{([^{}]*)\}/g,'^$1').replace(/_\{([^{}]*)\}/g,'$1')}
 /* question of the day: the same for everyone today, changes every day */
@@ -527,23 +557,21 @@ function same(mine,a){var x=norm(mine),y=norm(a);if(!x)return false;if(x===y)ret
 window.__ke={same:same,checkable:checkable,plain:plain};
 
 /* ---------- library ---------- */
-var band=store('band')||'all';
+var ICON={'fractions':M('\\f{1}{2}'),'integers':'−3 + 5','algebraic-expressions':'3<i>x</i> + 2',
+ 'functions-graphs':'<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 20h32M20 36V4" stroke="#222" stroke-width="1.5"/><path d="M6 8Q20 44 34 8" fill="none" stroke="#7A0000" stroke-width="2.5"/></svg>',
+ 'trigonometry':'<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 34L36 34L36 8Z" fill="none" stroke="#7A0000" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 34A8 8 0 0 0 11 30" fill="none" stroke="#222" stroke-width="1.5"/></svg>'};
 function library(){
-  var bands=[['all','All'],['4-7','Grades 4–7'],['8-9','Grades 8–9'],['10-12','Grades 10–12']];
   var x=qod(),qt=x[0],qq=qt.qs[x[1]];
+  function cards(b){return TOPICS.filter(function(t){return t.band===b}).map(function(t){return '<div class="tc"><span class="ic">'+(ICON[t.slug]||'')+'</span><a class="tn" href="#topic-'+t.slug+'">'+esc(t.title)+'</a><span class="m">'+t.grade+'</span><span class="go"><a href="#class-'+t.slug+'">Teach →</a><a href="#practice-'+t.slug+'">Practise →</a></span></div>'}).join('')}
   app.innerHTML=header()+
-  '<main class="wrap"><section class="min-hero"><h1>Maths, one question at a time.</h1><p>Free for Grades 4 to 12. Show it on the classroom screen, or practise at home.</p></section>'+
-  '<a class="today" href="#practice-'+qt.slug+'@'+x[1]+'"><span class="eyebrow"><span class="badge">Today’s question</span>'+esc(qt.title)+' · new every day</span><span class="q">'+M(qq[1])+'</span><br><span class="go">Answer it now →</span></a>'+
+  '<main class="wrap hub"><div class="kick">Free practice · Grades 4 to 12</div><h1>Maths, one question at a time</h1>'+
+  '<p class="lead">Teach shows a question on the classroom screen. Practise is for working at home.</p>'+
+  '<div class="finder"><div><span class="tag">Today’s question · '+esc(qt.title)+'</span><p class="q">'+M(qq[1])+'</p></div><a class="btn pri" href="#practice-'+qt.slug+'@'+x[1]+'">Answer it now</a></div>'+
   '<div class="tshare"><span>Share today’s question:</span><a target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Today’s maths question: '+plain(qq[1])+' Try it free: '+link(qt.slug,'practice',x[1]))+'">WhatsApp</a><button class="textlink" type="button" id="qCopy">Copy link</button></div>'+
-  '<div class="filters" role="group" aria-label="Filter by grade">'+bands.map(function(b){return '<button class="chip" data-band="'+b[0]+'" aria-pressed="'+(band===b[0])+'">'+b[1]+'</button>'}).join('')+'</div>'+
-  '<div class="list" id="grid"></div></main>'+footer();
-  function draw(){
-    var list=TOPICS.filter(function(t){return band==='all'||t.band===band});
-    $('#grid').innerHTML=list.map(function(t){return '<div class="trow"><a class="tt" href="#topic-'+t.slug+'"><b>'+esc(t.title)+'</b><span>'+t.grade+'</span></a>'+
-      '<span class="ta"><a href="#class-'+t.slug+'">Teach</a><a href="#practice-'+t.slug+'">Practise</a></span></div>'}).join('')||'<p class="muted">More topics for these grades are on the way.</p>';
-  }
-  app.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){band=c.dataset.band;store('band',band);app.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c)});draw()}});
-  draw();
+  '<h2 class="hh">Choose a topic</h2>'+
+  '<h3 class="sh">Grades 4 to 9</h3><div class="topics">'+cards('4-9')+'</div>'+
+  '<h3 class="sh">Grades 10 to 12</h3><div class="topics">'+cards('10-12')+'</div>'+
+  '<p class="brandline">One topic, in depth. Works alongside any curriculum.</p></main>'+footer();
   var cp=$('#qCopy');if(cp)cp.onclick=function(){copyText(link(qt.slug,'practice',x[1]),function(ok){cp.textContent=ok?'Link copied':'Could not copy';setTimeout(function(){cp.textContent='Copy link'},2500)})};
 }
 /* copy to the clipboard; the older way still works when the page sits inside the website */
@@ -552,7 +580,7 @@ function copyText(s,done){function old(){var ta=document.createElement('textarea
 
 /* ---------- topic page ---------- */
 function topicPage(t){
-  app.innerHTML=header()+'<main class="wrap"><div class="crumbs"><a href="#topics">Topics</a> › '+esc(t.title)+'</div>'+
+  app.innerHTML=header()+'<main class="wrap"><div class="crumbs"><a href="#topics">Free practice</a> › '+esc(t.title)+'</div>'+
   '<section class="tp-head"><div class="gr">'+t.grade+'</div><h1>'+esc(t.title)+'</h1><p>'+esc(t.overview)+'</p>'+
   '<div class="tp-acts"><a class="btn pri" href="#class-'+t.slug+'">Teach</a><a class="btn" href="#practice-'+t.slug+'">Practise</a></div></section>'+
   '<section class="sec"><h2>Key rules</h2><div class="rules">'+t.rules.map(function(r){return '<div class="rule"><h3>'+esc(r[0])+'</h3><div class="f">'+M(r[1])+'</div>'+(r[2]?'<p>'+esc(r[2])+'</p>':'')+'</div>'}).join('')+'</div></section>'+
@@ -648,7 +676,7 @@ function practice(t,startAt){
   var timer=new Timer(t.qs[view[0]][4],function(tm){var c=$('#pClock');if(!c)return;c.textContent=fmt(tm.left);c.classList.toggle('zero',tm.left<=0);c.classList.toggle('paused',!tm.run&&tm.left>0&&tm.left<tm.dur*1000);
     var b=$('#pStart');if(b)b.textContent=tm.left<=0?'':tm.run?'Pause':(tm.left<tm.dur*1000?'Resume':'Start timer');var z=$('#pZero');if(z)z.hidden=tm.left>0});
   cleanup.push(function(){timer.kill()});
-  app.innerHTML=header()+'<main class="wrap pr"><div class="crumbs"><a href="#topics">Topics</a> › <a href="#topic-'+t.slug+'">'+esc(t.title)+'</a> › Practice</div>'+
+  app.innerHTML=header()+'<main class="wrap pr"><div class="crumbs"><a href="#topics">Free practice</a> › <a href="#topic-'+t.slug+'">'+esc(t.title)+'</a> › Practise</div>'+
   '<div class="pr-top"><h1>'+esc(t.title)+'</h1></div>'+
   '<div><div class="bar"><i id="pBar"></i></div><div class="score" id="pScore" style="margin-top:6px"></div></div><div id="pDots" hidden></div><div id="pCard"></div>'+buyBox(t)+'</main>'+footer();
   function save(){P.lvl=lvl;store(key,P)}
