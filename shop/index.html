@@ -349,7 +349,7 @@ html{padding-top:72px!important}
   var wIds=['w1','w2','w3'],WX={w1:'Every concept in the topic, about 100 pages.',w2:'The first concepts of the topic, the foundation. About 50 pages.',w3:'The later concepts, for when the basics are solid. About 50 pages.'};
   function setW(b){seg(wIds,b);document.getElementById('wprice').textContent='R'+b.dataset.p;document.getElementById('wnote').textContent='members R'+b.dataset.m+' · plus delivery';document.getElementById('wexp').textContent=WX[b.id];document.getElementById('wbuy').href=link(b.id==='w1'?'book':'part','Printed topic workbook, '+b.dataset.n+' (R'+b.dataset.p+', members R'+b.dataset.m+'). Topic: ')}
   wIds.forEach(function(id){document.getElementById(id).addEventListener('click',function(){setW(this)})});setW(document.getElementById('w1'));
-  var PK={'49':{n:'Grades 4–9',y:'R849',ym:'R799',yd:'5 core books: Whole numbers, Calculating, Multiples and factors, Fractions and Decimals. The base for everything else.',c:'R3 299',cm:'R2 999',cb:27,sv:'R5 373'},
+  var PK={'49':{n:'Grades 4–9',y:'R849',ym:'R799',yd:'5 core books: Whole numbers, Calculating, Multiples and factors, Fractions and Decimals. The base for everything else.',c:'R3 299',cm:'R2 999',cb:28,sv:'R5 572'},
            '1012':{n:'Grades 10–12',y:'R849',ym:'R799',yd:'5 core books: Algebra, Exponents, Equations, Functions and Trigonometry. The base for senior maths.',c:'R2 499',cm:'R2 299',cb:19,sv:'R3 781'}};
   function setP(k){var p=PK[k];seg(['p49','p1012'],document.getElementById(k==='49'?'p49':'p1012'));
     document.getElementById('yprice').textContent=p.y;document.getElementById('ynote').textContent='members '+p.ym+' · plus delivery';document.getElementById('ydesc').textContent=p.yd;

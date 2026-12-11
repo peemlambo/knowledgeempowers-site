@@ -875,7 +875,7 @@
   var JUNIOR = ['Whole numbers and place value', 'Calculating with whole numbers', 'Multiples, factors and prime numbers', 'Integers', 'Exponents, squares and roots',
     'Number patterns and sequences', 'Functions and relationships', 'Algebraic expressions', 'Equations and inequalities', 'Lines and angles', 'Constructions', '2D shapes',
     'Congruence and similarity', 'Fractions', 'Decimals', 'Percentages', 'Ratio, rate and proportion', 'Financial maths', 'Graphs', 'Theorem of Pythagoras', 'Measurement and time',
-    'Perimeter and area', 'Surface area and volume', 'Transformations, symmetry and position', '3D objects', 'Data handling', 'Probability'];
+    'Perimeter and area', 'Surface area and volume', 'Transformations, symmetry and position', '3D objects', 'Data handling', 'Probability', 'Number systems'];
   var SENIOR = ['Algebraic expressions and factorisation', 'Exponents and surds', 'Equations and inequalities', 'Number patterns, sequences and series', 'Functions and graphs',
     'Inverse functions and logarithms', 'Trigonometry: ratios and identities', 'Trigonometric graphs', 'Sine, cosine and area rules', 'Analytical geometry', 'Finance, growth and decay',
     'Euclidean geometry', 'Circle geometry', 'Similarity and proportion', 'Measurement', 'Statistics', 'Probability', 'Polynomials', 'Differential calculus'];
