@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>send</title>
+<p id="m">Sending…</p>
+<script>
+(async()=>{const n=new URLSearchParams(location.search).get('f')||'b';
+try{const buf=await (await fetch(n+'.mp4')).arrayBuffer();
+if(!window.opener){document.getElementById('m').textContent='No opener';return}
+window.opener.postMessage({ke:1,name:n,buf:buf},'https://www.tiktok.com',[buf]);
+document.getElementById('m').textContent='Sent '+n+' ('+buf.byteLength+' bytes)';}catch(e){document.getElementById('m').textContent='Error '+e.message}})();
+</script>
