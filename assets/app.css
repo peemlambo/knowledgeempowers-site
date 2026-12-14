@@ -17,7 +17,7 @@ body.kb-on #kehdr,body.kb-on .kh-wa,body.kb-on .fsbtn,body.kb-on .inkbtn{display
 #kbar .kb-logo img{height:34px;width:auto;display:block}
 #kbar .kb-sep{width:1px;height:28px;background:#EAE3E3;flex:none}
 #kbar .kb-title{flex:1;min-width:0;display:block;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:#222;
-  font:600 18px/1.2 'Bitter',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  font:600 18px/1.2 'Newsreader',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #kbar .kb-title small{font:400 14px 'Public Sans',system-ui,sans-serif;color:#5E5656;margin-left:10px}
 #kbar .kb-acts{display:flex;align-items:center;gap:2px;flex:none}
 #kbar .kb-b{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:0;border-radius:8px;background:none;
@@ -109,7 +109,7 @@ body.kb-on #kehdr,body.kb-on .kh-wa,body.kb-on .fsbtn,body.kb-on .inkbtn{display
   background:#fff;border:1px solid #EAE3E3;border-radius:4px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 #shell .kcard:hover{border-color:#7A0000;box-shadow:0 6px 20px rgba(60,20,20,.06)}
 #shell .kcard .kc-no{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8A6A35}
-#shell .kcard .kc-t{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.12rem;line-height:1.3}
+#shell .kcard .kc-t{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:1.12rem;line-height:1.3}
 #shell .kcard .kc-g{font-size:.85rem;color:#5E5656}
 #shell .kcard .kc-p{margin-top:auto;padding-top:.8rem;font-size:.82rem;color:#5E5656}
 #shell .kcard .kc-p i{display:block;height:3px;background:#EAE3E3;border-radius:2px;overflow:hidden;margin-top:.35rem}
@@ -149,7 +149,7 @@ body.kw-topic{padding-bottom:48px!important}
 .kw-path .done .kw-dot{background:#7A0000;border-color:#7A0000;color:#fff}
 .kw-path .now .kw-dot{border-color:#7A0000;color:#7A0000;box-shadow:0 0 0 4px rgba(122,0,0,.1)}
 .kw-path .lock button{color:#8a817d}.kw-path .lock .kw-dot{border-style:dashed;color:#b3a9a9}.kw-path .lock .kw-t{color:#6B6464;font-weight:500}.kw-path .lock .kw-s{font-size:.85rem}
-.kw-path .kw-t{font-family:'Bitter',Georgia,serif;font-weight:600;font-size:1.08rem;line-height:1.3}
+.kw-path .kw-t{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:1.08rem;line-height:1.3}
 .kw-path .kw-m{grid-column:2;font-size:.84rem;color:#5E5656}
 .kw-path .kw-s{grid-row:1/span 2;grid-column:3;font-size:.82rem;color:#5E5656;text-align:right;min-width:4.5rem}
 .kw-path .done .kw-s{color:#2E6B47;font-weight:600}
@@ -169,7 +169,7 @@ body.kx .card{background:none;border:0;border-top:1px solid #EAE3E3;border-radiu
 body.kx main>.card:first-child,body.kx main>.kx-cont+.card,body.kx main>.kq-head+.card{border-top:0}
 body.kx .hero{background:none;padding:6px 0 26px}
 body.kx .hero .badge{display:none}
-body.kx .hero h1{font-family:'Bitter',Georgia,serif;font-weight:600;color:#222;font-size:2.6rem;line-height:1.12;margin:0 0 .3rem}
+body.kx .hero h1{font-family:'Newsreader',Georgia,serif;font-weight:600;color:#222;font-size:2.6rem;line-height:1.12;margin:0 0 .3rem}
 body.kx .hero .sub{letter-spacing:0;text-transform:none;font-weight:400;font-size:1rem;color:#5E5656}
 body.kx .hero .line{font-weight:500;font-style:italic;color:#7A0000}
 body.kx h1,body.kx h2,body.kx h3,body.kx h4{font-weight:600;color:#222}
@@ -188,7 +188,7 @@ body.kx .ideas{background:#fff}
 body.kx .rules{border-width:0 0 0 2px}
 body.kx .we{border-left-width:2px;background:none}
 body.kx .memo{border-radius:4px}
-body.kx .qid{font-family:'Bitter',Georgia,serif;font-size:1.5rem;line-height:1;font-weight:600}
+body.kx .qid{font-family:'Newsreader',Georgia,serif;font-size:1.5rem;line-height:1;font-weight:600}
 body.kx .qhead{gap:16px}
 body.kx .fb{border-radius:4px}
 body.kx .ans input{border-radius:10px}
@@ -198,7 +198,7 @@ body.kx .toast{top:80px}
 .kx-cont{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:0 0 8px;padding:22px 26px;background:#fff;border-left:3px solid #7A0000}
 .kx-cont div{flex:1;min-width:200px}
 .kx-cont small{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8A6A35}
-.kx-cont b{display:block;font-family:'Bitter',Georgia,serif;font-size:1.3rem;font-weight:600;color:#222;margin:.2rem 0}
+.kx-cont b{display:block;font-family:'Newsreader',Georgia,serif;font-size:1.3rem;font-weight:600;color:#222;margin:.2rem 0}
 .kx-cont span{font-size:.88rem;color:#5E5656}
 .kx-cont a{display:inline-flex;align-items:center;min-height:50px;padding:0 1.7rem;border-radius:999px;background:#7A0000;color:#fff;text-decoration:none;font-weight:600}
 .kx-cont a:hover{background:#5C0000}

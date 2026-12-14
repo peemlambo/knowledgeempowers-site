@@ -23,7 +23,7 @@
   <g transform="translate(150 300)">
     <rect x="10" y="14" width="560" height="236" fill="#3C140A" opacity=".08"/>
     <rect width="560" height="236" fill="#F8EEEC"/>
-    <text x="30" y="42" font-family="Bitter, Georgia, serif" font-size="22" font-weight="600" fill="#1E1414">The right way</text>
+    <text x="30" y="42" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="600" fill="#1E1414">The right way</text>
     <g font-size="21" fill="#1E1414">
       <circle cx="44" cy="92" r="14" fill="#fff" stroke="#C9BDB8"/><text x="44" y="98" text-anchor="middle" font-size="14" fill="#5F5352">1</text>
       <text x="72" y="99">Make the bottoms the same: 12</text>

@@ -7,7 +7,7 @@
     <rect width="560" height="470" fill="#fff" stroke="#E6DCD6" rx="6"/>
     <rect width="560" height="78" fill="#7A0000" rx="6"/><rect y="60" width="560" height="18" fill="#7A0000"/>
     <text x="32" y="34" fill="#E9D3A6" font-size="13" font-weight="700" letter-spacing="2.5">FREE MATHS CHECK · REPORT</text>
-    <text x="32" y="60" fill="#fff" font-size="22" font-family="Bitter, Georgia, serif" font-weight="600">Lerato · Grade 7</text>
+    <text x="32" y="60" fill="#fff" font-size="22" font-family="Newsreader, Georgia, serif" font-weight="600">Lerato · Grade 7</text>
     <g font-size="15" fill="#1E1414">
       <text x="32" y="122">Whole numbers</text>
       <rect x="230" y="108" width="250" height="16" rx="8" fill="#F1EAE4"/><rect x="230" y="108" width="235" height="16" rx="8" fill="#2E6B3F"/>
@@ -27,13 +27,13 @@
     </g>
     <line x1="32" y1="362" x2="528" y2="362" stroke="#E6DCD6"/>
     <text x="32" y="394" font-size="12" font-weight="700" letter-spacing="2" fill="#B08D57">START WITH</text>
-    <text x="32" y="428" font-size="24" font-family="Bitter, Georgia, serif" font-weight="600" fill="#7A0000">Fractions, then Algebra</text>
+    <text x="32" y="428" font-size="24" font-family="Newsreader, Georgia, serif" font-weight="600" fill="#7A0000">Fractions, then Algebra</text>
     <rect x="388" y="402" width="140" height="40" fill="#7A0000"/><text x="458" y="427" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">See the plan</text>
   </g>
   <!-- stopwatch badge -->
   <g transform="translate(600 420)">
     <circle r="62" fill="#fff" stroke="#E6DCD6"/><circle r="52" fill="none" stroke="#B08D57" stroke-width="2"/>
-    <text y="-4" font-size="26" font-family="Bitter, Georgia, serif" font-weight="600" fill="#7A0000" text-anchor="middle">10–30</text>
+    <text y="-4" font-size="26" font-family="Newsreader, Georgia, serif" font-weight="600" fill="#7A0000" text-anchor="middle">10–30</text>
     <text y="20" font-size="13" fill="#5F5352" text-anchor="middle">minutes</text>
   </g>
 </svg>

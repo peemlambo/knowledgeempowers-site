@@ -90,7 +90,7 @@ def page(path, title, desc, body, current=None):
 <link rel="icon" href="/assets/img/logo.png">
 <script type="application/ld+json">%(ld)s</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/classic.css">
 %(ga)s
 </head>

@@ -1,11 +1,11 @@
-/* KnowledgeEmpowers: shared look for the simple pages. Maroon, Bitter headings, Public Sans text. */
+/* KnowledgeEmpowers: shared look for the simple pages. Maroon, Newsreader headings, Public Sans text. */
 :root{--m:#7A0000;--m2:#5C0000;--ink:#1E1414;--mut:#463B3A;--line:#E8DEDB;--soft:#F7F0EE;--bg:#FFFFFF}
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
 a{color:var(--m)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
-h1,h2,h3{font-family:"Bitter",Georgia,serif;line-height:1.1;margin:0}
+h1,h2,h3{font-family:"Newsreader",Georgia,serif;line-height:1.1;margin:0}
 h1{font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);text-wrap:balance}
 h2{font-weight:700;font-size:clamp(1.5rem,3.4vw,2rem)}
 h3{font-weight:700;font-size:1.15rem}
@@ -43,7 +43,7 @@ section{padding:72px 0}
 .soft{background:var(--soft)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px;counter-reset:s}
 .steps div{display:grid;gap:8px}
-.steps div::before{counter-increment:s;content:counter(s);font-family:"Bitter";font-weight:800;font-size:2rem;color:var(--m)}
+.steps div::before{counter-increment:s;content:counter(s);font-family:"Newsreader";font-weight:800;font-size:2rem;color:var(--m)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
 .tile{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:24px;text-decoration:none;color:var(--ink);background:#fff}
 .tile:hover{border-color:var(--m)}
@@ -69,7 +69,7 @@ footer small{opacity:.8}
 @media (max-width:860px){.split{grid-template-columns:1fr}}
 .prices{border-top:1px solid var(--line)}
 .prices div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
-.prices b{font-family:"Bitter";font-size:1.15rem;white-space:nowrap}
+.prices b{font-family:"Newsreader";font-size:1.15rem;white-space:nowrap}
 .note{background:var(--soft);border-radius:14px;padding:18px 22px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:700px){.cards{grid-template-columns:1fr}}
