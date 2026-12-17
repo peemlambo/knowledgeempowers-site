@@ -164,8 +164,56 @@ html{padding-top:72px!important}
 <style>.fs{max-width:1080px;margin:0 auto;padding:0 16px}.fs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}.fs a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:#fff;border:1px solid #e6dcd6;padding:18px;text-decoration:none;color:#222}.fs a:hover{border-color:#7A0000}.fs .pdf{grid-row:span 2;width:40px;height:50px;border:1px solid #7A0000;color:#7A0000;font:700 .7rem "Public Sans",sans-serif;display:grid;place-items:center}.fs b{font-family:Newsreader,serif;font-weight:600;font-size:1.05rem}.fs small{color:#7A0000;font-weight:600;font-size:.8rem}.fs .go{grid-column:2;color:#7A0000;font-weight:600;font-size:.9rem}.fs-h{text-align:center;margin:0}.fs-p{text-align:center;color:#666;margin:6px 0 0}</style><section class="fs-sec"><div class="fs"><div class="eb" style="text-align:center">Free samples</div><h2 class="fs-h">See a sample before you buy</h2><p class="fs-p">Print them, try them, keep them.</p><div class="fs-grid"><a href="/assets/samples/KnowledgeEmpowers-Fractions-sample.pdf" download><span class="pdf">PDF</span><b>Fractions workbook</b><small>Grades 4 to 9 · 7 pages</small><span class="go">Download</span></a><a href="/assets/samples/KnowledgeEmpowers-Functions-and-graphs-sample.pdf" download><span class="pdf">PDF</span><b>Functions and graphs</b><small>Grades 10 to 12 · 6 pages</small><span class="go">Download</span></a><a href="/assets/samples/KnowledgeEmpowers-Maths-Diary-sample.pdf" download><span class="pdf">PDF</span><b>My Maths Diary</b><small>Grades 8 and 9 · 5 pages</small><span class="go">Download</span></a></div></div></section>
   <section class="sec" id="offer" aria-labelledby="h-offer" data-until="2027-02-01T00:00:00+02:00">
     <div class="sec-head"><div class="eyebrow">Until 31 January</div><h2 id="h-offer">Back-to-school offers</h2><p>Start the new school year ready, and save.</p></div>
+
+    <style>
+      .kitbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+      .kitlist{list-style:none;margin:0;padding:0}
+      .kitlist li{padding:10px 0 10px 34px;border-top:1px solid #E6DCD6;position:relative;font-size:16px}
+      .kitlist li::before{content:"✓";position:absolute;left:0;top:2px;font:700 28px/1 "Caveat",cursive;color:#9B1C1C;transform:rotate(-6deg)}
+      .kcalc{display:flex;gap:10px;align-items:center;margin:14px 0 12px;font-size:15.5px;cursor:pointer}
+      .kcalc input{width:20px;height:20px;accent-color:#7A0000}
+      @media(max-width:800px){.kitbody{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){
+      var base={k47:['A year of every maths topic online (Grades 4 to 9)','The printed My Maths Diary, Grades 4 to 7','2 A4 exercise books with squares','HB pencils, an eraser and a sharpener','A 30 cm clear ruler','Coloured pencils and a protractor (Grade 7: a geometry set)'],
+        k89:['A year of every maths topic online (Grades 4 to 9)','The printed My Maths Diary, Grades 8 to 9','2 A4 exercise books with squares','HB pencils, an eraser and a sharpener','A 30 cm clear ruler','A geometry set: compass, protractor and set squares','A4 graph paper and a flip file'],
+        k1012:['A year of every maths topic online (Grades 10 to 12)','The printed My Maths Diary, Grades 10 to 12','2 A4 exercise books with squares','HB pencils, an eraser and a sharpener','A 30 cm clear ruler','A geometry set: compass, protractor and set squares','A4 graph paper and a flip file']};
+      var cur='k47';
+      function draw(){
+        var b=document.getElementById(cur), p=+b.getAttribute('data-p'), c=document.getElementById('kcalc').checked;
+        var items=base[cur].slice(); if(c) items.push('A Casio fx-82ZA PLUS II scientific calculator');
+        document.getElementById('klist').innerHTML=items.map(function(x){return '<li>'+x+'</li>';}).join('');
+        document.getElementById('kprice').textContent='R'+(p+(c?420:0));
+        var t='Hi KnowledgeEmpowers, I\u2019d like the Maths Starter Kit for '+b.getAttribute('data-n')+(c?' with a Casio calculator':'')+' (R'+(p+(c?420:0))+'). My child is in Grade __.';
+        document.getElementById('kbuy').href='https://wa.me/27615818059?text='+encodeURIComponent(t);
+        ['k47','k89','k1012'].forEach(function(id){document.getElementById(id).setAttribute('aria-pressed',id===cur?'true':'false');});
+      }
+      ['k47','k89','k1012'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){cur=id;draw();});});
+      document.getElementById('kcalc').addEventListener('change',draw);
+      draw();
+    });
+    </script>
     <div class="grid two">
-      <article class="card best">
+    <article class="card best" id="kit" style="grid-column:1/-1">
+      <div class="body kitbody">
+        <div>
+          <div class="eyebrow">Maths Starter Kit</div>
+          <h3>Everything for maths, in one parcel</h3>
+          <p>Chosen by a maths teacher and packed for you: the stationery, the printed My Maths Diary and a year of online workbooks. Open it, and your child is ready for the first lesson.</p>
+          <div class="seg" role="group" aria-label="Choose a grade group">
+            <button id="k47" aria-pressed="true" data-p="399" data-n="Grades 4 to 7">Grades 4 to 7</button>
+            <button id="k89" aria-pressed="false" data-p="499" data-n="Grades 8 and 9">Grades 8 and 9</button>
+            <button id="k1012" aria-pressed="false" data-p="549" data-n="Grades 10 to 12">Grades 10 to 12</button>
+          </div>
+          <label class="kcalc"><input type="checkbox" id="kcalc"> Add a Casio fx-82ZA PLUS II calculator (+R420)</label>
+          <div class="price"><b id="kprice">R399</b><span>plus delivery</span></div>
+          <div class="actions"><a class="buy" id="kbuy" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></div>
+        </div>
+        <ul class="kitlist" id="klist"></ul>
+      </div>
+    </article>
+      <article class="card">
         <div class="body">
           <div class="eyebrow">Back-to-school offer</div>
           <h3>A year online + the printed diary</h3>
