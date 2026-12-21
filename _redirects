@@ -29,3 +29,13 @@
 /Editing-proofreading-and-manuscript-preparation /about/                         301
 /literary-creation-services                      /about/                         301
 /tutoring/mathematics-tutoring-grades-5-10/* /tutoring/mathematics-tutoring-grades-4-10/:splat 301
+/tutoring/mathematics-tutoring-grades-5-10       /tutoring/mathematics-tutoring-grades-4-10/   301
+/digital-math-workbooks                          /workbooks/                     301
+/mathematics/statistics-and-probability          /workbooks/                     301
+/mathematics/number-operations                   /workbooks/                     301
+/mathematics/patterns-sequences                  /workbooks/                     301
+/mathematics/algebra                             /workbooks/                     301
+/exam-preparation-program/*                      /exam-packs/                    301
+/exam-preparation-program                        /exam-packs/                    301
+/resources-and-downloads                         /shop/                          301
+/thank-you                                       /                               301
