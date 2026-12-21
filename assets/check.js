@@ -479,7 +479,7 @@
         '<p class="sub">' + (work ? 'Show your working, one line at a time.' : 'Tap the answer you think is right.') + '</p>' +
         '<ul class="rules">' + C.rules.map(function (r, k) { return '<li><span class="k">' + (k + 1) + '</span><span>' + r + '</span></li>'; }).join('') + '</ul>' +
         '<div class="row"><button class="btn" id="ok">I’m ready</button><button class="btn ghost" id="back">Back</button></div>';
-      document.getElementById('ok').onclick = function () { S.i = 0; S.res = {}; S.startedAt = Date.now(); S.gated = false; S.endedAt = 0; ask(); };
+      document.getElementById('ok').onclick = function () { S.i = 0; S.res = {}; S.startedAt = Date.now(); S.gated = false; S.endedAt = 0; try { gtag('event', 'maths_check_start', { grade: String(S.grade), topic: C.id }); } catch (e) {} ask(); };
       document.getElementById('back').onclick = start;
       window.scrollTo(0, 0);
     }

@@ -483,7 +483,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     nm.oninput = ready; ready();
     each('[data-g]', function (b) { b.onclick = function () { S.grade = +b.getAttribute('data-g'); each('[data-g]', function (z) { z.classList.toggle('sel', z === b); }); ready(); }; });
     nm.onkeydown = function (e) { if (e.key === 'Enter' && !go.disabled) go.onclick(); };
-    go.onclick = function () { S.name = nm.value.trim(); S.list = Q[band(S.grade)]; S.i = 0; S.ans = []; S.startedAt = Date.now(); S.gated = false; S.endedAt = 0; ask(); };
+    go.onclick = function () { S.name = nm.value.trim(); S.list = Q[band(S.grade)]; S.i = 0; S.ans = []; S.startedAt = Date.now(); S.gated = false; S.endedAt = 0; try { gtag('event', 'maths_check_start', { grade: String(S.grade), topic: 'where-to-start' }); } catch (e) {} ask(); };
     document.getElementById('back').onclick = front;
     window.scrollTo(0, 0);
   }

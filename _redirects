@@ -6,6 +6,8 @@
 /tiktok     /baseline-assessment/?start=1&utm_source=tiktok&utm_medium=bio   302
 /ig         /baseline-assessment/?start=1&utm_source=instagram&utm_medium=bio   302
 /yt         /baseline-assessment/?start=1&utm_source=youtube&utm_medium=bio   302
+/f          /baseline-assessment/?start=1&utm_source=facebook&utm_medium=post   302
+/lessons    /tutoring/?utm_source=facebook&utm_medium=post   302
 /mathematics/geometry/*                          /workbooks/                     301
 /mathematics/data-handling                       /workbooks/                     301
 /mathematics/fractions-decimals-and-percentages/*  /workbooks/                   301
