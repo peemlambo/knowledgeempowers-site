@@ -19,7 +19,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var b = document.createElement('div'); b.className = 'bf'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', nm + ' offer');
   b.innerHTML = '<div class="in"><span class="tag">' + (bts ? 'Back-to-school offer · until 31 January' : 'Black Friday · until Monday 30 November') + '</span>' +
-    '<span class="txt"><b>A year online + the printed diary,</b> from R299 <s>R348</s></span>' +
+    '<span class="txt"><b>A year online + the printed diary,</b> <span style="white-space:nowrap">from R299 <s>R348</s></span></span>' +
     '<a href="' + (p === '/shop/' ? '#offer' : '/shop/#offer') + '">Buy now</a></div>';
   var hero = p === '/' && document.querySelector('.brand-hero, .hp-first');   // home: the free check comes first, the offer just below it
   var h = hero || document.querySelector('header.top') || document.getElementById('kehdr');
