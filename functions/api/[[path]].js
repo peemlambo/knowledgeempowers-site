@@ -209,8 +209,12 @@ async function paystackHook(request, env, context) {
   const secret = env.PAYSTACK_SECRET_KEY;
   if (!secret) return new Response('not set up', { status: 503 });
   const sig = request.headers.get('x-paystack-signature') || '';
-  if (!(await hmacOk(secret, raw, sig))) return new Response('bad signature', { status: 401 });
-  let ev; try { ev = JSON.parse(raw); } catch (e) { return new Response('ok'); }
+  const good = await hmacOk(secret, raw, sig);
+  let ev; try { ev = JSON.parse(raw); } catch (e) { ev = {}; }
+  // a short note of the last message from Paystack (no keys, no personal details), for checking the setup
+  const kind = /^sk_test_/.test(secret) ? 'test key' : /^sk_live_/.test(secret) ? 'live key' : 'not a secret key';
+  try { await env.KE.put('hook:last', JSON.stringify({ at: new Date().toISOString(), signed: !!sig, signatureOk: good, key: kind, event: ev.event || '', domain: (ev.data && ev.data.domain) || '' }), { expirationTtl: 30 * 86400 }); } catch (e) {}
+  if (!good) return new Response('bad signature', { status: 401 });
   if (ev.event !== 'charge.success' || !ev.data || !ev.data.reference) return new Response('ok');
   context.waitUntil(handlePayment(String(ev.data.reference), env).catch(() => {}));
   return new Response('ok');                                          // answer Paystack at once; the work carries on
@@ -256,6 +260,7 @@ async function handlePayment(ref, env) {
 async function paidLookup(b, env) {
   const ref = String(b.reference || '').slice(0, 100);
   if (!ref) return fail('No reference.');
+  if (ref === 'setup-check') { const k = env.PAYSTACK_SECRET_KEY || ''; return { ok: true, key: !k ? 'none' : /^sk_test_/.test(k) ? 'test key' : /^sk_live_/.test(k) ? 'live key' : 'not a secret key', last: safeJson(await env.KE.get('hook:last') || 'null') }; }
   let rec = null; try { rec = JSON.parse(await env.KE.get('pay:' + ref) || 'null'); } catch (e) {}
   if (!rec) return { ok: true, state: 'waiting' };
   if (rec.state === 'done') return { ok: true, state: 'done', code: rec.code, learner: firstName(rec.learner), ends: rec.ends };
