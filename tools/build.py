@@ -56,7 +56,7 @@ SITE_URL = 'https://www.knowledgeempowers.online'
 import json as _json
 def ld_json(path):
     org = {"@type": "EducationalOrganization", "@id": SITE_URL + "/#org", "name": "KnowledgeEmpowers",
-           "alternateName": "GROW", "legalName": "Pelocus Org (Pty) Ltd", "url": SITE_URL + "/",
+           "alternateName": "GROW", "url": SITE_URL + "/",
            "logo": SITE_URL + "/assets/img/logo.png", "image": SITE_URL + "/assets/img/share.jpg",
            "description": "Maths workbooks, exam packs, free practice and tutoring for Grades 4 to 12. One topic, in depth. Works alongside any curriculum.",
            "email": "knowledgeempowers08@gmail.com", "telephone": "+27615818059",
