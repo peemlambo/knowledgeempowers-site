@@ -216,7 +216,7 @@ async function paystackHook(request, env, context) {
   try { await env.KE.put('hook:last', JSON.stringify({ at: new Date().toISOString(), signed: !!sig, signatureOk: good, key: kind, event: ev.event || '', domain: (ev.data && ev.data.domain) || '' }), { expirationTtl: 30 * 86400 }); } catch (e) {}
   if (!good) return new Response('bad signature', { status: 401 });
   if (ev.event !== 'charge.success' || !ev.data || !ev.data.reference) return new Response('ok');
-  context.waitUntil(handlePayment(String(ev.data.reference), env).catch(() => {}));
+  context.waitUntil(handlePayment(String(ev.data.reference), env).catch(e => save(env, 'pay:' + String(ev.data.reference), { state: 'error', msg: String(e && e.message || e).slice(0, 200) })));
   return new Response('ok');                                          // answer Paystack at once; the work carries on
 }
 
@@ -260,7 +260,7 @@ async function handlePayment(ref, env) {
 async function paidLookup(b, env) {
   const ref = String(b.reference || '').slice(0, 100);
   if (!ref) return fail('No reference.');
-  if (ref === 'setup-check') { const k = env.PAYSTACK_SECRET_KEY || ''; return { ok: true, key: !k ? 'none' : /^sk_test_/.test(k) ? 'test key' : /^sk_live_/.test(k) ? 'live key' : 'not a secret key', last: safeJson(await env.KE.get('hook:last') || 'null') }; }
+  if (ref === 'setup-check') { const k = env.PAYSTACK_SECRET_KEY || ''; return { ok: true, key: !k ? 'none' : /^sk_test_/.test(k) ? 'test key' : /^sk_live_/.test(k) ? 'live key' : 'not a secret key', last: safeJson(await env.KE.get('hook:last') || 'null'), pay: b.check ? (({ state, slug, msg, at }) => ({ state, slug, msg, at }))(safeJson(await env.KE.get('pay:' + String(b.check).slice(0, 100)) || '{}')) : null }; }
   let rec = null; try { rec = JSON.parse(await env.KE.get('pay:' + ref) || 'null'); } catch (e) {}
   if (!rec) return { ok: true, state: 'waiting' };
   if (rec.state === 'done') return { ok: true, state: 'done', code: rec.code, learner: firstName(rec.learner), ends: rec.ends };
