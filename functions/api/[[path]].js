@@ -7,6 +7,12 @@
               saveProgress, loadProgress   checked here, then passed on to Apps Script, which keeps
                                            progress in Google Drive (learners never wait for it)
 
+   /api/paystack  Paystack tells the website about each payment here. The message is checked with the
+              Paystack secret key (kept in the Cloudflare setting PAYSTACK_SECRET_KEY, never in this code),
+              then checked again with Paystack itself. For products that include online access, Apps Script
+              adds the learner to the Subscribers sheet, makes the code and emails it to the parent.
+   /api/paid  The thank-you page asks here for the code of the payment that just went through.
+
    /api/sync  Only the Digital Workbooks Apps Script uses this. It sends the code list (worked
               out from the Subscribers sheet) and each topic's questions. The first time it
               connects it introduces its own secret key; after that only that key is accepted.
@@ -17,6 +23,7 @@
      dev:<CODE>     the devices a code is used on, and its use count
      fail:<device>  wrong-code count, kept for 10 minutes
      sync:key       the Apps Script's key
+     pay:<ref>      one Paystack payment: what was bought and, once made, the learner's code (kept 60 days)
 */
 
 const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbx5ehslilcnulpvrMXSjk9ec-Uy74RjMN4BPMdbtfjGalDXtpTQcSYrqzGl417OGcAO/exec';
@@ -27,11 +34,13 @@ export async function onRequest(context) {
   const { request, env, params } = context;
   const path = [].concat(params.path || []).join('/');
   if (request.method !== 'POST') return json({ ok: false, msg: 'Not found.' }, 404);
+  if (path === 'paystack') return paystackHook(request, env, context);
   let body;
   try { body = JSON.parse(await request.text() || '{}'); } catch (e) { return json(fail('Bad request.')); }
   try {
     if (path === 'wb') return json(await workbooks(body, env, context));
     if (path === 'sync') return await sync(body, env);
+    if (path === 'paid') return json(await paidLookup(body, env));
   } catch (e) {
     return json(fail('Something went wrong. Please try again.'));
   }
@@ -176,6 +185,96 @@ async function sync(b, env) {
     return json({ ok: true });
   }
   return json({ ok: false, msg: 'Unknown action.' });
+}
+
+
+/* ---------------- Paystack payments ---------------- */
+// Products that include a year of online workbooks. Slug = the end of the paystack.shop/pay/ link.
+const CODE_PRODUCTS = {
+  'ke-online-4-9':      { price: 149,  series: '4-9',   what: 'Online maths workbooks, Grades 4 to 9' },
+  'ke-online-10-12':    { price: 199,  series: '10-12', what: 'Online maths workbooks, Grades 10 to 12' },
+  'ke-kit-4-7':         { price: 478,  series: '4-9',   what: 'Maths Starter Kit, Grades 4 to 7' },
+  'ke-kit-8-9':         { price: 578,  series: '4-9',   what: 'Maths Starter Kit, Grades 8 to 9' },
+  'ke-kit-10-12':       { price: 628,  series: '10-12', what: 'Maths Starter Kit, Grades 10 to 12' },
+  'ke-kit-4-7-calc':    { price: 897,  series: '4-9',   what: 'Maths Starter Kit with calculator, Grades 4 to 7' },
+  'ke-kit-8-9-calc':    { price: 997,  series: '4-9',   what: 'Maths Starter Kit with calculator, Grades 8 to 9' },
+  'ke-kit-10-12-calc':  { price: 1047, series: '10-12', what: 'Maths Starter Kit with calculator, Grades 10 to 12' },
+  'ke-offer-4-9':       { price: 378,  series: '4-9',   what: 'Back-to-school offer, Grades 4 to 9' },
+  'ke-offer-10-12':     { price: 428,  series: '10-12', what: 'Back-to-school offer, Grades 10 to 12' },
+  'ke-test-online':     { price: 10,   series: '4-9',   what: 'TEST: online maths workbooks', test: true }
+};
+
+async function paystackHook(request, env, context) {
+  const raw = await request.text();
+  const secret = env.PAYSTACK_SECRET_KEY;
+  if (!secret) return new Response('not set up', { status: 503 });
+  const sig = request.headers.get('x-paystack-signature') || '';
+  if (!(await hmacOk(secret, raw, sig))) return new Response('bad signature', { status: 401 });
+  let ev; try { ev = JSON.parse(raw); } catch (e) { return new Response('ok'); }
+  if (ev.event !== 'charge.success' || !ev.data || !ev.data.reference) return new Response('ok');
+  context.waitUntil(handlePayment(String(ev.data.reference), env).catch(() => {}));
+  return new Response('ok');                                          // answer Paystack at once; the work carries on
+}
+
+async function handlePayment(ref, env) {
+  const key = 'pay:' + ref;
+  if (await env.KE.get(key)) return;                                  // already handled (Paystack can send twice)
+  await env.KE.put(key, JSON.stringify({ state: 'checking', at: new Date().toISOString() }), { expirationTtl: 60 * 86400 });
+  // check the payment with Paystack itself
+  const r = await fetch('https://api.paystack.co/transaction/verify/' + encodeURIComponent(ref), { headers: { Authorization: 'Bearer ' + env.PAYSTACK_SECRET_KEY } });
+  const v = await r.json().catch(() => ({}));
+  const d = v && v.data;
+  if (!v.status || !d || d.status !== 'success' || d.currency !== 'ZAR') return save(env, key, { state: 'not-paid' });
+  const md = typeof d.metadata === 'string' ? safeJson(d.metadata) : (d.metadata || {});
+  const slug = slugFrom(md.referrer) || slugFrom(md.page_url) || slugFrom(d.metadata && d.metadata.referrer);
+  const prod = CODE_PRODUCTS[slug];
+  if (!prod) return save(env, key, { state: 'no-code-needed', slug: slug || '' });
+  if (Math.round(d.amount) !== prod.price * 100) return save(env, key, { state: 'amount-mismatch', slug: slug });
+  if (prod.test && d.domain === 'live') return save(env, key, { state: 'test-page-live', slug: slug });
+  const f = {}; (md.custom_fields || []).forEach(x => { f[String(x.display_name || x.variable_name || '').toLowerCase()] = String(x.value || '').trim(); });
+  const cust = d.customer || {};
+  const order = {
+    reference: ref, slug: slug, product: prod.what, series: prod.series, amount: prod.price,
+    learner: f["learner's name"] || [cust.first_name, cust.last_name].filter(Boolean).join(' '),
+    grade: f["learner's grade"] || '',
+    parent: [cust.first_name, cust.last_name].filter(Boolean).join(' '),
+    email: cust.email || '', phone: cust.phone || md.phone || '', paidAt: d.paid_at || '', test: d.domain !== 'live'
+  };
+  await save(env, key, { state: 'making-code', slug: slug, learner: order.learner });
+  // Apps Script adds the learner to the Subscribers sheet, makes the code, emails it and sends the new code list here
+  const syncKey = await env.KE.get('sync:key');
+  let res = {};
+  try {
+    const a = await fetch(APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ fn: 'newOrder', key: syncKey, args: [order] }) });
+    res = await a.json();
+  } catch (e) {}
+  if (!res || !res.ok || !res.code) return save(env, key, { state: 'sheet-failed', slug: slug, learner: order.learner, msg: (res && res.msg) || '' });
+  await save(env, key, { state: 'done', slug: slug, learner: order.learner, code: res.code, ends: res.ends || '' });
+}
+
+// The thank-you page: ?reference=... from Paystack. Gives the code once it is made.
+async function paidLookup(b, env) {
+  const ref = String(b.reference || '').slice(0, 100);
+  if (!ref) return fail('No reference.');
+  let rec = null; try { rec = JSON.parse(await env.KE.get('pay:' + ref) || 'null'); } catch (e) {}
+  if (!rec) return { ok: true, state: 'waiting' };
+  if (rec.state === 'done') return { ok: true, state: 'done', code: rec.code, learner: firstName(rec.learner), ends: rec.ends };
+  if (rec.state === 'checking' || rec.state === 'making-code') return { ok: true, state: 'waiting' };
+  if (rec.state === 'no-code-needed') return { ok: true, state: 'no-code' };
+  return { ok: true, state: 'by-hand' };                              // anything else: KnowledgeEmpowers sends it on WhatsApp
+}
+
+async function save(env, key, o) { o.at = new Date().toISOString(); await env.KE.put(key, JSON.stringify(o), { expirationTtl: 60 * 86400 }); }
+function slugFrom(u) { const m = String(u || '').match(/paystack\.shop\/pay\/([a-z0-9-]+)/i); return m ? m[1].toLowerCase() : ''; }
+function safeJson(t) { try { return JSON.parse(t); } catch (e) { return {}; } }
+function firstName(n) { return String(n || '').split(/\s+/)[0]; }
+async function hmacOk(secret, raw, sig) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(raw)));
+  const hex = [...mac].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (hex.length !== sig.length) return false;
+  let diff = 0; for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
 }
 
 /* ---------------- helpers ---------------- */

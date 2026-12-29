@@ -33,10 +33,29 @@
 </div></header>
 <main>
 <section class="phead"><div class="wrap hero solo"><div class="txt"><div class="eb">Payment received</div><h1>Thank you</h1><hr class="rule"><p class="lead">Your payment went through, and Paystack has emailed you a receipt. Here is what happens next.</p></div></div></section><div class="wrap page after">
+<div id="kecode" hidden style="border:1px solid var(--m,#7A0000);padding:22px 24px;margin:0 0 28px;max-width:640px"><p id="kecode-t" style="margin:0 0 8px;font-weight:600">Making your child's access code…</p><p id="kecode-c" style="margin:0;font-family:var(--serif,Georgia,serif);font-size:2rem;letter-spacing:.06em;color:var(--m,#7A0000)"></p><p id="kecode-n" style="margin:10px 0 0"></p></div>
 <ul><li><b>Online workbooks:</b> your child's personal access code arrives on WhatsApp, usually the same day.</li><li><b>Printed books and kits:</b> we WhatsApp you to confirm your Pudo locker, then print, pack and send your order.</li><li><b>PDFs:</b> we send the file on WhatsApp, usually the same day.</li><li><b>Tutoring:</b> we WhatsApp you to book your lesson times.</li></ul>
 <div class="btns"><a class="btn" href="https://wa.me/27615818059?text=Hi%20KnowledgeEmpowers%2C%20I%20have%20just%20paid%20on%20Paystack.">Message us on WhatsApp</a><a class="btn ghost" href="/baseline-assessment/">Do the free maths check</a></div>
 </div>
 </main>
+<script>
+(function(){
+  var ref=(location.search.match(/[?&]reference=([^&]+)/)||[])[1]; if(!ref) return;
+  var box=document.getElementById('kecode'),t=document.getElementById('kecode-t'),c=document.getElementById('kecode-c'),n=document.getElementById('kecode-n');
+  var tries=0;
+  function nice(d){try{return new Date(d+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+  function ask(){
+    fetch('/api/paid',{method:'POST',body:JSON.stringify({reference:decodeURIComponent(ref)})}).then(function(r){return r.json()}).then(function(o){
+      if(o.state==='done'){box.hidden=false;t.textContent=(o.learner?o.learner+"'s":"Your child's")+' access code';c.textContent=o.code;
+        n.innerHTML='Tap <a href="/workbooks/digital-math-workbooks/">Log in</a> and type this code. It works on up to 2 devices'+(o.ends?' until '+nice(o.ends):'')+'. We have also emailed it to you.';return}
+      if(o.state==='waiting'&&tries<30){if(tries===2)box.hidden=false;tries++;setTimeout(ask,2000);return}
+      if(o.state==='waiting'){t.textContent='Your code is on its way';n.textContent='It will arrive by email and on WhatsApp shortly.'}
+    }).catch(function(){if(tries<30){tries++;setTimeout(ask,3000)}});
+  }
+  ask();
+})();
+</script>
+
 <footer><div class="wrap">
   <div class="cols">
     <div style="display:grid;gap:14px;align-content:start"><img src="/assets/img/logo-white.svg" alt="KnowledgeEmpowers"><p>One topic, in depth. Works alongside any curriculum.</p><p style="opacity:.75">Don't give up! Grow through what you go through.</p></div>
