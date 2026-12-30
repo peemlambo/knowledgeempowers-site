@@ -7,6 +7,8 @@
   var BOOK = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3YCo4xJK479yPtkyK_BtLDKMecV4cOfd_gk-DPgYD-8Uv1btmAdCrs-5E2KpJEd0wrQs0_j1pI';
   var LIVE = /knowledgeempowers\.online$/.test(location.hostname);
   var app = document.getElementById('app');
+  var dev = '';   // a random id for this device, so one device cannot save hundreds of results
+  try { dev = localStorage.getItem('ke-device-id') || ''; if (!dev) { var a = new Uint8Array(12); crypto.getRandomValues(a); dev = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); localStorage.setItem('ke-device-id', dev); } } catch (e) { dev = 'x'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function plain(s) { return String(s).replace(/<[^>]+>/g, ''); }
   function ev(name, p) { if (LIVE) try { gtag('event', name, p); } catch (e) {} }
@@ -164,7 +166,7 @@
       '<div class="kick">Free English check</div>' +
       '<h1>Find the exact skill to work on in English</h1>' +
       '<p class="sub">Reading, language and writing, in about 10 minutes. You get a clear report for parents straight away.</p>' +
-      '<ul class="facts"><li>Free, no sign-up</li><li>12 short questions</li><li>Grades 4 to 10</li></ul>' +
+      '<ul class="facts"><li>Free report to your WhatsApp</li><li>12 short questions</li><li>Grades 4 to 10</li></ul>' +
       '<div class="card"><label class="l" for="nm" style="margin-top:0">Learner’s first name</label><input class="inp" id="nm" autocomplete="given-name" maxlength="40" value="' + esc(S.name) + '">' +
       '<label class="l">Grade</label><div class="grades">' + [4, 5, 6, 7, 8, 9, 10].map(function (g) { return '<button class="choice' + (g === S.grade ? ' sel' : '') + '" data-g="' + g + '">Grade ' + g + '</button>'; }).join('') + '</div>' +
       '<div class="row"><button class="btn" id="go">Start the check</button></div></div>' +
@@ -177,7 +179,7 @@
       b.onclick = function () { S.grade = +b.getAttribute('data-g'); Array.prototype.forEach.call(app.querySelectorAll('[data-g]'), function (x) { x.classList.toggle('sel', x === b); }); ready(); };
     });
     nm.onkeydown = function (e) { if (e.key === 'Enter' && !go.disabled) go.onclick(); };
-    go.onclick = function () { S.name = nm.value.trim(); hello(); };
+    go.onclick = function () { S.name = nm.value.trim(); S.gated = false; S.endedAt = 0; hello(); };
     window.scrollTo(0, 0);
   }
 
@@ -223,7 +225,12 @@
 
   function report() {
     document.body.classList.add('rep');
-    var set = setFor(S.grade), nm = esc(S.name), mins = Math.max(1, Math.round((Date.now() - S.startedAt) / 60000));
+    if (window.KEGate && !S.gated) {   // the teaser, then the parent's name and WhatsApp number, then the report
+      S.gated = true; S.endedAt = Date.now();
+      var s0 = setFor(S.grade), miss = s0.qs.filter(function (q, k) { var o = q.o[S.ans[k]]; return o && o[1]; }).length;
+      return KEGate(app, { name: S.name, topic: 'english', title: 'English', unit: 'skill', need: miss, total: s0.qs.length }, report);
+    }
+    var set = setFor(S.grade), nm = esc(S.name), mins = Math.max(1, Math.round(((S.endedAt || Date.now()) - S.startedAt) / 60000));
     var date = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
     var res = {}, issues = [];
     set.qs.forEach(function (q, k) {
@@ -281,13 +288,24 @@
     h += '<p class="note">This check finds the skill to work on. A tutor or teacher does the teaching.</p>' +
       '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">Free maths checks</a></div>' +
       '<p class="brand">Works for Home Language and First Additional Language learners.</p>';
-    h = h.replace('%%PLAN%%', '<a class="plan noprint" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">' +
-      '<span><b>' + (strong ? 'What comes next for ' + nm + '?' : 'Free practice plan for ' + nm) + '</b>Send this result on WhatsApp. We reply with what to practise first.</span>' +
-      '<span class="go">Send on WhatsApp</span></a>');
+    var workOn = [], seenP = {};
+    issues.forEach(function (x) { if (!seenP[x.q.p] && workOn.length < 3) { seenP[x.q.p] = 1; workOn.push(PART[x.q.p]); } });
+    var step1 = first ? plain(MIS[first.code][1]) : '';
+    var callTxt = 'Hi KnowledgeEmpowers, I’d like a free 5 to 10 minute feedback call about ' + S.name + '’s English check (Grade ' + S.grade + ').' +
+      (workOn.length ? ' It shows ' + workOn.join(', ').toLowerCase() + ' need work.' : ' It went well.');
+    h = h.replace('%%PLAN%%', '<section class="act noprint"><h2>' + (workOn.length ? 'Work on ' + (workOn.length > 1 ? 'these' : 'this') + ' first' : 'What comes next') + '</h2>' +
+      (workOn.length ? '<ol class="wo">' + workOn.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ol>' : '<p class="why">' + nm + ' is ready to go further in English.</p>') +
+      (step1 ? '<p class="ns"><b>Next step:</b> ' + esc(step1) + '</p>' : '') +
+      '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 5 to 10 minute call</a>' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="' + BOOK + '">Book an English lesson</a></div></section><div id="ke-lead"></div>');
     app.innerHTML = h;
     document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
     document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; start(); };
     window.scrollTo(0, 0);
+    if (window.KELead) KELead(document.getElementById('ke-lead'), { top: true, live: LIVE, dev: dev, topic: 'english',
+      id: function () { return ''; }, busy: function () { return false; },
+      info: { name: S.name, grade: S.grade, recommended: [], check: 'English', work: workOn.map(plain), next: step1,
+        secure: score + ' of ' + set.qs.length, gaps: workOn.map(plain).join(', ') } });
     ev('english_check_complete', { grade: String(S.grade), minutes: mins, score: score });
   }
   window.__ec = { SETS: SETS, MIS: MIS, S: function () { return S; } };
