@@ -1,7 +1,7 @@
 # Puts the same site header (logo, Home and the full menu) on the app pages that are not built by build.py.
 import re, sys
 sys.path.insert(0, 'tools')
-NAV = [('/baseline-assessment/', 'Free maths check'), ('/tutoring/', 'Tutoring'), ('/workbooks/', 'Workbooks'),
+NAV = [('/baseline-assessment/', 'Free maths check'), ('/english-check/', 'English check'), ('/tutoring/', 'Tutoring'), ('/workbooks/', 'Workbooks'),
        ('/shop/', 'Shop'), ('/about/', 'About')]
 CSS = '''<style id="kehdr-css">
 html{padding-top:72px!important}

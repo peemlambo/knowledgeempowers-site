@@ -8,7 +8,7 @@ GA = '''<script async src="https://www.googletagmanager.com/gtag/js?id=G-YHMHQ9V
 WA = 'https://wa.me/27615818059'
 def wa(text): return WA + '?text=' + quote(text)
 LOGIN = '/workbooks/digital-math-workbooks/'
-NAV = [('/baseline-assessment/', 'Free maths check'), ('/tutoring/', 'Tutoring'), ('/workbooks/', 'Workbooks'),
+NAV = [('/baseline-assessment/', 'Free maths check'), ('/english-check/', 'English check'), ('/tutoring/', 'Tutoring'), ('/workbooks/', 'Workbooks'),
        ('/shop/', 'Shop'), ('/about/', 'About')]
 
 
