@@ -454,7 +454,7 @@
         '<div class="kick">Free maths check · ' + esc(C.title) + '</div>' +
         '<h1>' + C.h1 + '</h1>' +
         '<p class="sub">Your child shows their working, line by line. You see the exact step to fix.</p>' +
-        '<ul class="facts"><li>Free, no sign-up</li><li>' + C.tasksText + '</li><li>' + C.gradesText + '</li></ul>' +
+        '<ul class="facts"><li>Free report to your WhatsApp</li><li>' + C.tasksText + '</li><li>' + C.gradesText + '</li></ul>' +
         '<div class="card"><label class="l" for="nm" style="margin-top:0">Learner’s first name</label><input class="inp" id="nm" autocomplete="given-name" maxlength="40" value="' + esc(S.name) + '">' +
         '<label class="l">Grade</label><div class="grades">' + C.grades.map(function (g) { return '<button class="choice' + (g === g0 ? ' sel' : '') + '" data-g="' + g + '">Grade ' + g + '</button>'; }).join('') + '</div>' +
         '<div class="row"><button class="btn" id="go">Start the check</button></div></div>' +
@@ -726,7 +726,11 @@
     /* ---- the parent's view ---- */
     function finish() {
       document.body.classList.remove('task'); document.body.classList.add('rep');
-      if (window.KEGate && !S.gated) { S.gated = true; S.endedAt = Date.now(); return KEGate(app, { name: S.name, topic: C.id }, finish); }
+      if (window.KEGate && !S.gated) {
+        S.gated = true; S.endedAt = Date.now();
+        var g0 = stageResults();
+        return KEGate(app, { name: S.name, topic: C.id, title: (C.low || C.title.toLowerCase()), need: g0.filter(function (x) { return x.r !== 's'; }).length, total: g0.length }, finish);
+      }
       var sr = stageResults(), mins = Math.max(1, Math.round(((S.endedAt || Date.now()) - S.startedAt) / 60000)), nm = esc(S.name);
       var can = sr.filter(function (x) { return x.r === 's'; }), almost = sr.filter(function (x) { return x.r === 'p'; }), notyet = sr.filter(function (x) { return x.r === 'n'; });
       var issues = [];
@@ -842,19 +846,29 @@
         '<div class="links noprint"><a href="#" id="print">Print this report</a><a href="#" id="again">Check another learner</a><a href="/baseline-assessment/">All free maths checks</a></div>' +
         '<p class="brand">One topic, in depth. Works alongside any curriculum.</p>';
       // the same WhatsApp message, offered near the top as a free practice plan
-      h = h.replace('%%PLAN%%', '<a class="plan noprint" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">' +
-        '<span><b>' + (strong ? 'What comes next for ' + nm + '?' : 'Free practice plan for ' + nm) + '</b>Send this result on WhatsApp. We reply with what to practise first.</span>' +
-        '<span class="go">Send on WhatsApp</span></a><div id="ke-lead"></div>');
+      // what to do: the parts to work on, one next step, and two ways forward
+      var workOn = parts.filter(function (x) { return x.r === 'g' || x.r === 'n' || x.r === 'p'; })
+        .sort(function (a, b) { return RANK[b.r] - RANK[a.r]; }).slice(0, 3).map(function (x) { return stage(x.id).short; });
+      var step1 = fixes.length ? plain(fixes[0]) : notyet.length ? 'Learn ' + lc(stage(notyet[0].id).short) + ' from the start.' : '';
+      var callTxt = 'Hi KnowledgeEmpowers, I’d like the free 30-minute feedback call about ' + S.name + '’s ' + low + ' check (Grade ' + S.grade + ').' +
+        (workOn.length ? ' It shows ' + workOn.map(plain).join(', ').toLowerCase() + ' need work.' : ' It went well.');
+      S.work = workOn.map(plain); S.step1 = step1;
+      h = h.replace('%%PLAN%%', '<section class="act noprint"><h2>' + (workOn.length ? 'Work on ' + (workOn.length > 1 ? 'these' : 'this') + ' first' : 'What comes next') + '</h2>' +
+        (workOn.length ? '<ol class="wo">' + workOn.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ol>' : '<p class="why">' + nm + ' is ready to go further in ' + esc(low) + '.</p>') +
+        (step1 ? '<p class="ns"><b>Next step:</b> ' + esc(step1) + '</p>' : '') +
+        '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" data-act="call" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 30-minute feedback call</a>' +
+        '<a class="btn ghost" data-act="diary" href="/shop/#h-print">Get My Maths Diary</a></div></section><div id="ke-lead"></div>');
       app.innerHTML = h;
       var ld = app.querySelector('.rsum .lead'), em = ld && ld.querySelector('em');   // keep the topic name on one line: shrink it a little if it's too long
       if (em) for (var fs = parseFloat(getComputedStyle(ld).fontSize); em.offsetWidth > ld.clientWidth && fs > 15; fs -= 1) ld.style.fontSize = fs + 'px';
       document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
+      Array.prototype.forEach.call(app.querySelectorAll('[data-act]'), function (b) { b.onclick = function () { if (LIVE) try { gtag('event', 'report_' + b.getAttribute('data-act') + '_click', { topic: C.id, grade: String(S.grade) }); } catch (e) {} }; });
       Array.prototype.forEach.call(app.querySelectorAll('[data-ord]'), function (b) { b.onclick = function () { if (LIVE) try { gtag('event', 'workbook_order_click', { topic: C.id, kind: b.getAttribute('data-ord'), grade: String(S.grade) }); } catch (e) {} }; });
       document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; S.stopped = false; start(); };
       S.id = ''; S.saving = LIVE;
       if (window.KELead) KELead(document.getElementById('ke-lead'), { top: true, live: LIVE, dev: dev, topic: C.id,
         id: function () { return S.id; }, busy: function () { return S.saving; },
-        info: { name: S.name, grade: S.grade, recommended: strong ? [] : [C.topicNo] } });
+        info: { name: S.name, grade: S.grade, recommended: strong ? [] : [C.topicNo], check: C.title, work: S.work, next: S.step1 } });
       window.scrollTo(0, 0);
       if (!LIVE) return;   // test copies: no tracking, nothing saved
       try { gtag('event', 'maths_check_complete', { grade: String(S.grade), minutes: mins, topic: C.id }); } catch (e) {}

@@ -22,42 +22,53 @@
     '.kegate h1{margin:.3rem 0 .5rem}' +
     '.kegate .gw{margin:0 0 1.3rem;color:var(--soft,#6B6464)}' +
     '.kegate label.lf{display:block;font-size:.9rem;font-weight:600;margin:0 0 .35rem}' +
-    '.kegate input[type=tel]{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:.8rem .95rem;border:1px solid var(--line-strong,#D8CECE);border-radius:10px;background:#fff;color:var(--ink,#222)}' +
-    '.kegate input[type=tel]:focus{outline:2px solid var(--maroon,#7A0000);outline-offset:1px;border-color:transparent}' +
+    '.kegate input[type=tel],.kegate input[type=text],.kegate input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:.8rem .95rem;border:1px solid var(--line-strong,#D8CECE);border-radius:10px;background:#fff;color:var(--ink,#222)}' +
+    '.kegate input:not([type=checkbox]):focus{outline:2px solid var(--maroon,#7A0000);outline-offset:1px;border-color:transparent}' +
     '.kegate .lo{display:flex;gap:.55rem;align-items:flex-start;margin:.8rem 0 1.1rem;font-size:.84rem;color:var(--soft,#6B6464);line-height:1.4;cursor:pointer}' +
     '.kegate .lo input{width:18px;height:18px;margin:.1rem 0 0;flex:none;accent-color:var(--maroon,#7A0000)}' +
     '.kegate .btn{width:100%}' +
+    '.kegate label.lf{margin-top:.9rem}.kegate .kgo{font-weight:400;color:var(--soft,#6B6464)}.kegate h1 em{font-style:normal;color:var(--maroon,#7A0000)}' +
+    '.kegate .gp{margin:.9rem 0 0;font-size:.8rem;color:var(--soft,#6B6464)}.kegate .gp a{color:inherit}' +
     '.kegate .lm{margin:.6rem 0 0;font-size:.88rem;min-height:1.2em;color:var(--bad,#9A1C1C)}' +
     '.kegate .skip{display:block;text-align:center;margin:1rem 0 0;font-size:.95rem;color:var(--ink,#222)}' +
+    '.act{margin:1.4rem 0 .6rem;padding:1.3rem 1.4rem;border:1px solid var(--line-strong,#D8CECE);border-radius:14px;background:#fff}' +
+    '.act h2{margin:0 0 .7rem;font-size:1.25rem}.act .wo{margin:0 0 .9rem;padding-left:1.3rem}.act .wo li{margin:.25rem 0;font-weight:600}' +
+    '.act .ns{margin:0 0 1rem;font-size:.95rem}.act .ab{display:flex;flex-wrap:wrap;gap:.6rem}.act .ab .btn{flex:1 1 14rem;text-align:center}' +
     '@media print{.kelead{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  /* The step between the last question and the report: ask once for a WhatsApp number, or skip.
-     The number is kept here and saved by KELead once the report has saved the check. */
+  /* The step between the last question and the report: a short teaser, then the parent's name and WhatsApp number
+     (needed to see the full report). The details are kept here and saved by KELead once the report has saved the check.
+     o: { name, topic, title, need, total } — need = parts that need work, total = parts checked. */
   window.KEGate = function (app, o, cont) {
     window.KEPending = null;
-    var nm = String(o.name || '').replace(/[<>&"]/g, '');
-    app.innerHTML = '<section class="kegate"><div class="kick">Done</div>' +
-      '<h1>Where should we send ' + nm + '’s free practice plan?</h1>' +
-      '<p class="gw">We’ll WhatsApp you what to practise first. Free.</p>' +
+    var clean = function (v) { return String(v || '').replace(/[<>&"]/g, ''); };
+    var nm = clean(o.name), title = clean(o.title || 'maths');
+    var unit = o.unit || 'part', many = o.need === 1 ? unit + ' needs' : unit + 's need';
+    var head = o.need > 0
+      ? nm + '’s ' + title + ' check is done. <em>' + o.need + (o.total ? ' of ' + o.total : '') + ' ' + many + ' work.</em>'
+      : nm + '’s ' + title + ' check is done. <em>' + nm + ' did well.</em>';
+    app.innerHTML = '<section class="kegate"><div class="kick">Check done</div>' +
+      '<h1>' + head + '</h1>' +
+      '<p class="gw">' + (o.need > 0 ? 'See which ' + unit + 's, and the one thing to do first.' : 'See the full report, and what comes next.') + ' We’ll also send the report to your WhatsApp.</p>' +
+      '<label class="lf" for="ke-gate-nm">Parent’s name</label>' +
+      '<input type="text" id="ke-gate-nm" autocomplete="name" placeholder="e.g. Thandi">' +
       '<label class="lf" for="ke-gate-wa">Parent’s WhatsApp number</label>' +
       '<input type="tel" id="ke-gate-wa" inputmode="tel" autocomplete="tel" placeholder="e.g. 082 123 4567">' +
-      '<label class="lo"><input type="checkbox" id="ke-gate-ok"><span>KnowledgeEmpowers may keep this number with the report and message me on WhatsApp. I can ask for it to be deleted.</span></label>' +
-      '<button type="button" class="btn" id="ke-gate-send">Send me the plan</button><p class="lm" id="ke-gate-msg" role="status"></p>' +
-      '<a href="#" class="skip" id="ke-gate-skip">Skip, just show the report</a></section>';
+      '<label class="lf" for="ke-gate-em">Email <span class="kgo">(optional, for a copy of the report)</span></label>' +
+      '<input type="email" id="ke-gate-em" autocomplete="email" placeholder="e.g. thandi@gmail.com">' +
+      '<label class="lo"><input type="checkbox" id="ke-gate-tips"><span>Also send me maths tips and offers on WhatsApp. I can stop them any time.</span></label>' +
+      '<button type="button" class="btn" id="ke-gate-send">See the report</button><p class="lm" id="ke-gate-msg" role="status"></p>' +
+      '<p class="gp">We use your number to send this report and one follow-up message. <a href="/about/privacy-policy/" target="_blank" rel="noopener">Privacy</a></p></section>';
     window.scrollTo(0, 0);
-    var inp = document.getElementById('ke-gate-wa'), ok = document.getElementById('ke-gate-ok'), msg = document.getElementById('ke-gate-msg');
-    document.getElementById('ke-gate-send').onclick = function () {
-      var wa = inp.value.trim(), d = wa.replace(/\D/g, '');
-      if (d.length < 9 || d.length > 15) { msg.textContent = 'Please type a full WhatsApp number, or skip.'; inp.focus(); return; }
-      if (!ok.checked) { msg.textContent = 'Please tick the box to agree, or skip.'; return; }
-      window.KEPending = { wa: wa };
-      try { gtag('event', 'plan_number_given', { topic: o.topic || '' }); } catch (e) {}
-      cont();
-    };
-    document.getElementById('ke-gate-skip').onclick = function (e) {
-      e.preventDefault();
-      try { gtag('event', 'plan_number_skipped', { topic: o.topic || '' }); } catch (e2) {}
+    var g = function (id) { return document.getElementById(id); }, msg = g('ke-gate-msg');
+    g('ke-gate-send').onclick = function () {
+      var pn = g('ke-gate-nm').value.trim(), wa = g('ke-gate-wa').value.trim(), d = wa.replace(/\D/g, ''), em = g('ke-gate-em').value.trim();
+      if (pn.length < 2) { msg.textContent = 'Please type your name.'; g('ke-gate-nm').focus(); return; }
+      if (d.length < 9 || d.length > 15) { msg.textContent = 'Please type a full WhatsApp number.'; g('ke-gate-wa').focus(); return; }
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.textContent = 'Please check the email address, or leave it empty.'; g('ke-gate-em').focus(); return; }
+      window.KEPending = { wa: wa, parent: pn.slice(0, 40), email: em.slice(0, 80), tips: g('ke-gate-tips').checked };
+      try { gtag('event', 'plan_number_given', { topic: o.topic || '', tips: g('ke-gate-tips').checked ? 'yes' : 'no' }); } catch (e) {}
       cont();
     };
   };
@@ -77,7 +88,7 @@
       '<label class="lo"><input type="checkbox" id="ke-lead-ok"><span>KnowledgeEmpowers may keep this number with the report and message me on WhatsApp. I can ask for it to be deleted.</span></label>' +
       '<button type="button" class="btn ghost" id="ke-lead-send">Send my number</button><p class="lm" id="ke-lead-msg" role="status"></p>';
     var pend = window.KEPending; window.KEPending = null;
-    if (pend) el.querySelector('.lh').textContent = 'Sending the free practice plan to ' + pend.wa + '.';
+    if (pend) { el.querySelector('.lh').textContent = 'Sending the report to ' + pend.wa + '…'; o.info = o.info || {}; o.info.parent = pend.parent; o.info.email = pend.email; o.info.tips = !!pend.tips; }
     var box = el, inp = el.querySelector('#ke-lead-wa'), ok = el.querySelector('#ke-lead-ok'), btn = el.querySelector('#ke-lead-send'), msg = el.querySelector('#ke-lead-msg');
     function say(t, c) { msg.style.color = c || 'var(--soft,#6B6464)'; msg.textContent = t; }
     function bad(t) { say(t, 'var(--bad,#9A1C1C)'); btn.disabled = false; if (pend) { var r = el.querySelector('.lr'); if (r) r.style.display = ''; inp.style.display = ''; el.querySelector('.lo').style.display = ''; } }
@@ -93,7 +104,7 @@
         google.script.run.withSuccessHandler(function (r) {
           if (r && r.ok) {
             box.classList.add('done');
-            if (pend) el.querySelector('.lh').textContent = 'Thank you. We’ll WhatsApp you the free practice plan.';
+            if (pend) el.querySelector('.lh').textContent = 'Thank you' + (pend.parent ? ', ' + pend.parent.replace(/[<>&"]/g, '') : '') + '. We’ll send the report to your WhatsApp within a day.';
             say(pend ? '' : 'Thank you. We’ll message you on WhatsApp.', 'var(--ok,#2E6B47)');
             try { gtag('event', 'parent_number_saved', { topic: o.topic || '' }); } catch (e) {}
           } else bad((r && r.msg) || 'That did not send. Please try again.');

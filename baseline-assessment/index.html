@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!--seo--><title>Free maths check, Grades 4 to 12 · KnowledgeEmpowers</title><meta name="description" content="Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12."><link rel="canonical" href="https://www.knowledgeempowers.online/baseline-assessment/"><meta property="og:type" content="website"><meta property="og:site_name" content="KnowledgeEmpowers"><meta property="og:url" content="https://www.knowledgeempowers.online/baseline-assessment/"><meta property="og:title" content="Free maths check, Grades 4 to 12 · KnowledgeEmpowers"><meta property="og:description" content="Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12."><meta property="og:image" content="https://www.knowledgeempowers.online/assets/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/seo--><script>window.KE_API="https://script.google.com/macros/s/AKfycbybv60cJxiSEmLvPTdi1wdkMUhsgs2hTVUcAMMN4XukKUAA7IQgk2DC-V5cvC2OxZ9h/exec";</script><link rel="stylesheet" href="/assets/app.css?v=4"><script src="/assets/app.js?v=4"></script><script src="/assets/gas.js"></script><script src="/assets/lead.js?v=4"></script>
+<head><!--seo--><title>Free maths check, Grades 4 to 12 · KnowledgeEmpowers</title><meta name="description" content="Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12."><link rel="canonical" href="https://www.knowledgeempowers.online/baseline-assessment/"><meta property="og:type" content="website"><meta property="og:site_name" content="KnowledgeEmpowers"><meta property="og:url" content="https://www.knowledgeempowers.online/baseline-assessment/"><meta property="og:title" content="Free maths check, Grades 4 to 12 · KnowledgeEmpowers"><meta property="og:description" content="Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12."><meta property="og:image" content="https://www.knowledgeempowers.online/assets/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/seo--><script>window.KE_API="https://script.google.com/macros/s/AKfycbybv60cJxiSEmLvPTdi1wdkMUhsgs2hTVUcAMMN4XukKUAA7IQgk2DC-V5cvC2OxZ9h/exec";</script><link rel="stylesheet" href="/assets/app.css?v=4"><script src="/assets/app.js?v=4"></script><script src="/assets/gas.js"></script><script src="/assets/lead.js?v=5"></script>
 <!-- KnowledgeEmpowers · Free maths check front page and the 5-minute Where to start check. Topic checks in the folders below. Old 23-topic check: /baseline-assessment/full/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -510,7 +510,11 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
   function result() {
     app.style.maxWidth = '';
     document.body.classList.remove('task'); document.body.classList.add('rep');
-    if (window.KEGate && !S.gated) { S.gated = true; S.endedAt = Date.now(); return KEGate(app, { name: S.name, topic: 'where-to-start' }, result); }
+    if (window.KEGate && !S.gated) {
+      S.gated = true; S.endedAt = Date.now();
+      var miss = S.ans.filter(function (a) { return a && a.r !== 's'; }).length;
+      return KEGate(app, { name: S.name, topic: 'where-to-start', title: 'quick maths', unit: 'topic', need: miss, total: S.list.length }, result);
+    }
     var nm = esc(S.name), mins = Math.max(1, Math.round(((S.endedAt || Date.now()) - S.startedAt) / 60000));
     var rows = S.list.map(function (q, k) { return { no: q[0], topic: q[1], q: q[2], a: S.ans[k] }; });
     var wrong = rows.filter(function (x) { return x.a.r === 'g'; }), notyet = rows.filter(function (x) { return x.a.r === 'n'; }),
@@ -537,6 +541,14 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
       h += '<div class="start"><div class="big">No gaps found</div><p class="small">' + nm + ' got every quick question right. For a deeper look, try a topic check.</p>' +
         '<div class="row"><a class="btn" href="' + deepLink(BEST[band(S.grade)]) + '">Do the ' + DEEP[BEST[band(S.grade)]].name + ' check</a></div></div>';
     }
+    var workOn = wrong.concat(notyet).slice(0, 3).map(function (x) { return x.topic; });
+    var step1 = first ? (DEEP[first.no] ? 'Do the free ' + DEEP[first.no].name + ' check to see the exact step that goes wrong.' : 'Practise ' + first.topic.toLowerCase() + ' first.') : '';
+    var callTxt = 'Hi KnowledgeEmpowers, I’d like the free 30-minute feedback call about ' + S.name + '’s quick maths check (Grade ' + S.grade + ').' + (workOn.length ? ' It shows ' + workOn.join(', ').toLowerCase() + ' need work.' : ' No gaps were found.');
+    h += '<section class="act noprint"><h2>' + (workOn.length ? 'Work on ' + (workOn.length > 1 ? 'these' : 'this') + ' first' : 'What comes next') + '</h2>' +
+      (workOn.length ? '<ol class="wo">' + workOn.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ol>' : '') +
+      (step1 ? '<p class="ns"><b>Next step:</b> ' + esc(step1) + '</p>' : '') +
+      '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 30-minute feedback call</a>' +
+      '<a class="btn ghost" href="/shop/#h-print">Get My Maths Diary</a></div></section>';
     h += '<div id="ke-lead"></div>';
     var more = wrong.filter(function (x) { return x !== first; }), later = notyet.filter(function (x) { return x !== first; });
     if (more.length) h += '<div class="sec"><h2>Also needs work</h2><ul class="aw">' + more.map(function (x) {
@@ -563,7 +575,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     S.id = ''; S.saving = LIVE;
     if (window.KELead) KELead(document.getElementById('ke-lead'), { top: true, live: LIVE, dev: dev, topic: 'where-to-start',
       id: function () { return S.id; }, busy: function () { return S.saving; },
-      info: { name: S.name, grade: S.grade, recommended: first ? [first.no] : [] } });
+      info: { name: S.name, grade: S.grade, recommended: first ? [first.no] : [], check: 'Where to start (quick check)', work: workOn, next: step1 } });
     if (!LIVE) return;   // test copies: no tracking, nothing saved
     try { gtag('event', 'maths_check_complete', { grade: String(S.grade), minutes: mins, topic: 'where-to-start' }); } catch (e) {}
     try {
