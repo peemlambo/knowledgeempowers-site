@@ -850,13 +850,13 @@
       var workOn = parts.filter(function (x) { return x.r === 'g' || x.r === 'n' || x.r === 'p'; })
         .sort(function (a, b) { return RANK[b.r] - RANK[a.r]; }).slice(0, 3).map(function (x) { return stage(x.id).short; });
       var step1 = fixes.length ? plain(fixes[0]) : notyet.length ? 'Learn ' + lc(stage(notyet[0].id).short) + ' from the start.' : '';
-      var callTxt = 'Hi KnowledgeEmpowers, I’d like the free 30-minute feedback call about ' + S.name + '’s ' + low + ' check (Grade ' + S.grade + ').' +
+      var callTxt = 'Hi KnowledgeEmpowers, I’d like a free 5 to 10 minute feedback call about ' + S.name + '’s ' + low + ' check (Grade ' + S.grade + ').' +
         (workOn.length ? ' It shows ' + workOn.map(plain).join(', ').toLowerCase() + ' need work.' : ' It went well.');
       S.work = workOn.map(plain); S.step1 = step1;
       h = h.replace('%%PLAN%%', '<section class="act noprint"><h2>' + (workOn.length ? 'Work on ' + (workOn.length > 1 ? 'these' : 'this') + ' first' : 'What comes next') + '</h2>' +
         (workOn.length ? '<ol class="wo">' + workOn.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ol>' : '<p class="why">' + nm + ' is ready to go further in ' + esc(low) + '.</p>') +
         (step1 ? '<p class="ns"><b>Next step:</b> ' + esc(step1) + '</p>' : '') +
-        '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" data-act="call" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 30-minute feedback call</a>' +
+        '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" data-act="call" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 5 to 10 minute call</a>' +
         '<a class="btn ghost" data-act="diary" href="/shop/#h-print">Get My Maths Diary</a></div></section><div id="ke-lead"></div>');
       app.innerHTML = h;
       var ld = app.querySelector('.rsum .lead'), em = ld && ld.querySelector('em');   // keep the topic name on one line: shrink it a little if it's too long

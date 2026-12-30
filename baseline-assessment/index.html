@@ -543,11 +543,11 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     }
     var workOn = wrong.concat(notyet).slice(0, 3).map(function (x) { return x.topic; });
     var step1 = first ? (DEEP[first.no] ? 'Do the free ' + DEEP[first.no].name + ' check to see the exact step that goes wrong.' : 'Practise ' + first.topic.toLowerCase() + ' first.') : '';
-    var callTxt = 'Hi KnowledgeEmpowers, I’d like the free 30-minute feedback call about ' + S.name + '’s quick maths check (Grade ' + S.grade + ').' + (workOn.length ? ' It shows ' + workOn.join(', ').toLowerCase() + ' need work.' : ' No gaps were found.');
+    var callTxt = 'Hi KnowledgeEmpowers, I’d like a free 5 to 10 minute feedback call about ' + S.name + '’s quick maths check (Grade ' + S.grade + ').' + (workOn.length ? ' It shows ' + workOn.join(', ').toLowerCase() + ' need work.' : ' No gaps were found.');
     h += '<section class="act noprint"><h2>' + (workOn.length ? 'Work on ' + (workOn.length > 1 ? 'these' : 'this') + ' first' : 'What comes next') + '</h2>' +
       (workOn.length ? '<ol class="wo">' + workOn.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ol>' : '') +
       (step1 ? '<p class="ns"><b>Next step:</b> ' + esc(step1) + '</p>' : '') +
-      '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 30-minute feedback call</a>' +
+      '<div class="ab"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(callTxt) + '">Free 5 to 10 minute call</a>' +
       '<a class="btn ghost" href="/shop/#h-print">Get My Maths Diary</a></div></section>';
     h += '<div id="ke-lead"></div>';
     var more = wrong.filter(function (x) { return x !== first; }), later = notyet.filter(function (x) { return x !== first; });
