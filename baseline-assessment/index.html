@@ -575,7 +575,7 @@ div.top{display:none!important}body>.wrap,#app{padding-top:40px}h1{font-size:cla
     S.id = ''; S.saving = LIVE;
     if (window.KELead) KELead(document.getElementById('ke-lead'), { top: true, live: LIVE, dev: dev, topic: 'where-to-start',
       id: function () { return S.id; }, busy: function () { return S.saving; },
-      info: { name: S.name, grade: S.grade, recommended: first ? [first.no] : [], check: 'Where to start (quick check)', work: workOn, next: step1 } });
+      info: { name: S.name, grade: S.grade, recommended: first ? [first.no] : [], check: 'Quick maths', work: workOn, next: step1 } });
     if (!LIVE) return;   // test copies: no tracking, nothing saved
     try { gtag('event', 'maths_check_complete', { grade: String(S.grade), minutes: mins, topic: 'where-to-start' }); } catch (e) {}
     try {
