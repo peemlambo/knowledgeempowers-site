@@ -190,7 +190,7 @@ a.today br{display:none}
 .buy div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .buy strong{font-family:var(--display);font-size:1.05rem}
 .buy span{color:var(--soft);font-size:.88rem}
-.buy .btn{white-space:nowrap}
+.buy .btn{white-space:nowrap}.buy .go{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .quiet a{color:var(--soft)}
 .textlink{background:none;border:0;padding:0;color:var(--maroon);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 input.ans{width:100%;font:inherit;font-size:1.05rem;border:1px solid var(--line);border-radius:var(--r);padding:.7rem .85rem;background:var(--bg);color:var(--ink)}
@@ -482,7 +482,7 @@ var TOPICS = [
 ];
 
 </script>
-<script src="/assets/work.js"></script>
+<script src="/assets/work.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -540,7 +540,7 @@ function header(){
 function footer(){return '<footer class="ke-foot"><div class="wrap">  <div class="cols">    <div style="display:grid;gap:14px;align-content:start"><img src="/assets/img/logo-white.svg" alt="KnowledgeEmpowers"><p>One topic, in depth. Works alongside any curriculum.</p><p style="opacity:.75">Don\'t give up! Grow through what you go through.</p><div><a href="https://www.facebook.com/profile.php?id=61572523254984" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/knowledgeempowers/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@quiet.progress90" target="_blank" rel="noopener">TikTok</a></div></div>    <div><h4>Learn</h4><a href="/baseline-assessment/">Free maths check</a><a href="/english-check/">Free English check</a><a href="/free-classroom-practice/">Free practice</a><a href="/workbooks/">Workbooks</a><a href="/exam-packs/">Exam packs</a><a href="/digital-empowerment/">Free maths tools</a></div>    <div><h4>More</h4><a href="/shop/">Shop</a><a href="/tutoring/">Tutoring</a><a href="/teachers/">For teachers</a><a href="/grow-at-home/">Grow at home</a><a href="/mathematics/">Mathematics</a><a href="/about/">About</a></div>    <div><h4>Contact</h4><a href="https://wa.me/27615818059">WhatsApp <span style="white-space:nowrap">061 581 8059</span></a><a href="mailto:knowledgeempowers08@gmail.com">Email us</a><a href="https://search.google.com/local/writereview?placeid=ChIJ09dMI6tVG0oRGQg3P2mhbp0" target="_blank" rel="noopener">Google review</a><a href="/about/contact/">Contact</a><a href="/about/privacy-policy/">Privacy</a><a href="/about/terms-and-conditions/">Terms</a></div>  </div>  <small>© KnowledgeEmpowers. Licensed to the subscriber for use with their own learners. Not for resale.</small></div></footer>'}
 /* ---------- sharing: every topic and question has its own link ---------- */
 function link(slug,mode,q){return SITE+'/free-classroom-practice/'+(slug?'?t='+slug+'&m='+(mode||'topic')+(q!=null?'&q='+q:''):'')}
-function buyBox(t){var msg='Hi KnowledgeEmpowers, I would like every topic online for a year (I came from '+t.title+'). My child is in Grade ';return '<div class="buy"><div><strong>Get every topic, including '+esc(t.title)+'</strong><span>Every answer step by step · works on a phone</span><span>R149 a year (Grades 4 to 9) · R199 a year (Grades 10 to 12)</span></div><a class="btn pri" target="_blank" rel="noopener" href="'+WA_ORDER+'?text='+encodeURIComponent(msg)+'">Buy on WhatsApp</a></div>'}
+function buyBox(t){var msg='Hi KnowledgeEmpowers, I would like every topic online for a year (I came from '+t.title+'). My child is in Grade ';return '<div class="buy"><div><strong>Get every topic, including '+esc(t.title)+'</strong><span>Every answer step by step · works on a phone</span><span>R149 a year (Grades 4 to 9) · R199 a year (Grades 10 to 12)</span></div><span class="go"><a class="btn pri" href="https://paystack.shop/pay/'+(t.band==='10-12'?'ke-online-10-12':'ke-online-4-9')+'">Buy now</a><a class="quiet" target="_blank" rel="noopener" href="'+WA_ORDER+'?text='+encodeURIComponent(msg+' I would like to pay by EFT, please send me a quote.')+'">Pay by EFT</a></span></div>'}
 function waBtn(text,slug,mode,label){return '<a class="quiet" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text+' '+link(slug,mode))+'">'+(label||'Share on WhatsApp')+'</a>'}
 function plain(s){return String(s).replace(/\\r\{([^{}]*)\}/g,'√($1)').replace(/(\d)\\f\{/g,'$1 \\f{').replace(/\\f\{([^{}]*)\}\{([^{}]*)\}/g,function(m,a,b){return /^[\d.,]+$/.test(a)&&/^[\d.,]+$/.test(b)?a+'/'+b:'('+a+')/('+b+')'}).replace(/\^\{([^{}]*)\}/g,'^$1').replace(/_\{([^{}]*)\}/g,'$1')}
 /* question of the day: the same for everyone today, changes every day */
@@ -788,7 +788,7 @@ route();
 .kw .kpad button:hover{border-color:var(--ink)}
 .kw .kpad button:active{background:var(--panel)}
 .kw .kpad .op{background:color-mix(in srgb,var(--bg) 92%,var(--maroon))}
-.kw .kpad .w2{grid-column:span 2}
+.kw .kpad .w2{grid-column:span 2}.kw .kpad .w3{grid-column:span 3}
 .kw .kpad .fn{font-size:.95rem}
 .kw .kpad .nl{background:var(--panel);color:var(--maroon);font-weight:600;font-size:1rem}
 .kw .ki{display:inline-flex;align-items:center;gap:.15em}

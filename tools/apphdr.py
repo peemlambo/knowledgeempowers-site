@@ -73,7 +73,7 @@ for f, (cur, extra) in PAGES.items():
 SITE = 'https://www.knowledgeempowers.online'
 SEO = {
  'shop/index.html': ('/shop/', 'Shop: maths workbooks, exam packs and diaries · KnowledgeEmpowers',
-   'Online maths workbooks from R149 a year, printed from R169, exam packs, My Maths Diary and the Quiet Progress books. Order on WhatsApp, delivered in South Africa.', False),
+   'Online maths workbooks from R149 a year, printed from R169, exam packs, My Maths Diary and the Quiet Progress books. Pay online or by EFT, delivered in South Africa.', False),
  'baseline-assessment/index.html': ('/baseline-assessment/', 'Free maths check, Grades 4 to 12 · KnowledgeEmpowers',
    "Find the exact step where your child's maths goes wrong. Start with 8 quick questions, or check one topic in depth. Free, Grades 4 to 12.", False),
  'free-classroom-practice/index.html': ('/free-classroom-practice/', 'Free maths classroom and practice, Grades 4 to 12 · KnowledgeEmpowers',

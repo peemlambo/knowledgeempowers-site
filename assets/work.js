@@ -30,10 +30,10 @@
       if ((m = /^(\d+)\/(\d+)/.exec(s.slice(i)))) { T.push({ t: 'fr', n: m[1], d: m[2] }); i += m[0].length; continue; }
       if ((m = /^\d+(,\d+)?/.exec(s.slice(i)))) { T.push({ t: 'num', v: m[0] }); i += m[0].length; continue; }
       if (c === '^') { m = /^\^(−?\d+)/.exec(s.slice(i)); T.push({ t: 'pow', v: m[1] }); i += m[0].length; continue; }
-      if (c === 'x') { T.push({ t: 'x' }); i++; continue; }
+      if (s.slice(i, i + 2) === 'or') { T.push({ t: 'or' }); i += 2; continue; }
+      if (/[a-z]/.test(c)) { T.push(c === 'x' ? { t: 'x' } : { t: 'x', v: c }); i++; continue; }   // x, or another letter such as y
       if ('+−×÷'.indexOf(c) >= 0) { T.push({ t: 'op', v: c }); i++; continue; }
       if ('()=%√'.indexOf(c) >= 0) { T.push({ t: c }); i++; continue; }
-      if (s.slice(i, i + 2) === 'or') { T.push({ t: 'or' }); i += 2; continue; }
       throw 'bad text ' + s;
     }
     return T;
@@ -85,7 +85,7 @@
         return v;
       }
       if (p.t === 'fr') return frac(p);
-      if (p.t === 'x') { if (!xv) throw 'x'; return xv; }
+      if (p.t === 'x') { if (!xv) throw 'x'; if (xv.n !== undefined) return xv; var lv = xv[p.v || 'x']; if (!lv) throw 'x'; return lv; }   // one letter, or several (x and y)
       if (p.t === '(') { var e = expr(); if (!peek() || peek().t !== ')') throw 'br'; i++; return e; }
       if (p.t === 'op') throw 'miss';
       if (p.t === '=') throw 'miss';
@@ -97,7 +97,9 @@
   }
   var XS = [R(2, 1), R(3, 1), R(5, 1), R(-13, 7), R(1, 2), R(7, 3)];   // chosen to avoid the roots of the denominators in the questions
   function hasX(toks) { return toks.some(function (t) { return t.t === 'x'; }); }
-  function vec(toks) { return XS.map(function (x) { return parse(toks, x); }); }   // the value at several x
+  var YS = [R(7, 1), R(-3, 2), R(4, 1), R(11, 5), R(-2, 1), R(5, 3)];   // y values, different from the x values
+  var ENVS = XS.map(function (x, i) { return { x: x, y: YS[i] }; });
+  function vec(toks) { return ENVS.map(function (e) { return parse(toks, e); }); }   // the value at several x (and y)
   function sameV(a, b) { for (var i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false; return true; }
   function split(toks) { var k = -1; toks.forEach(function (t, i) { if (t.t === '=') k = i; }); return k < 0 ? null : [toks.slice(0, k), toks.slice(k + 1)]; }
   function parts(toks) { var out = [[]]; toks.forEach(function (t) { if (t.t === 'or') out.push([]); else out[out.length - 1].push(t); }); return out; }
@@ -144,16 +146,17 @@
     });
     out.push(cur);
     return out.map(function (c) {
-      var deg = 0, br = false;
-      c.forEach(function (t, i) { if (t.t === '(') br = true; if (t.t === 'x') deg += (c[i + 1] && c[i + 1].t === 'pow') ? +c[i + 1].v : 1; });
-      return { deg: deg, br: br, n: c.filter(function (t) { return t.t === 'x'; }).length };
+      var deg = 0, br = false, pw = {};
+      c.forEach(function (t, i) { if (t.t === '(') br = true; if (t.t === 'x') { var e = (c[i + 1] && c[i + 1].t === 'pow') ? +c[i + 1].v : 1; deg += e; pw[t.v || 'x'] = (pw[t.v || 'x'] || 0) + e; } });
+      var like = Object.keys(pw).sort().map(function (l) { return l + pw[l]; }).join('');   // like terms: same letters, same powers
+      return { deg: deg, br: br, like: like, n: c.filter(function (t) { return t.t === 'x'; }).length };
     });
   }
   function formOk(form, toks) {
     var T = terms(toks);
     if (form === 'collect' || form === 'expand') {
       var seen = {};
-      for (var i = 0; i < T.length; i++) { if (T[i].br || seen[T[i].deg]) return false; seen[T[i].deg] = 1; }
+      for (var i = 0; i < T.length; i++) { if (T[i].br || seen[T[i].like]) return false; seen[T[i].like] = 1; }
       return true;
     }
     if (form === 'factor') return T.length === 1 && T[0].br;
@@ -182,10 +185,13 @@
     if (form === 'csq') return T.length <= 2 && toks.some(function (t, i) { return t.t === ')' && toks[i + 1] && toks[i + 1].t === 'pow' && toks[i + 1].v === '2'; });
     return true;
   }
-  function show(toks, act, slot) {
+  function show(toks, act, slot, at) {
     var h = '';
+    if (at == null) at = toks.length;
     toks.forEach(function (t, k) {
-      var on = act && k === toks.length - 1;
+      if (act && !slot && k === at && k > 0) h += '<i class="caret"></i>';
+      if (act && !slot && k === 0 && at === 0) h += '<i class="caret"></i>';
+      var on = act && k === at - 1;
       function sl(v, nm) { var a = on && slot === nm; return '<span class="slot' + (a ? ' on' : '') + (v === '' ? ' empty' : '') + '"' + (on ? ' data-s="' + nm + '"' : '') + '>' + esc(v) + (a ? '<i class="caret"></i>' : '') + '</span>'; }
       var prev = toks[k - 1];
       if (t.t === 'num') h += esc(t.v);
@@ -193,13 +199,13 @@
       else if (t.t === 'op') h += (k === 0 || prev.t === 'op' || prev.t === '(' || prev.t === '=') && t.v === '−' ? '−' : ' ' + t.v + ' ';
       else if (t.t === 'pow') h += '<sup>' + sl(t.v, 'e') + '</sup>';
       else if (t.t === 'sf') h += ' × 10<sup>' + sl(t.v, 'e') + '</sup>';
-      else if (t.t === 'x') h += '<i>' + VAR + '</i>';
+      else if (t.t === 'x') h += '<i>' + (t.v || VAR) + '</i>';
       else if (t.t === 'txt') h += /^[<>≤≥]$/.test(t.v) ? ' ' + t.v + ' ' : t.v === ';' ? '; ' : /^(sin|cos|tan)$/.test(t.v) ? t.v + ' ' : t.v === 'y' || t.v === 'θ' ? '<i>' + t.v + '</i>' : esc(t.v);
       else if (t.t === '=') h += ' = ';
       else if (t.t === 'or') h += ' <span class="orw">or</span> ';
       else h += t.t;
     });
-    if (act && !slot) h += '<i class="caret"></i>';
+    if (act && !slot && at === toks.length) h += '<i class="caret"></i>';
     return h;
   }
   var KB = '<span class="ki"><span class="fr"><span class="n"><i class="bx"></i></span><span class="d"><i class="bx"></i></span></span></span>';
@@ -221,10 +227,14 @@
   TXT.forEach(function (k) { KEYS[k] = [k, /^[a-zθ]{2,}$|^[θy]$/.test(k) ? 'op fn' : 'op', k === 'θ' || k === 'y' ? '<i>' + k + '</i>' : k, '']; });
   PADS.trig = PADS.alg1.concat(['sin', 'cos', 'tan', 'θ', '°', '√']);
   PADS.fn = PADS.alg1.concat(['y', '=', ';', 'or', '<', '>', '≤', '≥']);
+  KEYS.cl = ['cl', 'op', '◀', 'Move back']; KEYS.cr = ['cr', 'op', '▶', 'Move forward']; KEYS.yv = ['yv', 'op', '<i>y</i>', 'Letter y'];
+  Object.keys(PADS).forEach(function (p) { if (p !== 'cols') PADS[p] = PADS[p].concat(['cl', 'cr']); });
+  PADS.alg2 = PADS.alg1.slice(0, -2).concat(['yv', 'cl', 'cr']);   // two letters: x and y
   KEYS.left = ['left', 'op', '←', 'Box to the left']; KEYS.up = ['up', 'op', '↑', 'Box above']; KEYS.down = ['down', 'op', '↓', 'Box below'];
   var VAR = 'x';   // the letter a check shows: x, n for patterns, π for measurement
   function padHtml(name) {
-    return PADS[name].map(function (k) { var d = KEYS[k] || [k]; if (k === 'x') d = ['x', 'op', '<i>' + VAR + '</i>', 'Letter ' + VAR]; return '<button type="button" data-k="' + d[0] + '" class="' + (d[1] || '') + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
+    var two = PADS[name].indexOf('yv') >= 0;
+    return PADS[name].map(function (k) { var d = KEYS[k] || [k]; if (k === 'x') d = ['x', 'op', '<i>' + VAR + '</i>', 'Letter ' + VAR]; var cls = (d[1] || '') + (k === 'cl' || k === 'cr' || k === 'yv' ? (two ? ' w2' : ' w3') : ''); return '<button type="button" data-k="' + d[0] + '" class="' + cls + '"' + (d[3] ? ' aria-label="' + d[3] + '"' : '') + '><span>' + (d[2] || d[0]) + '</span></button>'; }).join('');
   }
 
   /* ---------- turning a practice question (\f{a}{b}, ^{n}) into the check's text, or null ---------- */
@@ -256,8 +266,9 @@
     if (/[^0-9a-z+−×÷()^,\/ ]/.test(t)) return null;
     var L = t.match(/[a-z]/g) || [], u = {};
     L.forEach(function (c) { u[c] = 1; });
-    var ks = Object.keys(u);
-    if (ks.length > 1) return null;
+    var ks = Object.keys(u).sort();
+    if (ks.length > 2) return null;
+    if (ks.length === 2) return ks.join('') === 'xy' ? { text: t, letter: null, letters: ks } : null;   // x and y together
     return { text: ks.length ? t.replace(new RegExp(ks[0], 'g'), 'x') : t, letter: ks[0] || null };
   }
   function safe(fn) { try { return fn(); } catch (e) { return null; } }
@@ -275,6 +286,10 @@
     if (!qx || !ax) return null;
     var W = safe(function () {
       var qt = tok(qx.text), at = tok(ax.text), letter = qx.letter;
+      if (qx.letters) {   // x and y: compare at several pairs of values
+        if (kind !== 'calc' || !sameV(vec(qt), vec(at)) || !formOk(form, at)) return null;
+        return { kind: 'expr', qv: vec(qt), form: form, letter: 'x', letters: qx.letters, pad: 'alg2' };
+      }
       if (kind === 'sub') {
         if (!letter) return null;
         var xv = R(xn, 1), qv = parse(qt, xv), av = parse(at, null);
@@ -328,7 +343,7 @@
       else if (t.t === 'fr') o += (toks[i - 1] && toks[i - 1].t === 'num' && /^\d+$/.test(toks[i - 1].v) ? ' ' : '') + t.n + '/' + t.d;
       else if (t.t === 'op') o += t.v === '−' ? '-' : t.v === '×' ? '*' : t.v === '÷' ? '/' : '+';
       else if (t.t === 'pow') o += '^' + t.v;
-      else if (t.t === 'x') o += VAR;
+      else if (t.t === 'x') o += t.v || VAR;
       else if (t.t === 'or') o += ' or ';
       else if (t.t === 'txt') o += t.v;
       else o += t.t;
@@ -340,7 +355,7 @@
   /* ---------- the editor: tokens, slots, keypad (the same as the free maths check) ---------- */
   function mount(host, W, saved, hooks) {
     VAR = W.letter || 'x';
-    var S = { lines: [], cur: [], slot: null, brk: false, marks: null };
+    var S = { lines: [], cur: [], right: [], slot: null, brk: false, marks: null };   // cur: before the cursor, right: after it
     if (saved) { try { var o = JSON.parse(saved); S.lines = o.lines || []; S.cur = o.cur || []; } catch (e) {} }
     host.innerHTML = '<div class="kw"><div class="work" data-w></div><p class="kw-tip" data-t aria-live="polite"></p><div class="kpad" data-p></div></div>';
     var box = host.querySelector('[data-w]'), tip = host.querySelector('[data-t]'), pad = host.querySelector('[data-p]');
@@ -353,9 +368,9 @@
         return '<div class="wl' + cl + '"><span class="eq">' + pre(k) + '</span><span>' + show(l) + '</span>' + (mk && k === mk.bad && mk.tag ? '<span class="tag">' + esc(mk.tag) + '</span>' : '') + '</div>';
       }).join('');
       h += '<div class="wl cur"><span class="eq">' + pre(S.lines.length) + '</span><span>' +
-        (S.cur.length ? show(S.cur, true, S.slot) : '<i class="caret"></i> <span class="ph">' + (S.lines.length ? 'Next step' : 'Start your working here') + '</span>') + '</span></div>';
+        (S.cur.length || S.right.length ? show(S.cur.concat(S.right), true, S.slot, S.cur.length) : '<i class="caret"></i> <span class="ph">' + (S.lines.length ? 'Next step' : 'Start your working here') + '</span>') + '</span></div>';
       box.innerHTML = h;
-      var c = box.querySelector('.cur'); if (c) c.scrollLeft = c.scrollWidth;
+      var c = box.querySelector('.cur'); if (c) c.scrollLeft = S.right.length ? c.scrollLeft : c.scrollWidth;
       Array.prototype.forEach.call(box.querySelectorAll('.cur [data-s]'), function (s) { s.onclick = function () { S.slot = s.getAttribute('data-s'); S.brk = false; paint(); }; });
       var nx = pad.querySelector('[data-k="next"]');
       if (nx) { var dn = S.slot === 'n'; nx.innerHTML = '<span>' + (dn ? '↓' : '→') + '</span>'; nx.setAttribute('aria-label', dn ? 'Go to the bottom number' : 'Out of the box'); }
@@ -364,7 +379,22 @@
 
     function lastTok() { return S.cur[S.cur.length - 1]; }
     function closes(L) { return L && (L.t === 'fr' || L.t === ')' || L.t === 'pow' || L.t === 'sf' || L.t === 'x' || L.t === '%'); }
+    function full() {   // the whole current line, with numbers either side of the cursor joined up
+      var o = [];
+      S.cur.concat(S.right).forEach(function (t) { var p = o[o.length - 1]; if (p && p.t === 'num' && t.t === 'num') o[o.length - 1] = { t: 'num', v: p.v + t.v }; else o.push(t); });
+      return o;
+    }
+    function join() { S.cur = full(); S.right = []; }
+    function move(d) {   // ◀ ▶: move the cursor one step along the line, to fix a mistake in the middle
+      S.slot = null; S.brk = true;
+      if (d < 0 && S.cur.length) S.right.unshift(S.cur.pop());
+      else if (d > 0 && S.right.length) S.cur.push(S.right.shift());
+      if (!S.right.length) { S.brk = false; join(); }
+      paint();
+    }
     function key(k) {
+      if (k === 'cl' || k === 'cr') return move(k === 'cl' ? -1 : 1);
+      if (k === 'yv') { S.slot = null; S.brk = false; var Ly = lastTok(); if (Ly && (Ly.t === 'fr' || Ly.t === '%' || Ly.t === 'sf')) return paint(MSG.sign); S.cur.push({ t: 'x', v: 'y' }); return paint(); }
       if (S.cm) return colKey(k);
       var L = lastTok(), msg = '';
       if (S.slot === 'd' && L && L.t === 'fr' && L.d === '' && (k === '(' || k === 'x' || k === '√')) {   // 7/(2x): a bracket or letter at the bottom means ÷
@@ -444,7 +474,7 @@
     }
     function del() {
       var L = lastTok();
-      if (!L) { if (S.lines.length) { S.cur = S.lines.pop(); S.slot = null; } return paint(); }
+      if (!L) { if (!S.right.length && S.lines.length) { S.cur = S.lines.pop(); S.slot = null; } return paint(); }
       if (S.slot === 'd') { if (L.d) L.d = L.d.slice(0, -1); else S.slot = 'n'; }
       else if (S.slot === 'n') { if (L.n) L.n = L.n.slice(0, -1); else { S.cur.pop(); S.slot = null; } }
       else if (S.slot === 'e') { if (L.v) L.v = L.v.slice(0, -1); else { S.cur.pop(); S.slot = null; } }
@@ -456,6 +486,7 @@
       paint();
     }
     function newLine() {
+      join();
       if (!S.cur.length) return paint();
       try { lineOk(W, S.cur); } catch (e) { return paint(readErr(e, S.cur)); }
       S.lines.push(S.cur); S.cur = []; S.slot = null; S.brk = false; changed();
@@ -467,13 +498,14 @@
     function onKey(e) {
       if (!document.body.contains(host) || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': 'next', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
+      var k = e.key, map = { '*': '×', 'X': '×', '-': '−', ':': '÷', '.': ',', 'Backspace': 'del', 'Enter': 'nl', 'ArrowRight': S.slot ? 'next' : 'cr', 'ArrowLeft': 'cl', 'ArrowDown': 'next', 'Tab': 'next', '^': 'pow' };
+      if (k === 'y' && W.letters && W.letters.indexOf('y') >= 0) { e.preventDefault(); key('yv'); return; }
       var alg = W.pad !== 'numbers';
       if (W.kind === 'free' && (/^[=;<>]$/.test(k) || (/^[a-zA-Z]$/.test(k) && k !== 'x'))) { e.preventDefault(); key(k); return; }
       if (k === 'x') k = alg && VAR === 'x' ? 'x' : (W.kind === 'free' ? 'x' : '×');
       if (VAR !== 'x' && k === VAR) k = 'x';
       if (map[k]) k = map[k];
-      if (/^[\d,+−×÷()\/ %]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x') {
+      if (/^[\d,+−×÷()\/ %]$/.test(k) || k === 'del' || k === 'nl' || k === 'next' || k === 'pow' || k === 'x' || k === 'cl' || k === 'cr') {
         if (k === 'x' && !alg) return;
         if (k === 'next' && e.key === 'Tab' && !S.slot) return;
         e.preventDefault(); key(k);
@@ -484,12 +516,12 @@
     window.__kwOff = function () { document.removeEventListener('keydown', onKey); window.__kwOff = null; };
     paint();
     return {
-      text: function () { var l = S.cur.length ? S.cur : S.lines[S.lines.length - 1]; return l ? textOf(l) : ''; },
-      all: function () { return S.lines.concat(S.cur.length ? [S.cur] : []); },
-      save: function () { return JSON.stringify({ lines: S.lines, cur: S.cur }); },
+      text: function () { var f = full(), l = f.length ? f : S.lines[S.lines.length - 1]; return l ? textOf(l) : ''; },
+      all: function () { var f = full(); return S.lines.concat(f.length ? [f] : []); },
+      save: function () { return JSON.stringify({ lines: S.lines, cur: full() }); },
       mark: function (m) { S.marks = m; paint(); },
       say: function (m) { tip.textContent = m || ''; },
-      commit: function () { if (S.cur.length) { S.lines.push(S.cur); S.cur = []; S.slot = null; } paint(); },
+      commit: function () { join(); if (S.cur.length) { S.lines.push(S.cur); S.cur = []; S.slot = null; } paint(); },
       off: function () { if (window.__kwOff) window.__kwOff(); }
     };
   }
