@@ -32,7 +32,7 @@
 .hp h3,body.home .hp h3{font-size:24px;line-height:1.25}
 .hp p{margin:0}
 .hp .nw{white-space:nowrap}
-.hp-band{padding:clamp(56px,7vw,104px) clamp(20px,5vw,96px)}
+/* today's question */.hp-today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center;background:#fff;border:1px solid var(--hl);padding:clamp(24px,3vw,40px)}.hp-today .tk{font:700 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--m);margin:0 0 10px}.hp-today .tq{font-family:var(--serif);font-size:clamp(26px,3vw,38px);line-height:1.25;margin:0;color:var(--ink,#1E1414)}.hp-today .tn{margin:10px 0 0;color:var(--hs);font-size:15px}.hp-today .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.72em;line-height:1.1;margin:0 .12em}.hp-today .fr .nu{border-bottom:1.5px solid currentColor;padding:0 .15em}.hp-today .fr .de{padding:0 .15em}@media(max-width:720px){.hp-today{grid-template-columns:1fr}.hp-today .hp-btn{justify-self:start}}.hp-band{padding:clamp(56px,7vw,104px) clamp(20px,5vw,96px)}
 .hp-wrap{max-width:1248px;margin:0 auto}
 .hp-line{border-top:1px solid var(--hl)}
 .hp-btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
@@ -162,6 +162,26 @@
     </div>
   </div>
 
+  <div class="hp-band hp-line" id="today">
+    <div class="hp-wrap">
+      <div class="hp-today">
+        <div>
+          <p class="tk" id="tq-k">Today’s question · Free</p>
+          <p class="tq" id="tq-q">A new maths question every day</p>
+          <p class="tn">One a day, Grades 4 to 12. A hint first, then every step worked out.</p>
+        </div>
+        <a class="hp-btn" id="tq-go" href="/free-classroom-practice/">Answer it</a>
+      </div>
+    </div>
+  </div>
+<script>(function(){function g(s,i){var d=0,j=i;for(;j<s.length;j++){if(s[j]=='{')d++;else if(s[j]=='}'&&--d==0)break}return[s.slice(i+1,j),j+1]}
+function e(c){return c.replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})}
+function M(s){var o='',i=0;while(i<s.length){if(s.startsWith('\\f{',i)){var a=g(s,i+2),b=g(s,a[1]);o+='<span class="fr"><span class="nu">'+M(a[0])+'</span><span class="de">'+M(b[0])+'</span></span>';i=b[1];continue}
+if(s.startsWith('\\r{',i)){var r=g(s,i+2);o+='√('+M(r[0])+')';i=r[1];continue}if(s.startsWith('^{',i)){var p=g(s,i+1);o+='<sup>'+M(p[0])+'</sup>';i=p[1];continue}
+if(s.startsWith('_{',i)){var q=g(s,i+1);o+='<sub>'+M(q[0])+'</sub>';i=q[1];continue}o+=e(s[i]);i++}return o}
+fetch('/assets/qod.json').then(function(r){return r.json()}).then(function(a){var d=Math.floor((Date.now()+7200000)/864e5),x=a[d%a.length];
+document.getElementById('tq-k').textContent='Today’s question · '+x[1]+' · '+x[2];document.getElementById('tq-q').innerHTML=M(x[4]);
+document.getElementById('tq-go').href='/free-classroom-practice/?t='+x[0]+'&m=practice&q='+x[3]}).catch(function(){})})();</script>
   <div class="hp-band hp-line" id="subjects">
     <div class="hp-wrap">
       <div class="hp-head"><h2>Choose a subject</h2></div>
