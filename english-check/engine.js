@@ -302,11 +302,19 @@
     document.getElementById('print').onclick = function (e) { e.preventDefault(); window.print(); };
     document.getElementById('again').onclick = function (e) { e.preventDefault(); S.name = ''; S.grade = 0; start(); };
     window.scrollTo(0, 0);
+    S.id = ''; S.saving = LIVE;
     if (window.KELead) KELead(document.getElementById('ke-lead'), { top: true, live: LIVE, dev: dev, topic: 'english',
-      id: function () { return ''; }, busy: function () { return false; },
+      id: function () { return S.id; }, busy: function () { return S.saving; },
       info: { name: S.name, grade: S.grade, recommended: [], check: 'English', work: workOn.map(plain), next: step1,
         secure: score + ' of ' + set.qs.length, gaps: workOn.map(plain).join(', ') } });
     ev('english_check_complete', { grade: String(S.grade), minutes: mins, score: score });
+    if (!LIVE) return;   // test copies: nothing saved
+    try {   // saved in the same Assessments tab as the maths check, marked English
+      if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(function (r) { S.saving = false; if (r && r.id) S.id = r.id; }).withFailureHandler(function () { S.saving = false; }).saveEnglishCheck({
+        name: S.name, grade: S.grade, minutes: mins, secure: score + ' of ' + set.qs.length, gaps: workOn.map(plain).join(', ')
+      }, dev);
+      else S.saving = false;
+    } catch (e) { S.saving = false; }
   }
   window.__ec = { SETS: SETS, MIS: MIS, S: function () { return S; } };
   start();
